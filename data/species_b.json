@@ -63,7 +63,10 @@
     "effect": "Roll Presence + Command to push a feeling into them. The GM sets the Difficulty, from how complex the effect is and how willing the creature is. {They} need the Empathy talent."
    }
   ],
-  "book": "species"
+  "book": "species",
+  "opens": [
+   "Empathy"
+  ]
  },
  {
   "id": "kzinti",
@@ -234,6 +237,9 @@
     "page": 77,
     "book": "species"
    }
+  ],
+  "traits2": [
+   "Cyborg"
   ]
  },
  {
@@ -337,7 +343,10 @@
    }
   ],
   "notes": "You also have the Conveyance trait.",
-  "book": "species"
+  "book": "species",
+  "traits2": [
+   "Conveyance"
+  ]
  },
  {
   "id": "nausicaan",
@@ -403,7 +412,14 @@
    }
   ],
   "notes": "Lifespan is only about ten years; discuss character duration in Session 0. Optional: the gamemaster may let an Ocampa reach a value-tied milestone after one adventure and complete a character arc after two (p. 87).",
-  "book": "species"
+  "book": "species",
+  "opens": [
+   "Empathy",
+   "Extrasensory Perception",
+   "Psychokinesis",
+   "Telepathic Projection",
+   "Telepathy"
+  ]
  },
  {
   "id": "blue-orion",
@@ -436,7 +452,10 @@
     "effect": "Add 1 Momentum to the group pool."
    }
   ],
-  "book": "species"
+  "book": "species",
+  "traits2": [
+   "Orion"
+  ]
  },
  {
   "id": "osnullus",
@@ -513,7 +532,7 @@
   "ability": {
    "name": "Born to the Dark",
    "when": "In low light or darkness",
-   "effect": "Ignore the effects of traits for it. Traits for bright light have +1 potency on {them}. {Their} maximum Stress increases by 2. {They} can choose the Telepathy and Telepathic Projection talents."
+   "effect": "Ignore the effects of traits for it. Traits for bright light have +1 potency on {them}. {Their} maximum Stress increases by 2. {They} can choose the Telepathy and Telepathic Projection talents, and Romulan talents."
   },
   "talents": [
    {
@@ -534,7 +553,14 @@
    }
   ],
   "notes": "May also buy Romulan species talents. Optional Oppressed Lifepath rules apply.",
-  "book": "species"
+  "book": "species",
+  "also": [
+   "Romulan"
+  ],
+  "opens": [
+   "Telepathy",
+   "Telepathic Projection"
+  ]
  },
  {
   "id": "rigellian-chelon",
@@ -596,7 +622,23 @@
     "effect": "Re-roll one d20."
    }
   ],
-  "book": "species"
+  "book": "species",
+  "asks": [
+   {
+    "id": "kind",
+    "label": "Endosex or exosex?",
+    "list": [
+     {
+      "name": "Endosex",
+      "trait": "Endosex"
+     },
+     {
+      "name": "Exosex",
+      "trait": "Exosex"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "risian",
@@ -734,7 +776,7 @@
   "name": "Terran",
   "page": 108,
   "summary": "Humans from another dimension, the Mirror Universe. Their Empire ruled by force until the late 23rd century. They expect betrayal and always carry a dagger.",
-  "trait": "Terran (also the Mirror Universe trait)",
+  "trait": "Terran",
   "attributes": "+1 to any three",
   "ability": {
    "name": "Accustomed to Violence",
@@ -767,7 +809,10 @@
     "effect": "{Their} maximum Stress increases by {their} Security rating."
    }
   ],
-  "book": "species"
+  "book": "species",
+  "traits2": [
+   "Mirror Universe"
+  ]
  },
  {
   "id": "vau-nakat",

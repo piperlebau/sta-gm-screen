@@ -191,12 +191,22 @@ const TALENT_CHOICE = {
   defensivetraining: {what: ["Melee", "Ranged"], label: "Attacks against you"},
   dedicatedfocus: {what: "focus", label: "Focus"},
   fellowshipspecialty: {what: "focus", label: "Focus"},
+  // talents that ask for something when taken (Species pp. 55, 75, 91, 83 and 11; Core pp. 150 and 154)
+  heightenedsenses: {what: ["Sight", "Hearing", "Smell", "Taste", "Touch"], label: "Sense"},
+  ancientexpertise: {what: "dept", label: "Department", min: 4},
+  borntoatask: {what: "dept", label: "Department"},
+  lifelikeconveyance: {what: "text", label: "Species your conveyance looks like"},
+  biosyntheticconstruction: {what: "text", label: "Species you appear to be", trait: true},
+  personaleffects: {what: "text", label: "The item"},
+  joined: {what: "text", label: "Your symbiont's name", trait: true},
   // Multi-Discipline (p. 157): one more role benefit, not Commanding Officer
   multidiscipline: {
     what: ["Executive Officer", "Operations Manager", "Chief Engineer", "Chief of Security", "Chief Tactical Officer", "Flight Controller", "Navigator", "Science Officer", "Chief Medical Officer", "Ship's Doctor", "Ship's Counselor", "Communications Officer", "Bodyguard", "Expert", "Intelligence Agent", "Merchant", "Political Liaison", "Translator"],
     label: "Extra role benefit"
   }
 };
+// traits that come with a talent (Core p. 155; Species pp. 81 and 25)
+const TALENT_TRAIT = {sensoryreplacement: "Artificial Sense", containmentsuit: "Containment Suit", massive: "Gravity Compensator"};
 const talChoiceKey = n =>
   String(n || "")
     .toLowerCase()
@@ -632,51 +642,62 @@ const talentKey = s =>
 // play are checked too (pp. 146 and 167). who: {species, species2 (names), at, dp, support}. Gives {ok: true}, or
 // {ok: false, why, gm}: gm when it is the GM's to judge (a species "or gamemaster's permission", wording it can't read).
 // Supporting characters can't take a "Main character" talent; creation-only talents can't be taken in play (inPlay).
+// ok; or gm: the GM may allow it (the book says "or gamemaster's permission" or "gamemaster's discretion", or this can't be judged from the
+// numbers); or neither, and then it can't be taken (Core p. 148). who may also say traits, have (talents taken), role and veteran: what
+// isn't given can't be judged. role: the talent waits for a role not chosen yet
+const TAL_SPECIES = {tamarian: "child of tama", borg: "liberated borg", "quchha'": "klingon quchha'"};
 function talentReq(req, who) {
   const q = String(req || "").trim(),
     w = who || {};
   if (!q) return {ok: true};
   if (/only available during character creation/i.test(q) && w.inPlay) return {ok: false, why: q};
   if (/only available during character creation|^novice|^veteran/i.test(q) || (/supporting character only/i.test(q) && !w.support)) return {ok: false, why: q};
-  const sp = String(w.species || "").toLowerCase(),
-    sp2 = String(w.species2 || "").toLowerCase(); // mixed heritage counts as both (Core p. 99)
-  const sm = q.match(/^([A-Za-z' -]+?)(?: female)?, or gamemaster's permission/i);
-  // also: the original species of a variant (Blue Orion counts as Orion, Species p. 8)
-  const isSp = n => n === sp || (!!sp2 && n === sp2) || list(w.also).some(a => String(a).toLowerCase() === n);
-  if (sm) return isSp(sm[1].toLowerCase()) && !/female/i.test(q) ? {ok: true} : {ok: false, gm: true, why: q};
-  const stat = s => {
-    const m = s.trim().match(/^(\w+) (\d+)(\+?)$/);
-    if (!m) return null;
-    const k = m[1].toLowerCase(),
-      n = +m[2],
-      v = ATTR.includes(k) ? (w.at || {})[k] : DEPT.includes(k) ? (w.dp || {})[k] : null;
-    return v == null ? null : m[3] ? v >= n : v === n;
+  const low = v => String(v || "").toLowerCase(),
+    sp = [w.species, w.species2].concat(list(w.also)).map(low).filter(Boolean), // mixed heritage counts as both (Core p. 99); a variant as its original species too (Species p. 8)
+    isSp = n => sp.includes(n) || sp.includes(TAL_SPECIES[n]),
+    plain = n => low(talBase(n)).replace(/\s*\(.*?\)\s*$/, ""),
+    have = w.have && w.have.map(plain),
+    allow = /gamemaster's permission|GM permission/i.test(q), // the GM may waive it
+    wait = [];
+  // one condition: true, false, or null when it can't be judged here
+  const one = s => {
+    const c = low(s).trim(),
+      m = c.match(/^(\w+) (\d+)(\+?)$/);
+    if (m) {
+      const v = ATTR.includes(m[1]) ? (w.at || {})[m[1]] : DEPT.includes(m[1]) ? (w.dp || {})[m[1]] : null;
+      return v == null ? null : m[3] ? v >= +m[2] : v === +m[2];
+    }
+    if (/^main character( only)?$/.test(c)) return !w.support;
+    if (/^supporting character only$/.test(c)) return true; // checked above
+    if (/^at least two values and at least two other talents$/.test(c)) return w.values == null || w.talents == null ? null : w.values >= 2 && w.talents >= 2; // Constant Presence (p. 149)
+    if (/^not with /.test(c)) return have ? !have.includes(plain(c.slice(9))) : null;
+    if (/^not the commanding officer$/.test(c)) return w.role == null ? null : w.role !== "Commanding Officer";
+    const role = c.match(/^(?:(.+?) role|(commanding officer|executive officer)(?: only)?)$/);
+    if (role) {
+      if (w.role == null) return null;
+      if (!w.role) wait.push(s.trim());
+      return !w.role || low(w.role) === (role[1] || role[2]);
+    }
+    if (/ talent$/.test(c) || c === "telepathy") return have ? have.includes(c.replace(/ talent$/, "")) : null;
+    if (/^veteran/.test(c)) return w.veteran == null ? null : !!w.veteran;
+    if (/ trait$/.test(c) || /^(augment|cyborg)$/.test(c)) return w.traits ? w.traits.some(t => low(t).includes(c.replace(/ trait$/, ""))) : null;
+    if (/ female$/.test(c)) return isSp(c.replace(/ female$/, "")) ? null : false; // Pheromones (p. 153): nothing here says which
+    if (/^[a-z' -]+$/.test(c) && !/focus|gamemaster/.test(c)) return isSp(c) ? true : allow || !/^(at|or|a|an) /.test(c) ? (isSp(c) ? true : allow ? false : null) : null;
+    return null;
   };
-  let unknown = false,
-    fail = false;
-  q.split(/;|,/)
-    .map(c => c.trim())
-    .filter(Boolean)
-    .forEach(c => {
-      if (/^main character( only)?$/i.test(c)) {
-        if (w.support) fail = true;
-        return;
-      }
-      if (/^supporting character only$/i.test(c) || isSp(c.toLowerCase())) return; // checked above; or the talent asks only for their own species
-      // Constant Presence (p. 149): at least two values and at least two other talents
-      const counts = c.match(/^at least two values and at least two other talents$/i);
-      if (counts && w.values != null && w.talents != null) {
-        if (w.values < 2 || w.talents < 2) fail = true;
-        return;
-      }
-      const alts = c.split(/ or /i).map(alt => alt.split(/ and /i).map(stat));
-      if (alts.some(conds => conds.includes(null))) {
-        unknown = true;
-        return;
-      }
-      if (!alts.some(conds => conds.every(Boolean))) fail = true;
-    });
-  return fail ? {ok: false, why: q} : unknown ? {ok: false, gm: true, why: q} : {ok: true};
+  const and = l => (l.includes(false) ? false : l.includes(null) ? null : true),
+    or = l => (l.includes(true) ? true : l.includes(null) ? null : false),
+    res = and(
+      q
+        .replace(/\([^)]*\)/g, "")
+        .replace(/,?\s*(?:at character creation\s*)?or (?:with GM|gamemaster's) permission/gi, "")
+        .split(/;|,/)
+        .map(c => c.trim().replace(/^and /i, ""))
+        .filter(c => c && !/^at character creation$/i.test(c))
+        .map(c => or(c.split(/ or /i).map(alt => and(alt.split(/ and (?!at least)/i).map(one)))))
+    );
+  if (res) return wait.length ? {ok: true, role: wait[0].replace(/ role$/, ""), why: q} : {ok: true};
+  return res === false && !allow ? {ok: false, why: q} : {ok: false, gm: true, why: q};
 }
 // ---- saucer separation (Core p. 196). "Saucer Separation and Reconnection" (the Galaxy): the sections keep the systems,
 // talents and weapons, and rejoin with a major action. "Saucer Separation" (Constitution, Excelsior and others): an

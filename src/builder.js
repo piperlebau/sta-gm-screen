@@ -95,8 +95,85 @@ function campText() {
 // ---- the draft's numbers and issues (lifepath.js)
 const envAttrOpts = (env, sp) => LPR.envAttrOpts(d, env, sp);
 function derive() {
-  return LPR.derive(d, camp);
+  const r = LPR.derive(d, camp);
+  brings(r, d.species, d.fin);
+  r.misfits = (d.fin.talents || []).map(n => ({n, why: misfit(n, d.fin.talents, r)})).filter(x => x.why);
+  r.issues = withTalents(r, "fin", d.fin.talents, r.talentNeed);
+  if (d.fin.rank && d.exp.id && !rankOk(d.fin.rank)) (r.issues.per = r.issues.per || []).push("Choose a rank a " + (d.exp.id === "novice" ? "Novice" : "Veteran") + " can have: not " + d.fin.rank + ".");
+  return r;
 }
+// what the species and the talents add to the character: a variant's second trait (Species p. 8), the choices a species asks for, and
+// the traits that come with a talent
+function brings(r, from, scope) {
+  const have = () => r.traits.map(t => String(t).toLowerCase()),
+    add = t => t && !have().includes(String(t).toLowerCase()) && r.traits.push(t);
+  r.asks = [];
+  [r.species, r.species2].filter(Boolean).forEach((sp, i) => {
+    list(sp.traits2).forEach(add);
+    if (!i) list(sp.asks).forEach(q => {
+        const v = (from.asks || {})[q.id],
+          o = list(q.list).find(x => x.name === v);
+        if (o) add(o.trait);
+        if (q.what ? !v : !o) r.asks.push(q);
+      });
+  });
+  list(scope.talents).forEach(n => {
+    const k = talChoiceKey(talBase(n)),
+      T = TALENT_CHOICE[k],
+      t = anyTalent(n, r);
+    add(TALENT_TRAIT[k]);
+    if (T && T.trait) add(((scope.tch || {})[talChoiceKey(n)] || "").trim());
+    // an augment or cybernetic talent makes the character one (Core p. 114)
+    const m = /^(Augment|Cyborg) trait$/i.exec((t && t.requirement) || "");
+    if (m) add(cap(m[1].toLowerCase()));
+    if (/^Augment or Cyborg trait$/i.test((t && t.requirement) || "") && !have().some(x => /augment|cyborg/.test(x))) add((scope.tch || {})[k + "Is"]);
+  });
+}
+const anyTalent = (n, r) => talentPool(r, true).find(t => t.name === talBase(n));
+const roleNow = () => {
+  const x = LP.roles.find(x => x.id === (step === "aao" ? d.aao.role : d.fin.role));
+  return x ? x.name : "";
+};
+// why a talent already taken no longer fits, in words, or ""
+function misfit(n, chosen, r) {
+  const t = anyTalent(n, r);
+  if (!t) {
+    const o = SPECIES.find(s => list(s.talents).some(x => x.name === talBase(n)));
+    return o ? "It's for " + o.name + " characters." : "It can't be taken.";
+  }
+  const c = talCheck(t, chosen.filter(x => x !== n), r);
+  return c.excl ? "You can't have it with " + c.excl + "." : c.ok || c.gm ? "" : "It needs " + needs(c.why || t.requirement) + ".";
+}
+const needs = q => String(q).replace(/\s*\([^)]*\)/g, "").replace(/(\d+)\+/g, "$1 or more");
+// what the talents still need, on the step that settles it
+function withTalents(r, scope, chosen, need) {
+  const out = Object.assign({}, r.issues),
+    add = (st, m) => (out[st] = (out[st] || []).concat(m)),
+    extra = augmentsExtra(r, chosen);
+  if (r.asks) r.asks.forEach(q => add("species", q.label + (/[?]$/.test(q.label) ? "" : ": choose one.")));
+  if (scope === "fin") {
+    out.tal = (out.tal || []).filter(m => !/^Choose \d+ talents/.test(m));
+    const n = list(chosen).length;
+    if (n < need) add("tal", "Pick " + (need - n) + " more talent" + (need - n > 1 ? "s" : "") + ".");
+    if (n > need + extra) add("tal", "Untick " + (n - need - extra) + " talent" + (n - need - extra > 1 ? "s" : "") + ": you have " + n + ", and you get " + need + ".");
+  }
+  list(r.misfits).forEach(x => add("tal", "Untick " + talBase(x.n).replace(/\s*\(X\)$/, "") + ". " + x.why));
+  list(chosen).forEach(n => {
+    const T = TALENT_CHOICE[talChoiceKey(talBase(n))],
+      t = anyTalent(n, r),
+      tch = (d[scope] || {}).tch || {};
+    if (T && !String(tch[talChoiceKey(n)] || "").trim()) add("tal", talBase(n).replace(/\s*\(X\)$/, "") + ": " + (T.what === "text" ? "write " : "choose ") + T.label[0].toLowerCase() + T.label.slice(1) + ".");
+    if (t && /^Augment or Cyborg trait$/i.test(t.requirement || "") && !r.traits.some(x => /augment|cyborg/i.test(x))) add("tal", t.name + ": choose Augment or Cyborg.");
+    const c = t && talCheck(t, list(chosen).filter(x => x !== n), r);
+    if (c && c.role) add("per", t.name + " needs the " + c.role + " role.");
+  });
+  if (r.species && r.species.name === "Human Augment" && list(chosen).filter(n => isAugTal(n, r)).length > 1 && extra > 1 && list(chosen).length > need + 1 && !String((d[scope] || {}).flaw || "").trim()) add("tal", "Write your flaw: a Human Augment with two extra Augment talents has one.");
+  Object.keys(out).forEach(k => out[k].length || delete out[k]);
+  return out;
+}
+// a Human Augment takes one or two Augment talents on top of the usual number (Species p. 55)
+const isAugTal = (n, r) => /^Augment( or Cyborg)? trait$/i.test((anyTalent(n, r) || {}).requirement || "");
+const augmentsExtra = (r, chosen) => (r.species && r.species.name === "Human Augment" ? Math.min(2, list(chosen).filter(n => isAugTal(n, r)).length) : 0);
 
 // ---- rulebooks on this device (optional), for page links
 const BOOKS = {core: "Core Rulebook", species: "Species Sourcebook", c24: "24th Century Campaign Guide"};
@@ -296,8 +373,11 @@ const txt = (key, label, val, ph, hint) =>
   html`<label for="t-${raw(key)}">${label}</label>
     <input type="text" id="t-${raw(key)}" data-text="${raw(key)}" value="${val || ""}" placeholder="${ph || ""}" maxlength="120">
     ${hint ? html`<p class="sub">${hint}</p>` : ""}`;
-const sugg = (key, list) =>
-  html`<div class="sugg">${list.map(f => html`<button type="button" data-sugg="${raw(key)}" data-val="${f}">${f}</button>`)}</div>`;
+const sugg = (key, list) => {
+  const has = [].concat(getPath(key) || []),
+    full = key === "car.focuses" && [0, 1, 2].every(i => has[i]);
+  return html`<div class="sugg">${list.map(f => html`<button type="button" data-sugg="${raw(key)}" data-val="${f}"${full || has.includes(f) ? " disabled" : ""}>${f}</button>`)}</div>`;
+};
 // real examples from the books, never our own (the owner, 01-01): plain lines under the box with their page, so they don't read
 // as a list to pick from. data/lifepath.json examples; tools/suggest_test.py checks each against its page
 const SHORT = {core: "Core", species: "Species Sourcebook", c24: "24th Century"};
@@ -356,7 +436,7 @@ const MEAN = {
   security: "Combat, tactics, investigation and protection."
 };
 const MEANINGS = html`<details><summary>What the attributes and departments mean</summary>
-  <p class="sub">Every roll uses one attribute (how you act) plus one department (what you know). Both are added together into the number you roll under.</p>
+  <p class="sub">Every roll uses one attribute (how you act) plus one department (what you know). Added together, they are the number your dice must not go over.</p>
   <p><b>Attributes</b></p>${A.map(a => html`<p class="sub"><b>${cap(a)}:</b> ${raw(MEAN[a])}</p>`)}<p><b>Departments</b></p>
   ${D.map(x => html`<p class="sub"><b>${cap(x)}:</b> ${raw(MEAN[x])}</p>`)}</details>`;
 // ---- the steps
@@ -367,7 +447,9 @@ const ratingCell = (r, k, v, base, bad) =>
   html`<span class="${bad ? "bad" : v > base ? "up" : ""}" title="${(r.src[base === 7 ? "at" : "dp"][k] || []).join(", ")}"><span>${cap(k)}</span><b>${raw(v)}</b></span>`;
 const ratingCells = r => html`${A.map(a => ratingCell(r, a, r.at[a], 7, r.at[a] > r.aMax))}${D.map(x => ratingCell(r, x, r.dp[x], 1, r.dp[x] > r.dMax))}`;
 function sheetIn(r) {
-  return html`<div class="grid6">${ratingCells(r)}</div>
+  const nm = (L, id) => (L.find(x => x.id === id) || {}).name,
+    line = (k, v) => (v ? html`<dt>${k}</dt><dd>${v}</dd>` : "");
+  return html`<div class="grid6">${ratingCells(r)}</div><dl class="facts">${line("Species", [r.species && r.species.name, r.species2 && r.species2.name].filter(Boolean).join(" and "))}${line("From", nm(LP.environments, d.env.id))}${line("Career", r.career && r.career.name)}${line("Talents", r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).concat(list(r.spTalents), list(d.fin.talents).map(n => talNamed("fin", n).replace(/\s*\(X\)$/, ""))).join(", "))}</dl>
     <p class="sub">Attributes total ${raw(r.totA)} of ${raw(F.attrTotal)}, departments ${raw(r.totD)} of ${raw(F.deptTotal)}. Stress ${raw(r.stress)}${r.stressFrom !== "fitness" ? raw(" (from " + cap(r.stressFrom) + ")") : ""}.</p>
     ${r.traits.filter(Boolean).length ? html`<p class="sub">Traits: ${r.traits.filter(Boolean).join(", ")}</p>` : ""}${r.focuses.filter(Boolean).length ? html`<p class="sub">Focuses: ${r.focuses.filter(Boolean).join(", ")}</p>` : ""}${r.values.filter(Boolean).length ? html`<p class="sub">Values: ${r.values.filter(Boolean).join("; ")}</p>` : ""}`;
 }
@@ -379,6 +461,14 @@ const trackOf = c => {
   const t = c.track && LP.trackRoll.find(x => x.track === c.track);
   return t ? html`<span class="sub">Track roll ${raw(t.roll.join("–"))}</span>` : "";
 };
+// would one more break the limit: above it, or a second one at it (Core p. 132)
+const over = (r, w, k) => {
+  const o = w === "A" ? r.at : r.dp,
+    m = w === "A" ? r.aMax : r.dMax;
+  return o[k] + 1 > m || (!r.untapped && o[k] + 1 === m && Object.keys(o).some(x => x !== k && o[x] >= m));
+};
+// what a department stands at before the career, for the careers that stop at 4 (Core pp. 121 to 124)
+const before4 = x => 1 + (d.env.dept === x) + (d.upb.dept === x);
 const VIEWS = {
   start() {
     const has = d.species.id || d.env.id || d.car.id;
@@ -413,7 +503,7 @@ const VIEWS = {
                 )
               )}</div>`
             : ""
-        }${sp.ability ? abilityHtml({name: sp.ability.name, ability: true}, {kind: "pc", species: sp.name}) : ""}${grantsHtml("species.tele", sp, d.species.tele)}${implantsHtml("species", sp)}${mixHtml("species.mix", sp, d.species.mix)}<dl class="facts">${
+        }${sp.ability ? abilityHtml({name: sp.ability.name, ability: true}, {kind: "pc", species: sp.name}) : ""}${asksHtml("species", sp)}${grantsHtml("species.tele", sp, d.species.tele)}${implantsHtml("species", sp)}${mixHtml("species.mix", sp, d.species.mix)}<dl class="facts">${
           sp.seen && sp.seen.length ? html`<dt>On screen</dt><dd><details><summary>${raw(sp.seen.length)} series and films</summary>${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""}</details></dd>` : ""
         }<dt>Book</dt><dd>${BOOKS[spBook(sp)]} ${pg(sp.page, spBook(sp))}</dd></dl></div>`
       : "";
@@ -427,17 +517,18 @@ const VIEWS = {
       );
     };
     const list = ERAS.map(([era, label]) => {
-      const L = SPECIES.filter(s => (s.eraFrom || "") === era);
+      const L = SPECIES.filter(s => (s.eraFrom || "") === era && s.id !== d.species.id);
       const [, head, more] = /^(.*?)(?: \((.*)\))?$/.exec(label);
+      if (!L.length) return "";
       return html`<h3 class="eraHead" data-erah="${raw(era)}"${L.some(s => spVisible(s, q, all)) ? "" : " hidden"}><span>${raw(head)}${more ? html`<small>${raw(more)}</small>` : ""}</span></h3>
         ${raw(L.map(item).join(""))}`;
     }).join("");
     return html`<h2>Species</h2>
       <p>Pick a species. It gives you a trait, an ability and +1 to three attributes. ${pg(99)}</p>
-      <div class="find"><div><label for="t-spq">Find a species</label><input type="text" id="t-spq" data-text="species.q" value="${d.species.q || ""}" placeholder="Name"></div>
+      ${sp ? html`<div class="picked">${raw(item(sp))}</div><details class="others"><summary>Choose a different species</summary>` : ""}<div class="find"><div><label for="t-spq">Find a species</label><input type="text" id="t-spq" data-text="species.q" value="${d.species.q || ""}" placeholder="Name"></div>
       <div><label for="s-up">Attribute it raises</label><select id="s-up" data-sel="species.up"><option value="">Any</option>${A.map(a => html`<option value="${raw(a)}"${a === d.species.up ? " selected" : ""}>${cap(a)}</option>`)}</select></div></div>
       ${camp && camp.species ? html`<p class="ok">Your GM's campaign allows ${raw(SPECIES.filter(spAllowed).length)} species.</p>` : spEra() ? html`<label class="chk"><input type="checkbox" data-spall="1"${all ? " checked" : ""}> Show species first seen after ${raw(eraName(spEra()))} (ask your GM)</label>` : ""}
-      <div class="opts" id="spList">${raw(list)}</div><p id="spNone"${SPECIES.some(s => spVisible(s, q, all)) ? " hidden" : ""}>No species match.</p>
+      <div class="opts" id="spList">${raw(list)}</div><p id="spNone"${SPECIES.some(s => spVisible(s, q, all)) ? " hidden" : ""}>No species match.</p>${sp ? raw("</details>") : ""}
       <div class="helps">${raw(MEANINGS)}<details><summary>About the eras</summary><p>Species are listed by the era they are first seen in on screen (from Memory Alpha). Any species can appear in any era if your group agrees ${pg(4, "species")}.</p></details></div>`;
   },
   env() {
@@ -515,14 +606,14 @@ const VIEWS = {
         </p><div class="grid6 pts">
         ${A.map(a => html`<span><span>${cap(a)} ${ap[a] ? raw("+" + ap[a]) : ""}</span><span><button type="button" class="pick" data-cap="${raw(a)}" data-n="-1" aria-label="Less ${raw(a)}"${ap[a] ? "" : " disabled"}>−</button> <button type="button" class="pick" data-cap="${raw(a)}" data-n="1" aria-label="More ${raw(a)}"${used >= 3 || (ap[a] || 0) >= 2 ? " disabled" : ""}>+</button></span></span>`)}
         </div>${raw(MEANINGS)}<p>Major department (+2): the subject you trained hardest in.</p><div class="row">
-        ${c.major.map(x => pick("car.major", x, d.car.major === x))}</div><p>Two other departments (+1 each):</p><div class="row">
+        ${c.major.map(x => pick("car.major", x, d.car.major === x, cap(x), c.cap4 && d.car.major !== x && before4(x) + 2 > 4))}</div><p>Two other departments (+1 each):</p><div class="row">
         ${D.filter(x => x !== d.car.major).map(x =>
           pick(
             "car.minors",
             x,
             (d.car.minors || []).includes(x),
             cap(x),
-            !(d.car.minors || []).includes(x) && (d.car.minors || []).length >= 2
+            !(d.car.minors || []).includes(x) && ((d.car.minors || []).length >= 2 || (c.cap4 && before4(x) + 1 > 4))
           )
         )}</div>${c.cap4 ? html`<p class="sub">No department may go above 4 at this step.</p>` : ""}${c.swap ? html`<details${d.car.swapFrom ? " open" : ""}><summary class="sub" style="cursor:pointer;min-height:32px">Optional: move a point between departments</summary><p class="sub">Lower one department you didn't raise in this step by 1, and add it to one you didn't raise either.</p><p>Take 1 from:</p><div class="row">${D.filter(x => x !== d.car.major && !(d.car.minors || []).includes(x)).map(x => pick("car.swapFrom", x, d.car.swapFrom === x))}</div><p>Give it to:</p><div class="row">${D.filter(x => x !== d.car.major && !(d.car.minors || []).includes(x) && x !== d.car.swapFrom).map(x => pick("car.swapTo", x, d.car.swapTo === x))}</div></details>` : ""}
         <h3>Three focuses</h3><p class="sub">At least one should fit this career.</p>
@@ -624,15 +715,15 @@ const VIEWS = {
         ${fa.atMax.map(a => pick("fin.keepA", a, (d.fin.keepA || fa.atMax[0]) === a))}</div>`;
     if (fa.points)
       h += html`<p>${raw(fa.points)} attribute point${fa.points > 1 ? "s were" : " was"} over the limit and came off. Tap where ${fa.points > 1 ? "they go" : "it goes"} (${raw((d.fin.moveA || []).length)} of ${raw(fa.points)} placed):</p>
-        <div class="row">${A.map(a => html`<button type="button" class="pick" data-move="moveA" data-val="${raw(a)}">${cap(a)} ${raw(r.at[a])}</button>`)}
-        <button type="button" class="lnk" data-act="clearMoveA">Clear</button></div>`;
+        <div class="row">${A.map(a => html`<button type="button" class="pick" data-move="moveA" data-val="${raw(a)}"${(d.fin.moveA || []).length >= fa.points || over(r, "A", a) ? " disabled" : ""}>${cap(a)} ${raw(r.at[a])}</button>`)}
+        <button type="button" class="lnk" data-act="clearMoveA"${(d.fin.moveA || []).length ? "" : " disabled"}>Clear</button></div>`;
     h += html`<p>+1 to two attributes:</p><div class="row">${A.map(a =>
       pick(
         "fin.plusA",
         a,
         (d.fin.plusA || []).includes(a),
         cap(a) + " " + r.at[a],
-        !(d.fin.plusA || []).includes(a) && (d.fin.plusA || []).length >= 2
+        !(d.fin.plusA || []).includes(a) && ((d.fin.plusA || []).length >= 2 || over(r, "A", a))
       )
     )}</div>`;
     h += html`<h3>Departments</h3><p class="sub">${r.untapped ? html`Limit ${raw(r.dMax)} while you have Untapped Potential; more than one may be at ${raw(r.dMax)} (p. 127).` : html`Limit ${raw(r.dMax)}, and only one at ${raw(r.dMax)}.`}</p>`;
@@ -641,15 +732,15 @@ const VIEWS = {
         ${fd.atMax.map(x => pick("fin.keepD", x, (d.fin.keepD || fd.atMax[0]) === x))}</div>`;
     if (fd.points)
       h += html`<p>${raw(fd.points)} department point${fd.points > 1 ? "s were" : " was"} over the limit and came off. Tap where ${fd.points > 1 ? "they go" : "it goes"} (${raw((d.fin.moveD || []).length)} of ${raw(fd.points)} placed):</p>
-        <div class="row">${D.map(x => html`<button type="button" class="pick" data-move="moveD" data-val="${raw(x)}">${cap(x)} ${raw(r.dp[x])}</button>`)}
-        <button type="button" class="lnk" data-act="clearMoveD">Clear</button></div>`;
+        <div class="row">${D.map(x => html`<button type="button" class="pick" data-move="moveD" data-val="${raw(x)}"${(d.fin.moveD || []).length >= fd.points || over(r, "D", x) ? " disabled" : ""}>${cap(x)} ${raw(r.dp[x])}</button>`)}
+        <button type="button" class="lnk" data-act="clearMoveD"${(d.fin.moveD || []).length ? "" : " disabled"}>Clear</button></div>`;
     h += html`<p>+1 to two departments:</p><div class="row">${D.map(x =>
       pick(
         "fin.plusD",
         x,
         (d.fin.plusD || []).includes(x),
         cap(x) + " " + r.dp[x],
-        !(d.fin.plusD || []).includes(x) && (d.fin.plusD || []).length >= 2
+        !(d.fin.plusD || []).includes(x) && ((d.fin.plusD || []).length >= 2 || over(r, "D", x))
       )
     )}</div>`;
     return h;
@@ -662,7 +753,8 @@ const VIEWS = {
       h += html`<h3>Focuses</h3><p>You need ${raw(r.focusNeed - nf)} more${r.focusNeed > F.focuses ? html` (six, plus ${raw(r.focusNeed - F.focuses)} from your species, talents or role, p. 132)` : ""}:</p>
         ${raw(Array.from({length: r.focusNeed - nf}, (_, i) => txt("fin.focuses." + i, "Focus " + (nf + i + 1), (d.fin.focuses || [])[i], "")).join(""))}`;
     h += html`${nf < r.focusNeed ? html`<h3>Talents</h3>` : ""}
-      <p>Pick ${raw(r.talentNeed)}. You have ${raw((d.fin.talents || []).length)} of ${raw(r.talentNeed)}.${r.talentsAuto.length ? html` You also have ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(" and ")}, from your Experience step.` : ""}</p>${(d.fin.talents || []).length >= r.talentNeed ? html`<p class="ok">You have all your talents. To change a talent, untick it first.</p>` : ""}${talentList(r)}`;
+      <p>Pick ${raw(r.talentNeed)}.${r.talentsAuto.length ? html` You also have ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(" and ")}, from your Experience step.` : ""}${r.species && r.species.name === "Human Augment" ? " You may take one or two more that need the Augment trait." : ""}</p>
+      <div class="talBar" id="talBar"><b>${raw(list(d.fin.talents).length)} of ${raw(r.talentNeed)}</b>${list(d.fin.talents).filter(n => talBase(n) === n).map(n => html`<button type="button" data-act="talGo" data-n="${n}">${shortTal(n)}</button>`)}</div>${talentList(r)}`;
     return h;
   },
   per() {
@@ -710,7 +802,7 @@ const VIEWS = {
         ${raw(MEANINGS)}`)}
       ${sec(3, "Species", sp && picks.length >= b.choose, html`<label for="aSp">Species</label><select id="aSp" data-sel="aao.species"><option value="">Choose</option>
         ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => (s.eraFrom || "") === era && (!(camp && camp.species) || spAllowed(s) || s.id === c.species)).map(s => html`<option value="${raw(s.id)}"${s.id === c.species ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}</select>
-        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}</p>${implantsHtml("aao", sp)}${mixHtml("aao.mix", sp, d.aao.mix)}${sp.ability ? abilityHtml({name: sp.ability.name, ability: true}, {kind: "pc", species: sp.name}) : ""}${grantsHtml("aao.tele", sp, d.aao.tele)}${
+        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}</p>${implantsHtml("aao", sp)}${mixHtml("aao.mix", sp, d.aao.mix)}${sp.ability ? abilityHtml({name: sp.ability.name, ability: true}, {kind: "pc", species: sp.name}) : ""}${asksHtml("aao", sp)}${grantsHtml("aao.tele", sp, d.aao.tele)}${
           b.choose ? html`<p><b>Choose ${raw(b.choose)}:</b></p><div class="row">${b.from.map(a => pick("aao.spPick", a, picks.includes(a), cap(a), !picks.includes(a) && picks.length >= b.choose))}</div>` : ""
         }` : ""}`)}
       ${sec(4, "Two departments", CIP.splits[c.split] && c.d1 && c.d2, html`<div class="row">${pick("aao.split", "53", c.split === "53", "5 and 3")}${pick("aao.split", "44", c.split === "44", "4 and 4")}</div>
@@ -725,6 +817,10 @@ const VIEWS = {
       <div id="aaoEnd">${aaoEnd()}</div><div class="aTot" id="aTot" role="status">${aaoStatus()}</div>`;
   },
   done() {
+    const blanks = r => {
+      const l = [["env", d.env.value], ["car", d.car.value], ["exp", d.exp.value], ["fin", d.fin.value]].concat(d.fin.role === "expert" ? [["per", d.fin.roleValue]] : [], list(d.fin.talents).includes("Orb Experience") ? [["per", d.fin.orbValue]] : []).filter(x => !String(x[1] || "").trim());
+      return l.length ? html`<p class="blank"><b>${raw(l.length)} value${l.length > 1 ? "s" : ""} still to write.</b> You can write ${l.length > 1 ? "them" : "it"} now, or decide in play. ${l.map(([k]) => html`<button type="button" class="lnk" data-go="${k}">${stepName(k)}</button> `)}</p>` : "";
+    };
     const r = derive(),
       bad = Object.entries(r.issues);
     if (bad.length)
@@ -732,7 +828,7 @@ const VIEWS = {
         ${bad.map(([st, list]) => html`<p><button class="lnk" data-go="${st}">${STEPS.find(s => s[0] === st)[1]}</button>: ${list.join(" ")}</p>`)}`;
     const ch = sheetOut(r);
     return html`<h2>${ch.name}</h2>${atTable ? tableBlock(ch) : ""}
-      <p class="ok">Done. Attributes total ${raw(r.totA)}, departments ${raw(r.totD)}, all within the limits.</p>${sheetBox(r)}
+      <p class="ok">Done. Attributes total ${raw(r.totA)}, departments ${raw(r.totD)}, all within the limits.</p>${blanks(r)}${sheetBox(r)}
       <p>Talents: ${ch.talents.join(", ")}.</p>
       ${ch.role ? html`<p>Role: ${ch.role}.</p>` : ""}${ch.rank ? html`<p>Rank: ${ch.rank}.</p>` : ""}
       <p class="sub">Equipment: ${gearLine(lpGear(r.traits))} ${pg(LP.equipment.page)}</p><h3>Character sheet</h3>
@@ -742,6 +838,16 @@ const VIEWS = {
       </div>`;
   }
 };
+// Novices stop at a rank and Veterans start at one (Core pp. 127 and 128)
+function rankOk(x) {
+  const R = LP.ranks,
+    ex = d.exp.id;
+  if (x === "Cadet") return ex !== "veteran";
+  return ["officer", "enlisted"].some(k => {
+    const i = R[k].indexOf(x);
+    return i >= 0 && (ex !== "novice" || i <= R[k].indexOf(R.untappedMax[k])) && (ex !== "veteran" || i >= R[k].indexOf(R.veteranMin[k]));
+  });
+}
 function rankOpts(r) {
   const R = LP.ranks,
     off = R.officer,
@@ -759,12 +865,12 @@ function rankOpts(r) {
 // talent requirements: departments and attributes are checked; species, traits and the rest are shown for the GM to judge
 // a variant (Blue Orion, Human Augment, Klingon QuchHa') may also take its original species' talents (Species p. 8)
 const spVariantOf = s =>
-  s ? list(SPECIES).filter(o => o !== s && o.name !== s.name && new RegExp("(^|[\\s-])" + o.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[\\s-])").test(s.name)) : [];
-function reqCheck(t, r) {
+  s ? list(SPECIES).filter(o => o !== s && o.name !== s.name && (list(s.also).includes(o.name) || new RegExp("(^|[\\s-])" + o.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[\\s-])").test(s.name))) : [];
+function reqCheck(t, r, chosen) {
   const also = spVariantOf(r.species).concat(spVariantOf(r.species2)).map(s => s.name);
-  return talentReq(t.requirement, {species: r.species && r.species.name, species2: r.species2 && r.species2.name, also, at: r.at, dp: r.dp});
+  return talentReq(t.requirement, {species: r.species && r.species.name, species2: r.species2 && r.species2.name, also, at: r.at, dp: r.dp, traits: r.traits.filter(Boolean), have: list(chosen).concat(list(r.spTalents)), role: roleNow(), veteran: list(r.talentsAuto).includes("veteran")});
 }
-function talentPool(r) {
+function talentPool(r, all) {
   const sp = r.species,
     sp2 = r.species2 || null, // mixed heritage: both species' talents (Core p. 99)
     bases = spVariantOf(sp).concat(spVariantOf(sp2)), // variants take their original species' talents too (Species p. 8)
@@ -780,14 +886,15 @@ function talentPool(r) {
       book: spBook(sp),
       mine: true
     }));
-  const auto = new Set(r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name));
+  const auto = new Set(r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name)),
+    free = all ? [] : list(r.spTalents); // what the species ability already gives isn't picked again (Core p. 148)
   return own.concat(
     TALENTS.filter(
       t => (!auto.has(t.name) && !/^Species \(/.test(t.category)) || [sp, sp2].concat(bases).some(s => s && t.category === "Species (" + s.name + ")")
     ).map(
       t => Object.assign({}, t, {book: t.book || "core"})
     )
-  );
+  ).filter(t => !free.includes(t.name));
 }
 // the choice a talent needs once taken (rules.js TALENT_CHOICE): a department, attribute, attack type or focus
 function talChoiceHtml(scope, n, focuses) {
@@ -798,25 +905,26 @@ function talChoiceHtml(scope, n, focuses) {
     v = tch[k] || "",
     id = scope + ".tch." + k,
     taken = talChoicesTaken((d[scope] || {}).talents, tch, n), // Bold and Cautious never share a department (Core p. 149)
-    opts = T.what === "dept" ? DEPT : T.what === "attr" ? ATTR : Array.isArray(T.what) ? T.what : null;
+    opts = T.what === "dept" ? DEPT.filter(x => !T.min || x === v || ((scope === "aao" ? aaoDerive() : LPR.derive(d, camp)).dp[x] || 0) >= T.min) : T.what === "attr" ? ATTR : Array.isArray(T.what) ? T.what : null;
   return html`<div class="talCh"><label for="s-${id}">${T.label} for ${talBase(n).replace(/\s*\(X\)$/, "")}</label>${
     opts
       ? html`<select id="s-${id}" data-sel="${id}"><option value="">Choose</option>${opts.map(
           o => html`<option value="${o}"${o === v ? " selected" : ""}${o !== v && taken.includes(o) ? " disabled" : ""}>${cap(o)}${o !== v && taken.includes(o) ? " (taken)" : ""}</option>`
         )}</select>`
-      : html`<input id="s-${id}" type="text" data-text="${id}" value="${v}" list="dl-${k}" maxlength="60" placeholder="One of your focuses"><datalist id="dl-${k}">${list(focuses).map(f => html`<option>${f}</option>`)}</datalist>`
+      : html`<input id="s-${id}" type="text" data-text="${id}" value="${v}" list="dl-${k}" maxlength="60"${T.what === "focus" ? raw(' placeholder="One of your focuses"') : ""}><datalist id="dl-${k}">${T.what === "focus" ? list(focuses).map(f => html`<option>${f}</option>`) : ""}</datalist>`
   }</div>`;
 }
 const talNamed = (scope, n) => talentWithChoice(talBase(n), ((d[scope] || {}).tch || {})[talChoiceKey(n)]);
-const exclCheck = (t, chosen) => (t.excludes && chosen.includes(t.excludes) ? {ok: false, excl: t.excludes} : {ok: true});
-// a talent's check: a Sourcebook species talent's own exclusion, or the requirement plus Former Initiate and Joined (p. 154)
-// what a few of them need besides the species (Species pp. 53 and 71): Veteran at the career step, or the GM; the Empathy talent
-const mineCheck = (t, chosen, r) =>
-  (t.name === "Old as Dirt" && (d.exp || {}).id !== "veteran") || (t.name === "Natural Bond" && !chosen.concat(list(r && r.talentsAuto)).some(n => /^empathy$/i.test(n)))
-    ? {ok: false, gm: true}
-    : exclCheck(t, chosen);
-const talCheck = (t, chosen, r) =>
-  t.mine ? mineCheck(t, chosen, r) : TAL_EXCLUDES[t.name] && chosen.includes(TAL_EXCLUDES[t.name]) ? {ok: false, excl: TAL_EXCLUDES[t.name]} : reqCheck(t, r);
+// can it be taken, with these others: ok; gm, the book leaves it to the GM; excl, another one rules it out; or not, and why
+const talCheck = (t, chosen, r) => {
+  const x = [t.excludes, TAL_EXCLUDES[t.name]].find(x => x && chosen.includes(x));
+  if (x) return {ok: false, excl: x};
+  const c = reqCheck(t, r, chosen);
+  // opened by the species ability (Species pp. 71, 87 and 95); or the book lets anybody be an augment or a cyborg, with the GM (Core p. 114)
+  if (!c.ok && c.gm && [r.species, r.species2].some(s => s && list(s.opens).includes(t.name))) return {ok: true};
+  if (!c.ok && !c.gm && /^(Augment|Cyborg|Augment or Cyborg) trait$/i.test(t.requirement || "")) return {ok: false, gm: true, why: t.requirement};
+  return c;
+};
 // a talent that may be taken again (rules.js TAL_AGAIN): its further copies, each with its own choice, and a button for one more
 function talCopies(scope, t, chosen, need, focuses) {
   if (!chosen.includes(t.name) || !talAgainOk(t.name)) return "";
@@ -828,27 +936,44 @@ function talCopies(scope, t, chosen, need, focuses) {
 }
 const talCat = t => (/^Species \(/.test(t.category || "") ? t.category.slice(9, -1) : t.category || "General");
 // what a talent does, and what it needs
-const tells = (t, why) => html`${abBody(abilityOf({name: t.name}))}${t.requirement || why ? html`<span class="alert">${t.requirement ? "Needs " + t.requirement + ". " : ""}${why}</span>` : ""}`;
+const tells = (t, why) => html`${abBody(abilityOf({name: t.name}))}${t.requirement || why ? html`<span class="alert">${t.requirement ? "Needs " + needs(t.requirement).replace(/,? or gamemaster's permission/i, "") + ". " : ""}${why}</span>` : ""}`;
+const shortTal = n => talBase(n).replace(/\s*\(X\)$/, "");
+// why this talent can't be taken now, or "": it doesn't fit (Core p. 148), another one rules it out, or there are enough
+function talStop(t, chosen, r, need) {
+  const c = t.chk || talCheck(t, chosen, r);
+  if (c.excl) return "You can't take " + shortTal(t.name) + " with " + c.excl + ".";
+  if (!c.ok && !c.gm) return shortTal(t.name) + " needs " + needs(c.why) + ".";
+  return chosen.length + 1 > need + augmentsExtra(r, chosen.concat(t.name)) ? "You have all " + need + " talents. Untick one to take " + shortTal(t.name) + "." : "";
+}
+function talRow(scope, t, chosen, r, need, focuses) {
+  const on = chosen.includes(t.name),
+    c = t.chk,
+    stop = on ? "" : talStop(t, chosen, r, need),
+    T = /^Augment or Cyborg trait$/i.test(t.requirement || "") && on && !r.traits.some(x => /augment|cyborg/i.test(x) && x !== (d[scope].tch || {})[talChoiceKey(t.name) + "Is"]),
+    k = scope + ".tch." + talChoiceKey(t.name) + "Is";
+  return html`<div class="tal${on ? " got" : ""}"${stop ? html` data-stop="${stop}"` : ""}><label><input type="checkbox" ${raw(scope === "fin" ? "data-tal" : "data-atal")}="${t.name}"${on ? " checked" : ""}${stop ? " disabled" : ""}><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}</span>${tells(t, !c.ok && c.gm ? "Ask your GM first." : c.role && on ? "Choose that role on the Personal step." : "")}</span></label>${
+    T ? html`<p class="lab">You are</p><div class="row">${["Augment", "Cyborg"].map(x => pick(k, x, ((d[scope].tch || {})[talChoiceKey(t.name) + "Is"]) === x, x))}</div>` : ""
+  }${on ? raw(talChoiceHtml(scope, t.name, focuses)) : ""}</div>${talCopies(scope, t, chosen, need, focuses)}`;
+}
+// a talent that no longer fits stays in sight, with the reason, until it's unticked
+const misfitRows = (scope, r) => list(r.misfits).map(x => html`<div class="tal got" data-unfit="1"><label><input type="checkbox" ${raw(scope === "fin" ? "data-tal" : "data-atal")}="${x.n}" checked><span class="ab abPick"><span class="abH"><span class="abN">${shortTal(x.n)}</span></span><span class="alert">${x.why} Untick it, or go back and change that.</span></span></label></div>`);
+const flawBox = (scope, r, chosen) => (r.species && r.species.name === "Human Augment" && augmentsExtra(r, chosen) > 1 ? txt(scope + ".flaw", "Your flaw", (d[scope] || {}).flaw, "", "Two extra Augment talents come with a trait for a severe flaw or problem, such as Heightened Aggression (Species p. 55).") : "");
 function talentList(r) {
   const chosen = d.fin.talents || [],
-    pool = talentPool(r).map(t => Object.assign(t, {chk: talCheck(t, chosen, r)})),
+    bad = list(r.misfits).map(x => x.n),
+    pool = talentPool(r).filter(t => !bad.includes(t.name)).map(t => Object.assign(t, {chk: talCheck(t, chosen.filter(x => talBase(x) !== t.name), r)})),
     tq = (d.fin.tq || "").toLowerCase(),
     cats = [...new Set(pool.map(talCat))].sort((a, b) => (b === "General") - (a === "General") || D.includes(b.toLowerCase()) - D.includes(a.toLowerCase()) || a.localeCompare(b)),
-    cat = cats.includes(d.fin.tcat) ? d.fin.tcat : "";
-  const row = t => {
-    const on = chosen.includes(t.name);
-    const why = t.chk.ok ? "" : t.chk.excl ? "You can't take it with " + t.chk.excl + "." : t.chk.gm ? "Ask your GM first." : "";
-    return html`<div class="tal${on ? " got" : ""}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= r.talentNeed || t.chk.excl) ? " disabled" : ""}><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}</span>${on ? "" : tells(t, why)}</span></label>${on ? html`${raw(talChoiceHtml("fin", t.name, r.focuses))}<details><summary>What it does</summary>${tells(t, why)}</details>` : ""}</div>${talCopies("fin", t, chosen, r.talentNeed, r.focuses)}`;
-  };
-  const has = pool.filter(t => chosen.includes(t.name)),
-    rest = pool.filter(t => !chosen.includes(t.name) && (!cat || talCat(t) === cat) && (!tq || (t.name + " " + t.category + " " + (t.text || "")).toLowerCase().includes(tq))),
-    can = rest.filter(t => t.chk.ok || t.chk.gm),
-    not = rest.filter(t => !t.chk.ok && !t.chk.gm),
+    cat = cats.includes(d.fin.tcat) ? d.fin.tcat : "",
+    row = t => talRow("fin", t, chosen, r, r.talentNeed, r.focuses),
+    rest = pool.filter(t => (!cat || talCat(t) === cat) && (!tq || (t.name + " " + t.category + " " + (t.text || "")).toLowerCase().includes(tq))),
+    can = rest.filter(t => chosen.includes(t.name) || t.chk.ok || t.chk.gm),
+    not = rest.filter(t => !can.includes(t)),
     group = L => cats.map(c => [c, L.filter(t => talCat(t) === c).sort((a, b) => a.name.localeCompare(b.name))]).filter(x => x[1].length).map(([c, l]) => html`<h3 class="eraHead">${c}</h3>${l.map(row)}`);
-  return html`<div id="talGot">${has.map(row)}</div><div class="find"><div><label for="t-tq">Find a talent</label>
+  return html`${misfitRows("fin", r)}${flawBox("fin", r, chosen)}<div class="find"><div><label for="t-tq">Find a talent</label>
     <input type="text" id="t-tq" data-text="fin.tq" value="${d.fin.tq || ""}" placeholder="Name or word"></div>
     <div><label for="s-tcat">Kind</label><select id="s-tcat" data-sel="fin.tcat"><option value="">All kinds</option>${cats.map(c => html`<option${c === cat ? " selected" : ""}>${c}</option>`)}</select></div></div>
-    <div id="talList">${group(can)}${can.length ? "" : html`<p>None you can take match.</p>`}${not.length ? html`<details class="cant"${tq && !can.length ? " open" : ""}><summary>${raw(not.length)} you can't take yet</summary>${group(not)}</details>` : ""}</div>`;
+    <div id="talList">${group(can)}${can.length ? "" : html`<p>${not.length ? "You can't take any that match yet." : "No talents match."}</p>`}${not.length ? html`<details class="cant"${tq && !can.length ? " open" : ""}><summary>${raw(not.length)} you can't take yet</summary>${group(not)}</details>` : ""}</div>`;
 }
 // starting gear (Core p. 141; gear.js): from the role, rank, career and its major department, plus talents
     // and species abilities that make an item standard issue
@@ -927,12 +1052,14 @@ function grantsHtml(key, sp, chosen) {
     ? html`<p><b>Your species ability gives you one of these talents, free:</b></p><div class="row">${ag.from.map(n => pick(key, n, ag.got.includes(n), n))}</div>`
     : html`<p class="sub">Your species ability gives you the ${ag.got.join(" and ")} talents, free.</p>`;
 }
+// what a species asks its player (data: asks): Kelpien before or after Vahar'ai, a Jelna's sex, a Benzite's breathing apparatus, an Illyrian's two
+const asksHtml = (scope, sp) => list(sp.asks).map(q => html`<p class="lab">${q.label}</p><div class="row">${(q.what === "attr" ? A.map(a => ({name: a})) : q.list).map(x => pick(scope + ".asks." + q.id, x.name, ((d[scope] || {}).asks || {})[q.id] === x.name, q.what ? cap(x.name) : x.name))}</div>`);
 function implantsHtml(scope, sp) {
   if (!sp || !list(sp.implants).length) return "";
   const o = scope === "aao" ? d.aao : d.species,
     got = list(o.implants);
-  return html`<fieldset class="implants"><legend>Borg implants: choose up to three (${String(got.length)} chosen)</legend>${sp.implants.map(
-    i => html`<label class="chk"><input type="checkbox" data-imp="${scope + "|" + i.name}"${got.includes(i.name) ? " checked" : ""}${!got.includes(i.name) && got.length >= 3 ? " disabled" : ""}> <b>${i.name}</b>: ${i.text}</label>`
+  return html`<fieldset class="implants"><legend class="lab">Borg implants: up to three (${String(got.length)} chosen)</legend>${sp.implants.map(
+    i => html`<div class="tal${got.includes(i.name) ? " got" : ""}"${!got.includes(i.name) && got.length >= 3 ? html` data-stop="${"You have three implants. Untick one to take " + i.name + "."}"` : ""}><label><input type="checkbox" data-imp="${scope + "|" + i.name}"${got.includes(i.name) ? " checked" : ""}${!got.includes(i.name) && got.length >= 3 ? " disabled" : ""}><span class="abPick"><span class="abH"><span class="abN">${i.name}</span></span><span class="impT">${i.text}</span></span></label></div>`
   )}<p class="sub">Each makes Medicine tasks on you 1 harder, and widens your social complication range by 1. ${pg(77, "species")}</p></fieldset>`;
 }
 function mixHtml(path, sp, v) {
@@ -955,7 +1082,7 @@ function aaoSel() {
   return i >= 0 ? i : null;
 }
 const aaoDerive = () => cipDerive(d.aao, {A, D, F, species: aaoSp(), spBonus, spAttrs, roles: LP.roles, talents: TALENTS});
-const aaoIssues = r => (String(d.aao.name || "").trim() ? [] : ["Give your character a name."]).concat(r.issues);
+const aaoIssues = r => (String(d.aao.name || "").trim() ? [] : ["Give your character a name."]).concat(r.issues, Object.values(withTalents(aaoFull(r), "aao", d.aao.talents, CIP.talents)).flat());
 function aaoSheet() {
   const c = d.aao,
     r = aaoDerive(),
@@ -972,7 +1099,7 @@ function aaoSheet() {
     departments: r.dp,
     focuses: r.focuses,
     values: r.values,
-    traits: [sp && (sp.trait || sp.name), aaoSp2() && (aaoSp2().trait || aaoSp2().name), String(c.trait || "").trim()].filter(Boolean),
+    traits: aaoFull(r).traits,
     heritage: aaoSp2() ? aaoSp2().name : "",
     implants: sp && list(sp.implants).length ? list(c.implants) : [], // Borg implants (Species p. 77)
     talents: list(r.spTalents).concat(r.talents.map(n => talNamed("aao", n))), // the species ability's free talents first
@@ -1004,23 +1131,27 @@ function aaoFill(r) {
     })}</div>
     <h4>Four talents</h4>${aaoTalents(r)}`;
 }
+const aaoFull = r => {
+  const x = {species: aaoSp(), species2: aaoSp2(), at: r.at, dp: r.dp, talentsAuto: [], spTalents: list(r.spTalents), issues: {}, traits: [aaoSp() && (aaoSp().trait || aaoSp().name), aaoSp2() && (aaoSp2().trait || aaoSp2().name), String(d.aao.trait || "").trim()].filter(Boolean)};
+  brings(x, d.aao, d.aao);
+  x.misfits = list(d.aao.talents).map(n => ({n, why: misfit(n, d.aao.talents, x)})).filter(y => y.why);
+  return x;
+};
 function aaoTalents(r) {
   const chosen = d.aao.talents || [],
-    rr = {species: aaoSp(), species2: aaoSp2(), at: r.at, dp: r.dp, talentsAuto: []},
+    rr = aaoFull(r),
+    bad = rr.misfits.map(x => x.n),
     q = (d.aao.tq || "").toLowerCase(),
-    pool = talentPool(rr).map(t => Object.assign(t, {chk: talCheck(t, chosen, rr)}));
-  pool.sort((a, b) => chosen.includes(b.name) - chosen.includes(a.name) || b.chk.ok - a.chk.ok || a.name.localeCompare(b.name));
-  return html`<label for="t-aao.tq">Find a talent</label><input type="text" id="t-aao.tq" data-text="aao.tq" value="${d.aao.tq || ""}" placeholder="Name, department or a word in it">
+    pool = talentPool(rr).filter(t => !bad.includes(t.name)).map(t => Object.assign(t, {chk: talCheck(t, chosen.filter(x => talBase(x) !== t.name), rr)}));
+  pool.sort((a, b) => b.chk.ok - a.chk.ok || a.name.localeCompare(b.name));
+  return html`${misfitRows("aao", rr)}${flawBox("aao", rr, chosen)}<label for="t-aao.tq">Find a talent</label><input type="text" id="t-aao.tq" data-text="aao.tq" value="${d.aao.tq || ""}" placeholder="Name, department or a word in it">
     ${(() => {
-      const hidden = pool.filter(t => !t.chk.ok && !chosen.includes(t.name)).length;
+      const hidden = pool.filter(t => !t.chk.ok && !t.chk.gm && !chosen.includes(t.name)).length;
       return hidden ? html`<p class="sub">${d.aao.tAll ? "Showing every talent." : raw(hidden + " talents need something you don't have yet.")} <button type="button" class="btn" data-act="talAll">${d.aao.tAll ? "Only ones I can take" : "Show all"}</button></p>` : "";
     })()}<div id="aTalList">${pool
-      .filter(t => d.aao.tAll || t.chk.ok || chosen.includes(t.name))
+      .filter(t => d.aao.tAll || t.chk.ok || t.chk.gm || chosen.includes(t.name))
       .filter(t => !q || chosen.includes(t.name) || (t.name + " " + t.category + " " + (t.text || "")).toLowerCase().includes(q))
-      .map(t => {
-        const on = chosen.includes(t.name);
-        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= CIP.talents || t.chk.excl) ? " disabled" : ""}><span><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}${t.requirement ? html` <span class="sub">Needs ${t.requirement}</span>` : ""}</span>${abBody(abilityOf({name: t.name}))}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}</span>`}</span></label>${on ? raw(talChoiceHtml("aao", t.name, r.focuses)) : ""}</div>${talCopies("aao", t, chosen, CIP.talents, r.focuses)}`;
-      })}</div>`;
+      .map(t => talRow("aao", t, chosen, rr, CIP.talents, r.focuses))}</div>`;
 }
 function aaoEnd() {
   const left = aaoIssues(aaoDerive());
@@ -1064,6 +1195,20 @@ async function sendToTable(ch) {
     : "The GM screen isn't open, so it wasn't sent. Save the file or copy the code instead.";
 }
 // Lifepath: the picked option opens in place with its follow-ups under it, and the other options fold away
+const seenNow = el => el && !el.closest("[hidden]") && !el.closest("details:not([open])");
+function firstNeed() {
+  const has = k => $$('#view .pick[data-set="' + k + '"][aria-pressed="true"]').length,
+    want = k => ({"car.minors": 2, "fin.plusA": 2, "fin.plusD": 2, "species.pick": spBonus(spOf(d.species.id)).choose})[k] || 1,
+    need = el => {
+      if (el.matches(".opts")) return !$('#view .opt[aria-pressed="true"]') && !!el.querySelector(".opt");
+      if (el.matches(".pts")) return Object.values(d.car.attrs || {}).reduce((a, b) => a + b, 0) < 3;
+      if (el.matches(".row")) return [...new Set([...el.querySelectorAll(".pick[data-set]")].map(b => b.dataset.set))].some(k => !/swap/.test(k) && has(k) < want(k));
+      if (el.matches("select")) return !el.value && /tch|other|^ev/.test(el.dataset.sel || "");
+      if (el.matches("input")) return !el.value.trim() && /focus|tch|flaw|\.name$/.test(el.dataset.text || "");
+      return true;
+    };
+  return $$("#view [data-unfit], #view .opts, #view .pts, #view .row, #view select[data-sel], #view input[data-text]").filter(seenNow).find(need) || $("#talBar") || $("#view");
+}
 function foldPicked() {
   if (!["env", "upb", "car", "exp"].includes(step)) return;
   const thing = {env: "environment", upb: "upbringing", car: "career path", exp: "experience level"}[step]; // name it, never "one" (the owner, 2027-01-01)
@@ -1092,14 +1237,99 @@ function foldPicked() {
 }
 const toCode = o => packCode("STA2E:", o);
 
+// ---- a short message above the foot, with Undo when something changed that wasn't tapped. The next tap clears it
+let undoTo = null;
+function notice(text, was) {
+  undoTo = was || null;
+  $("#notice").innerHTML = html`<p>${text}</p><div>${was ? html`<button type="button" class="btn" data-act="undo">Undo</button>` : ""}<button type="button" class="btn" data-act="hush">OK</button></div>`;
+  $("#notice").hidden = false;
+}
+function hush() {
+  undoTo = null;
+  $("#notice").hidden = true;
+}
+// what the player has picked or written, as path: value (a list's items are their own paths)
+function picksOf(x) {
+  const o = {},
+    go = (v, p) => {
+      if (Array.isArray(v)) v.forEach((y, i) => (y && typeof y === "object" ? go(y, p + "." + i) : y ? (o[p + "=" + y] = y) : 0));
+      else if (v && typeof v === "object") Object.entries(v).forEach(([k, y]) => /^(rolled|q|tq|tcat|up|all|trackDue)$/.test(k) || go(y, p ? p + "." + k : k));
+      else if (v) o[p] = v;
+    };
+  ["species", "env", "upb", "car", "exp", "ev", "fin"].forEach(k => go(x[k], k));
+  return o;
+}
+const PICK_NAMES = [[/^species\.pick/, "the attributes your species raises"], [/^species\.mix/, "mixed heritage"], [/^species\.implants/, "Borg implants"], [/^species\.(tele|asks)/, "your species' choices"], [/\.other$/, "the species that raised you"],
+  [/^car\.attrs/, "attribute points"], [/^car\.major/, "the major department"], [/^car\.minors/, "the two +1 departments"], [/^car\.swap/, "the moved point"], [/\.trait$/, "the trait"], [/focus/, "focuses"], [/\.attr$/, "the attribute"], [/\.dept$/, "the department"],
+  [/^upb\.mode/, "accept or rebel"], [/^exp\.untapped/, "the Untapped Potential attribute"], [/^fin\.move/, "the moved points"], [/^fin\.plus/, "the last +1s"], [/^fin\.(talents|tch)/, "talents"]];
+const andList = l => l.join(", ").replace(/, ([^,]*)$/, " and $1");
+// after a tap: if anything else the player had picked is gone, or a finished step isn't any more, say so and offer Undo
+function tellLost(w) {
+  if (w.step === "aao" || w.step === "start" || !$("#notice").hidden) return;
+  const a = picksOf(JSON.parse(w.d)),
+    b = picksOf(d),
+    gone = Object.keys(a).filter(p => !(w.own && (p === w.own || p.startsWith(w.own + "=") || p.startsWith(w.own + "."))) && b[p] !== a[p]),
+    names = [...new Set(gone.map(p => (PICK_NAMES.find(([re]) => re.test(p)) || [0, "a choice"])[1]))],
+    now = derive().issues,
+    broke = STEPS.map(x => x[0]).filter(k => k !== step && now[k] && !w.issues[k]),
+    swap = w.head && w.head !== headOf();
+  if (!names.length && !broke.length && !(w.roll && swap)) return;
+  const say = [w.roll && swap ? "Your roll replaced " + w.head + "." : swap ? "Changed to " + headOf() + "." : "", names.length ? "Pick again: " + andList(names) + "." : "", broke.length ? andList(broke.map(stepName)) + (broke.length > 1 ? " need" : " needs") + " another look." : ""];
+  notice(say.filter(Boolean).join(" "), w);
+}
+const headOf = () => {
+  const L = {species: SPECIES, env: LP.environments, upb: LP.upbringings, car: LP.careers, exp: LP.experience}[step],
+    x = L && L.find(x => x.id === (d[step] || {}).id);
+  return x ? x.name : "";
+};
+const tapKey = el => (el.id ? "#" + CSS.escape(el.id) : Object.entries(el.dataset).filter(([k]) => ["set", "val", "go", "roll", "cap", "n", "sugg", "move", "act", "tal", "atal", "imp", "sel", "text", "rate", "aat"].includes(k)).map(([k, v]) => "[data-" + k + '="' + CSS.escape(v) + '"]').join(""));
+let W = null;
+function before(ev) {
+  const el = ev.target.closest && ev.target.closest("button,select,input,label,summary");
+  W = null;
+  if (!el || el.closest("dialog") || el.closest("#notice")) return;
+  const q = el.dataset;
+  if (!$("#notice").hidden && ev.type === "click") hush();
+  W = {d: JSON.stringify(d), step, el, key: tapKey(el), top: el.getBoundingClientRect().top, y: scrollY, head: headOf(), roll: !!q.roll, issues: step === "start" || step === "aao" ? {} : derive().issues, own: q.set || q.sel || q.text || (q.tal ? "fin.talents" : q.imp ? "species.implants" : q.move ? "fin." + q.move : q.cap ? "car.attrs" : q.act === "talAgain" ? "fin.talents" : q.act === "clearMoveA" ? "fin.moveA" : q.act === "clearMoveD" ? "fin.moveD" : q.sugg || "")};
+}
+function after(ev) {
+  const w = W;
+  W = null;
+  if (!w) return;
+  // a talent that can't be taken says why
+  const no = ev.type === "click" && ev.target.closest("[data-stop]");
+  if (no && ev.target.closest("label")) return notice(no.dataset.stop);
+  if (step !== w.step) {
+    if (!$("dialog[open]")) $("#view").focus({preventScroll: true});
+    return;
+  }
+  const n = w.key && $$(w.key).find(seenNow);
+  if (n && n !== w.el) {
+    // the picked name goes to the top of the screen; anything else stays under the finger
+    const box = n.matches("[data-tal],[data-atal],[data-imp]") ? n.closest("label") : n;
+    if (/^(species|env|upb|car|exp)\.id$/.test(n.dataset.set || "")) scrollBy(0, box.getBoundingClientRect().top - 12);
+    else {
+      scrollBy(0, n.getBoundingClientRect().top - w.top);
+      const y = box.getBoundingClientRect(),
+        foot = $("#nav").getBoundingClientRect().top;
+      if (y.top < 8) scrollBy(0, y.top - 60);
+      else if (y.bottom > foot - 8) scrollBy(0, y.bottom - foot + 20);
+    }
+    n.focus({preventScroll: true});
+    // a button that's used up is off now: the next one beside it, or the page
+    if (document.activeElement === document.body) (n.parentElement.querySelector("button:not(:disabled),input:not(:disabled)") || $("#view")).focus({preventScroll: true});
+  } else if (!n && (document.activeElement === document.body || !document.activeElement) && !$("dialog[open]")) $("#view").focus({preventScroll: true});
+  if (!ev.target.closest("#nav,#nextWarn")) tellLost(w);
+}
+document.addEventListener("click", before, true);
+document.addEventListener("change", before, true);
+
 // ---- rendering and events
 function render() {
-  $("#main").innerHTML = html`<div id="view">${raw(VIEWS[step]())}</div><div id="status"></div>`;
+  $("#main").innerHTML = html`<div id="view" tabindex="-1">${raw(VIEWS[step]())}</div><div id="status"></div>`;
   frame();
   foldPicked();
   refresh();
-  const on = $('#steps [aria-selected="true"]');
-  if (on) on.scrollIntoView({block: "nearest", inline: "center"});
 }
 // the screen's title and its roll belong to the frame: the title at the top right, Roll d20 at the head of the rail
 function frame() {
@@ -1115,7 +1345,8 @@ function frame() {
 function refresh() {
   $("#next").hidden = step === "aao";
   if (step === "aao") {
-    $("#steps").innerHTML = html`<button type="button" role="tab" data-go="start" aria-selected="false">Start</button><button type="button" role="tab" data-go="aao" aria-selected="true" class="on">All at once</button>`;
+    if ($("#steps").dataset.way !== "once") $("#steps").innerHTML = html`<button type="button" data-go="start"><span>Start</span></button><button type="button" data-go="aao" aria-current="step" class="on"><span>All at once</span></button>`;
+    $("#steps").dataset.way = "once";
     $("#status").innerHTML = "";
     if ($("#aTot")) $("#aTot").innerHTML = aaoStatus();
     // typing a name or value can finish the character: the end of the page follows without redrawing the form
@@ -1133,11 +1364,21 @@ function refresh() {
     r = derive(),
     open = $("#status details.sheet") ? $("#status details.sheet").open : null;
   // each step the player has reached says how much is left on it
-  $("#steps").innerHTML = STEPS.map(([k, n], j) => {
-    const left = j > 0 && j < STEPS.length - 1 && j <= i && r.issues[k] ? r.issues[k].length : 0;
-    return html`<button type="button" role="tab" data-go="${k}" aria-selected="${String(k === step)}" class="${k === step ? "on" : j > 0 && j < STEPS.length - 1 && !r.issues[k] ? "done" : ""}">
-        <span>${n.replace(/^\d+\w?\s/, "")}</span>${left ? html`<span class="todo">${raw(left)} to do</span>` : ""}</button>`;
-  }).join("");
+  const box = $("#steps");
+  if (box.children.length !== STEPS.length || box.dataset.way !== "path") {
+    box.dataset.way = "path";
+    box.innerHTML = STEPS.map(([k]) => html`<button type="button" data-go="${k}"><span>${stepName(k)}</span><span class="todo"></span></button>`).join("");
+  }
+  STEPS.forEach(([k], j) => {
+    const mid = j > 0 && j < STEPS.length - 1,
+      left = mid && j <= i && r.issues[k] ? r.issues[k].length : 0,
+      done = mid && !r.issues[k],
+      b = box.children[j];
+    b.className = k === step ? "on" : done ? "done" : "";
+    if (k === step) b.setAttribute("aria-current", "step");
+    else b.removeAttribute("aria-current");
+    b.lastChild.textContent = left ? left + " to do" : done && k !== step ? "done" : "";
+  });
   $("#status").innerHTML = ["start", "done"].includes(step)
     ? ""
     : html`${r.issues[step] ? html`<div class="alert">Left on this step: ${r.issues[step].join(" ")}</div>` : html`<div class="ok">This step is done.</div>`}${sheetBox(r)}`;
@@ -1177,17 +1418,60 @@ $("#next").onclick = () => {
   }
   go(step === "done" ? "start" : STEPS[i + 1][0]);
 };
+// ---- changing a pick keeps everything that still fits the new one; tellLost says what didn't
+const keepFocus = (f, old) => (old && list(old.focuses).includes(f) ? "" : f || "");
+function setSpecies(v) {
+  const sp = spOf(v),
+    b = spBonus(sp),
+    o = d.species;
+  d.species = Object.assign({}, o, {id: v, mix: o.mix === v ? "" : o.mix, pick: b.choose ? list(o.pick).filter(a => b.from.includes(a)).slice(0, b.choose) : list(o.pick), implants: list(sp.implants).length ? list(o.implants) : []});
+}
+function setEnv(v) {
+  const e = LP.environments.find(x => x.id === v),
+    o = d.env;
+  d.env = {id: v, value: o.value, rolled: "", other: e && e.attr.special === "otherSpecies" ? o.other : ""};
+  if (!e) return;
+  if (envAttrOpts(e, spOf(d.species.id)).includes(o.attr)) d.env.attr = o.attr;
+  if (e.dept.includes(o.dept)) d.env.dept = o.dept;
+}
+function setUpb(v) {
+  const u = LP.upbringings.find(x => x.id === v),
+    o = d.upb;
+  d.upb = {id: v, mode: o.mode, dept: u && u.dept.includes(o.dept) ? o.dept : "", focus: keepFocus(o.focus, LP.upbringings.find(x => x.id === o.id)), rolled: ""};
+}
+function setCar(v) {
+  const c = LP.careers.find(x => x.id === v),
+    o = d.car,
+    was = LP.careers.find(x => x.id === o.id),
+    major = c && c.major.includes(o.major) ? o.major : "";
+  d.car = {id: v, attrs: o.attrs || {}, major, minors: list(o.minors).filter(x => x !== major), focuses: list(o.focuses).map(f => keepFocus(f, was)), value: o.value, trait: was && o.trait === was.trait ? "" : o.trait, rolled: ""};
+  if (c && c.swap && o.swapFrom && o.swapTo) Object.assign(d.car, {swapFrom: o.swapFrom, swapTo: o.swapTo});
+}
+function setEv(i, v) {
+  const E = LP.careerEvents.find(x => x.id === v),
+    o = d.ev[i] || {},
+    was = LP.careerEvents.find(x => x.id === o.id),
+    fits = (q, x) => (Array.isArray(q) ? q.includes(x) : q === "any") && x;
+  d.ev[i] = {id: v, focus: keepFocus(o.focus, was)};
+  if (E && fits(E.attr, o.attr)) d.ev[i].attr = o.attr;
+  if (E && fits(E.dept, o.dept)) d.ev[i].dept = o.dept;
+  if (E && E.trait && o.trait && !(was && o.trait === was.trait)) d.ev[i].trait = o.trait;
+}
 function rollFor(what) {
   const pickRange = (list, v) => list.find(x => (Array.isArray(x.roll) ? v >= x.roll[0] && v <= x.roll[1] : x.roll === v));
   let v = d20();
   // 19 and 20 on these tables are "Roll Again or Choose" (Core pp. 115, 117 and 120): the player's to settle, so nothing is picked
+  const last = {env: d.env.rolled, upb: d.upb.rolled, car: d.car.rolled}[what] || ((d.ev[+what[2]] || {}).rolled) || "",
+    twice = t => (last === t ? "Again: r" + t.slice(1) : t);
   const landed = (o, name) => "Rolled " + v + ": " + (o ? name || o.name : "roll again or choose") + ".";
   if (what === "env") {
     const o = pickRange(LP.environments, v);
-    d.env = {id: o && o.id, value: d.env.value, rolled: landed(o)};
+    if (o) setEnv(o.id); // a 19 or 20 leaves what was picked before
+    d.env.rolled = twice(landed(o));
   } else if (what === "upb") {
     const o = pickRange(LP.upbringings, v);
-    d.upb = {id: o && o.id, rolled: landed(o)};
+    if (o) setUpb(o.id);
+    d.upb.rolled = twice(landed(o));
   } else if (what === "car") {
     const tracks = LP.careers.filter(x => x.track),
       rest = LP.careers.filter(x => !x.track);
@@ -1206,7 +1490,8 @@ function rollFor(what) {
       due = !o;
       note += "Track: r" + landed(o).slice(1);
     }
-    d.car = {id: o && o.id, attrs: {}, minors: [], focuses: [], value: d.car.value, trackDue: due, rolled: note};
+    if (o) setCar(o.id);
+    Object.assign(d.car, {trackDue: due, rolled: twice(note)});
   } else if (/^ev\d$/.test(what)) {
     const i = +what[2];
     let e,
@@ -1216,7 +1501,8 @@ function rollFor(what) {
       e = LP.careerEvents.find(x => x.roll === v);
       n++;
     } while (d.ev[1 - i] && d.ev[1 - i].id === e.id && n < 20);
-    d.ev[i] = {id: e.id, rolled: "Rolled " + v + ": " + e.name + "."};
+    setEv(i, e.id);
+    d.ev[i].rolled = twice("Rolled " + v + ": " + e.name + ".");
   }
   render();
 }
@@ -1296,6 +1582,34 @@ document.addEventListener("click", ev => {
       return;
     }
     if (a === "addBook") return booksDlg();
+    if (a === "talGo") {
+      const b = $('#view input[data-tal="' + CSS.escape(t.dataset.n) + '"]');
+      if (!b) {
+        d.fin.tq = d.fin.tcat = "";
+        render();
+      }
+      const el = $('#view input[data-tal="' + CSS.escape(t.dataset.n) + '"]');
+      if (el) {
+        if (el.closest("details")) el.closest("details").open = true;
+        el.focus({preventScroll: true});
+        scrollBy(0, el.getBoundingClientRect().top - 70);
+      }
+      return;
+    }
+    if (a === "undo") {
+      const was = undoTo;
+      hush();
+      if (!was) return;
+      d = JSON.parse(was.d);
+      step = was.step;
+      render();
+      scrollTo(0, was.y);
+      return $("#view").focus({preventScroll: true});
+    }
+    if (a === "hush") {
+      hush();
+      return $("#view").focus({preventScroll: true});
+    }
     if (a === "sheet") return officialSheet();
     // one more copy of a talent that may be taken again (Core pp. 148 to 155)
     if (a === "talAgain") {
@@ -1315,11 +1629,11 @@ document.addEventListener("click", ev => {
     if (a === "showNeed" || a === "nextAnyway") {
       $("#nextWarn").remove();
       if (a === "nextAnyway") return go(STEPS[STEPS.findIndex(s => s[0] === step) + 1][0]);
-      const el = $("#view .need") || $("#view .follow input:placeholder-shown") || $("#status .alert");
+      const el = firstNeed();
       if (el) {
-        el.scrollIntoView({block: "center"});
-        const f = el.matches("input") ? el : el.querySelector("button:not(:disabled),input");
-        if (f) f.focus();
+        const f = el.matches("input,select,button") ? el : el.querySelector("button:not(:disabled),input:not(:disabled),select");
+        if (f) f.focus({preventScroll: true});
+        scrollBy(0, el.getBoundingClientRect().top - 60);
       }
       return;
     }
@@ -1402,19 +1716,13 @@ document.addEventListener("click", ev => {
       const l = getPath(k) || [];
       setPath(k, l.includes(v) ? l.filter(x => x !== v) : l.concat(v));
     } else if (k === "species.id") {
-      if (d.species.id !== v) {
-        d.species = {id: v, q: d.species.q, all: d.species.all, up: d.species.up};
-        render();
-        const pn = $("#spPanel");
-        if (pn) pn.scrollIntoView({block: "center"});
-        return;
-      }
+      if (d.species.id !== v) setSpecies(v);
     } else if (k === "env.id") {
-      if (d.env.id !== v) d.env = {id: v, value: d.env.value};
+      if (d.env.id !== v) setEnv(v);
     } else if (k === "upb.id") {
-      if (d.upb.id !== v) d.upb = {id: v};
+      if (d.upb.id !== v) setUpb(v);
     } else if (k === "car.id") {
-      if (d.car.id !== v) d.car = {id: v, attrs: {}, minors: [], focuses: [], value: d.car.value};
+      if (d.car.id !== v) setCar(v);
     } else if (k === "car.major") {
       d.car.major = v;
       d.car.minors = (d.car.minors || []).filter(x => x !== v);
@@ -1459,12 +1767,12 @@ document.addEventListener("input", ev => {
 document.addEventListener("change", ev => {
   const t = ev.target;
   if (t.dataset.sel) {
-    setPath(t.dataset.sel, t.value);
-    if (t.dataset.sel === "env.other") d.env.attr = "";
+    if (!/^ev\.\d\.id$/.test(t.dataset.sel)) setPath(t.dataset.sel, t.value);
+    if (t.dataset.sel === "env.other" && !envAttrOpts(LP.environments.find(x => x.id === d.env.id), spOf(d.species.id)).includes(d.env.attr)) d.env.attr = "";
     if (t.dataset.sel === "aao.species") d.aao.spPick = [];
     if (/^ev\.\d\.id$/.test(t.dataset.sel)) {
       const i = +t.dataset.sel[3];
-      d.ev[i] = {id: t.value};
+      setEv(i, t.value);
     }
     render();
   }
@@ -1502,6 +1810,8 @@ document.addEventListener("change", ev => {
   if (t.dataset.text === "fin.age") return render();
   if (t.dataset.text) refresh();
 });
+document.addEventListener("click", after);
+document.addEventListener("change", after);
 {
   const hc = location.hash.match(/campaign=([^&]+)/);
   if (hc) {

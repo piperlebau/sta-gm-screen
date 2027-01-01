@@ -105,7 +105,7 @@
   "id": "benzite",
   "name": "Benzite",
   "page": 16,
-  "summary": "They have blue-green skin and no hair, and two Benzites from the same place can look identical. Many need a breathing device. They are careful, exact officers.",
+  "summary": "They have blue-green skin and no hair, and two Benzites from the same place can look identical. Some need a breathing device. They are careful, exact officers.",
   "trait": "Benzite",
   "attributes": "+1 Control, +1 Insight, +1 Reason",
   "ability": {
@@ -133,7 +133,23 @@
    }
   ],
   "notes": "Some Benzites need the Breathing Apparatus trait in Class-M atmospheres.",
-  "book": "species"
+  "book": "species",
+  "asks": [
+   {
+    "id": "air",
+    "label": "Do you need a breathing apparatus?",
+    "list": [
+     {
+      "name": "Yes",
+      "trait": "Breathing Apparatus"
+     },
+     {
+      "name": "No",
+      "trait": ""
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "betelgeusian",
@@ -267,7 +283,7 @@
   "id": "bynar",
   "name": "Bynar",
   "page": 26,
-  "summary": "At birth, part of a Bynar's brain is replaced with a processor linked to their world's computer. They live and work in pairs that share their thoughts.",
+  "summary": "Soon after birth, part of a Bynar's brain is replaced with a processor linked to their world's computer. They live and work in pairs that share their thoughts.",
   "trait": "Bynar",
   "attributes": "+1 Control, +1 Insight, +1 Reason",
   "ability": {
@@ -294,7 +310,10 @@
    }
   ],
   "notes": "Partner is an uncontrolled supporting character per core rulebook rules.",
-  "book": "species"
+  "book": "species",
+  "traits2": [
+   "Cyborg"
+  ]
  },
  {
   "id": "caitian",
@@ -466,7 +485,7 @@
   "id": "deltan",
   "name": "Deltan",
   "page": 38,
-  "summary": "They look Human, with almost no hair, and they sense thoughts and feelings. Their pheromones are so strong that Deltans in Starfleet swear to celibacy.",
+  "summary": "They look Human, with almost no hair, and they sense thoughts and feelings. Their pheromones are so strong that most Deltans in Starfleet swear to celibacy.",
   "trait": "Deltan",
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
@@ -752,7 +771,10 @@
    }
   ],
   "notes": "You also have the Human trait from the core rulebook. When a Human Augment rolls a complication, the GM may roll on the Random Augment Complications table for an erratic effect of their unstable genetics (p. 55).",
-  "book": "species"
+  "book": "species",
+  "traits2": [
+   "Human"
+  ]
  },
  {
   "id": "illyrian",
@@ -787,7 +809,28 @@
     "cost": "1 Momentum (Immediate)"
    }
   ],
-  "book": "species"
+  "book": "species",
+  "asks": [
+   {
+    "id": "aug",
+    "label": "Do you have the Augment trait?",
+    "list": [
+     {
+      "name": "Yes",
+      "trait": "Augment"
+     },
+     {
+      "name": "No",
+      "trait": ""
+     }
+    ]
+   },
+   {
+    "id": "attr",
+    "label": "The attribute for Illyrian ability",
+    "what": "attr"
+   }
+  ]
  },
  {
   "id": "jem-hadar",
@@ -892,7 +935,23 @@
    }
   ],
   "notes": "Choose Pre-Vahar'ai or Post-Vahar'ai trait; a Pre-Vahar'ai character may undergo Vahar'ai as a character arc.",
-  "book": "species"
+  "book": "species",
+  "asks": [
+   {
+    "id": "kind",
+    "label": "Before or after Vahar'ai?",
+    "list": [
+     {
+      "name": "Before",
+      "trait": "Pre-Vahar'ai"
+     },
+     {
+      "name": "After",
+      "trait": "Post-Vahar'ai"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "klingon-quchha",
@@ -926,7 +985,10 @@
    }
   ],
   "notes": "Also has Klingon trait. Late 23rd century: may undergo treatment, swapping Superior Ambition for Brak'lul, dropping the QuchHa' trait, and swapping any QuchHa' talents for ones they now qualify for (p. 65).",
-  "book": "species"
+  "book": "species",
+  "traits2": [
+   "Klingon"
+  ]
  },
  {
   "id": "klowahkan",

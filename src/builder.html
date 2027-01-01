@@ -34,9 +34,9 @@ button{cursor:pointer;border:0}
 .tL .cap{min-height:46px;background:var(--pch);border-radius:22px 0 0 0}.tL .blk{flex:1;background:var(--brick);min-height:28px}
 .tC{background:#000;border-radius:0 0 0 24px;padding:0 10px 10px 14px;min-width:0}
 .tT{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
-h1{font:500 clamp(28px,9vw,38px)/1 var(--head);text-transform:uppercase;color:var(--org);margin:0 0 0 auto;text-align:right;letter-spacing:.01em}
+h1{font:500 clamp(22px,8.6vw,38px)/1 var(--head);overflow-wrap:anywhere;text-transform:uppercase;color:var(--org);margin:0 0 0 auto;text-align:right;letter-spacing:.01em}
 #booksBtn{min-height:44px;padding:0 11px 5px;border-radius:22px;background:var(--blue);color:#000;font:500 14px/1.05 var(--head);text-transform:uppercase;text-align:right;display:flex;align-items:flex-end;flex:none;max-width:88px}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px;margin-top:8px}
+.nums{display:grid;grid-template-columns:repeat(3,auto);gap:2px 12px;margin-top:8px}
 .nums>span{display:flex;justify-content:space-between;align-items:baseline;font:400 15px/1.3 var(--head);text-transform:uppercase;letter-spacing:.02em;color:var(--tan)}
 .nums b{font-weight:500;font-size:17px;color:var(--ink)}.nums .up{color:#fff}.nums .up b{color:var(--org)}.nums .bad b{color:#FF9E8A;text-decoration:underline}
 .bars{display:grid;grid-template-columns:var(--rail) 30% 8px minmax(0,1fr) 40px;gap:4px;height:8px;margin:5px 0}.bars i{background:var(--brick)}.bars i:nth-child(2){background:var(--pch)}.bars i:nth-child(3){background:var(--org)}.bars i:nth-child(4){background:var(--lav)}.bars i:nth-child(5){background:var(--tan)}
@@ -122,7 +122,7 @@ details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
 .tal>label>input::after{content:"";width:22px;height:22px;border:3px solid #000}
 .tal>label>input:checked{background:var(--pale)}.tal>label>input:checked::after{width:18px;height:9px;background:none;border:solid #000;border-width:0 0 4px 4px}
 .tal>label>input:disabled{opacity:1;background:#4B4264}
-.tal>label .abPick{display:contents}.tal>label .abH{grid-row:1;grid-column:2;margin:0;justify-content:flex-end;background:var(--lav)}.tal>label .abH::after{display:none}
+.tal>label .abPick{display:contents}.tal .impT{grid-column:1/-1;padding-top:4px}.tal>label .abH{grid-row:1;grid-column:2;margin:0;justify-content:flex-end;background:var(--lav)}.tal>label .abH::after{display:none}
 .tal>label .abN{display:flex;align-items:flex-end;min-height:42px;padding:8px 10px 5px;color:#000;font-size:20px;line-height:1.05;text-align:right}
 .tal>label::after{content:"";grid-row:1;grid-column:3;background:var(--lav);border-radius:0 21px 21px 0}
 .tal>label:has(input:disabled) .abH,.tal>label:has(input:disabled)::after{background:#4B4264}.tal>label:has(input:disabled) .abN{color:#D8CFEC}
@@ -142,7 +142,15 @@ nav.bot #mine>summary{font-size:15px;padding:0 7px 7px;border-radius:0 0 0 30px;
 nav.bot:has(#mine[hidden])::before{content:"";background:var(--brick);border-radius:0 0 0 30px}
 #next{background:var(--org)}
 #mine .in{position:absolute;left:0;right:0;bottom:100%;max-height:70vh;overflow:auto;background:#000;border-top:12px solid var(--blue);padding:10px 16px 14px}
-#mine .in .grid6{display:none}
+#notice{position:fixed;left:8px;right:8px;bottom:calc(var(--foot) + 4px);z-index:6;max-width:760px;margin:0 auto;background:var(--pch);color:#000;padding:10px 14px;border-radius:0 24px 24px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+#notice p{margin:0;flex:1 1 200px}#notice>div{display:flex;gap:6px}#notice .btn{background:#000;color:var(--pch)}
+#view:focus{outline:none}
+/* how many talents, and which, always in sight on that step */
+.talBar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;background:#000;padding:4px 0 6px}
+.talBar b{display:flex;align-items:flex-end;min-height:44px;padding:0 10px 6px;background:var(--org);color:#000;font:500 18px/1.05 var(--head);text-transform:uppercase}
+.talBar button{min-height:44px;padding:0 10px 6px;background:var(--pale);color:#000;font:500 15px/1.05 var(--head);text-transform:uppercase;display:flex;align-items:flex-end}
+.talBar>:last-child{border-radius:0 22px 22px 0;padding-right:16px}
+.blank{border-left:0;color:var(--pch)}
 #nextWarn{position:fixed;left:8px;right:8px;bottom:calc(var(--foot) + 4px);z-index:6;max-width:760px;margin:0 auto;background:var(--pch);color:#000;padding:12px 16px;border-radius:0 24px 24px 0}
 #nextWarn .row{margin:8px 0 0}#nextWarn .btn{background:#000;color:var(--pch)}
 #outMsg .btn{margin-left:8px;display:inline-flex;align-items:center;text-decoration:none}
@@ -185,7 +193,8 @@ dialog::backdrop{background:rgba(20,16,30,.85)}
 <body>
 <header class="top"><div class="tL" aria-hidden="true"><span class="cap">STA 2e</span><span class="blk"></span></div><div class="tC"><div class="tT"><button id="booksBtn">My rulebooks</button><h1 id="title">Character Builder</h1></div><div class="nums" id="nums" aria-label="Your character's ratings"></div></div></header>
 <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<div class="low"><div class="rail"><div id="railTop"></div><div class="steps" id="steps" role="tablist" aria-label="Steps"></div></div><main id="main" aria-live="polite"></main></div>
+<div class="low"><div class="rail"><div id="railTop"></div><div class="steps" id="steps" role="group" aria-label="Steps"></div></div><main id="main"></main></div>
+<div id="notice" role="status" hidden></div>
 <nav class="bot" id="nav"><details id="mine"><summary>Your character</summary><div class="in"></div></details><button class="btn" id="back">Back</button><button class="btn pri" id="next">Next</button></nav>
 <dialog id="dlg"><div id="dlgBody"></div><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgClose">Close</button></div></dialog>
 <script>

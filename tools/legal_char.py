@@ -42,7 +42,10 @@ def one(c, ch):
     m = re.fullmatch(r"(\w+) (\d+)(\+?)", c)
     if m:
         v = ch["at"].get(m[1].lower(), ch["dp"].get(m[1].lower())); return v >= int(m[2]) if m[3] else v == int(m[2])
-    low = c.lower()
+    low = re.sub(r"^and ", "", c.lower()); c = re.sub(r"^and ", "", c)
+    if low in ("augment", "cyborg"): low += " trait"; c += " trait"
+    m = re.fullmatch(r"(\w+) (\d+)(\+?)", c)
+    if m: return one(c, ch)
     if low in ("main character", "main character only"): return True
     if low.startswith("supporting character only"): return False
     if low.startswith("not with "): return base(c[9:]) not in ch["have"]
@@ -94,6 +97,8 @@ def legal(sheet, draft, data):
     if len([f for f in sheet["focuses"] if str(f).strip()]) < 6: bad.append("fewer than six focuses (p. 132)")
     R = data["ranks"]; rank = sheet.get("rank") or ""
     if rank and nov and rank in R["officer"] and R["officer"].index(rank) > R["officer"].index(R["untappedMax"]["officer"]): bad.append(f"a Novice ranked {rank} (p. 127)")
+    if rank and vet and rank in R["officer"] and R["officer"].index(rank) < R["officer"].index(R["veteranMin"]["officer"]): bad.append(f"a Veteran ranked only {rank} (p. 128)")
+    if rank and vet and rank == "Cadet": bad.append("a Veteran ranked Cadet (p. 128)")
     return bad
 def best(tal, n, chosen, sp):
     """the printed talent a picked name means: by its exact name first (two talents differ by one capital letter: pp. 158 and Species 41)"""

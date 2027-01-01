@@ -37,21 +37,24 @@ window.R = {
   say(kind, what) { R.bad.push(kind + ': ' + what); R.log.push('   !! ' + kind + ': ' + what); },
   screen() { return document.querySelector('#view').innerHTML.length + '|' + document.querySelector('#view').textContent + '|' + document.querySelector('#steps').textContent + '|' + step + '|' + R.told() + '|' + [...document.querySelectorAll('input[type=checkbox]')].map(x => +x.checked).join('') + [...document.querySelectorAll('[aria-pressed]')].map(x => x.getAttribute('aria-pressed')[0]).join('') + '|' + [...document.querySelectorAll('details')].map(x => +x.open).join('') + '|' + JSON.stringify(d); },
   check(el, k, was, before, st) {
-    const now = R.leaves(), foot = document.querySelector('#nav').getBoundingClientRect().top, own = el.dataset.set || el.dataset.sel || el.dataset.text || (el.dataset.tal ? 'fin.talents' : el.dataset.imp ? 'species.implants' : el.dataset.move ? 'fin.' + el.dataset.move : el.dataset.cap ? 'car.attrs' : el.dataset.roll ? el.dataset.roll.replace(/^ev(\d)$/, 'ev.$1') + '.id' : el.dataset.act === 'talAgain' ? 'fin.talents' : el.dataset.sugg || '');
+    const now = R.leaves(), foot = document.querySelector('#nav').getBoundingClientRect().top, own = el.dataset.set || el.dataset.sel || el.dataset.text || (el.dataset.tal ? 'fin.talents' : el.dataset.imp ? 'species.implants' : el.dataset.move ? 'fin.' + el.dataset.move : el.dataset.cap ? 'car.attrs' : el.dataset.roll ? el.dataset.roll.replace(/^ev(\d)$/, 'ev.$1') + '.id' : el.dataset.act === 'talAgain' ? 'fin.talents' : el.dataset.act === 'clearMoveA' ? 'fin.moveA' : el.dataset.act === 'clearMoveD' ? 'fin.moveD' : el.dataset.sugg || '');
     // nothing disappears by itself: not what was tapped, and not a pick taken off on purpose
-    const gone = Object.keys(was).filter(p => !(p in now) && !(own && (p === own || p.startsWith(own + '=') || p.startsWith(own + '.')))), other = Object.keys(was).filter(p => p in now && now[p] !== was[p] && p !== own && !(own && p.startsWith(own)));
+    const unfit = el.closest('[data-unfit]') || el.__unfit, mine = own.replace(/^(car\.focuses|fin\.focuses)\.\d+$/, '$1');
+    const gone = Object.keys(was).filter(p => !(p in now) && !(own && (p === own || p.startsWith(mine + '=') || p.startsWith(own + '.')))), other = Object.keys(was).filter(p => p in now && now[p] !== was[p] && p !== own && !(own && p.startsWith(own)));
     const lost = gone.concat(other);
     if (lost.length && !R.told()) R.say('lost', R.name(el) + ' took away ' + lost.slice(0, 3).join(', ') + ' without a word');
     if (st === step) {
       const same = document.querySelector(k);
       // a name picked from a list, or a tick box, is still in sight
-      if (el.matches('[data-set$=".id"], [data-tal], [data-set="species.pick"], [data-set="env.attr"], [data-set="env.dept"]')) { const t = same && R.vis(same) ? (same.matches('[data-tal]') ? same.closest('label') : same).getBoundingClientRect() : null; if (!t) R.say('place', R.name(el) + ' is no longer on the page'); else if (t.top < -2 || t.top > foot - 20) R.say('place', R.name(el) + ' is off the screen, at ' + Math.round(t.top)); }
+      if (!unfit && el.matches('[data-set$=".id"], [data-tal], [data-set="species.pick"], [data-set="env.attr"], [data-set="env.dept"]')) { const t = same && R.vis(same) ? (same.matches('[data-tal]') ? same.closest('label') : same).getBoundingClientRect() : null; if (!t) R.say('place', R.name(el) + ' is no longer on the page'); else if (t.top < -2 || t.top > foot - 20) R.say('place', R.name(el) + ' is off the screen, at ' + Math.round(t.top)); }
       if (!el.matches('[data-text], select') && !document.activeElement.closest('#view, #nav, #rail, .rail, #notice, #nextWarn, dialog')) R.say('place', 'the keyboard lost its place after ' + R.name(el));
     }
-    if (before === R.screen() && !el.matches('[data-text]')) R.say('heard', R.name(el) + ' did nothing');
+    if (el.matches('[data-act="talGo"]')) { const g = document.querySelector('#view input[data-tal="' + CSS.escape(el.dataset.n) + '"]'), y = g && g.getBoundingClientRect().top; if (!g || y < 0 || y > foot) R.say('heard', R.name(el) + ' did not go to its talent'); }
+    else if (before === R.screen() && !el.matches('[data-text]')) R.say('heard', R.name(el) + ' did nothing');
     if (step === 'tal') { const box = R.q('#view input[data-tal]'), miss = (d.fin.talents || []).filter(n => !box.some(b => b.dataset.tal === n && b.checked) && ![...document.querySelectorAll('#view input[data-tal]')].some(b => b.dataset.tal === n && b.checked && b.closest('details'))); if (miss.length) R.say('seen', miss + ' counts but isn\'t on the Talents step'); }
   },
   async tap(el) {
+    el.__unfit = !!el.closest('[data-unfit]');
     const k = R.key(el), st = step, was = R.leaves(), before = R.screen(); R.log.push(step + ': ' + R.name(el));
     el.scrollIntoView({block: 'nearest'}); const r = el.getBoundingClientRect(), foot = document.querySelector('#nav').getBoundingClientRect().top; if (r.bottom > foot && !el.closest('#nav, #nextWarn, #notice')) scrollBy(0, r.bottom - foot + 10);
     el.focus({preventScroll: true}); el.click(); await 0; R.check(el, k, was, before, st);

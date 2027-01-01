@@ -776,7 +776,7 @@
   "category": "Conn",
   "requirement": "Conn 4+",
   "page": 158,
-  "when": "Using the Evasive Action major action",
+  "when": "{They} succeed at the Evasive Action major action",
   "effect": "{Their} ship has +2 Resistance until the start of {their} next turn."
  },
  {
