@@ -3,6 +3,26 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-31 Task roll rules: text rewritten
+- All 26 GM entries in data/tasks.json rewritten as instructions, each sentence checked against Core pp. 251 to 272, 325, 326,
+  330 and 346 and the rulings. The players' versions reread.
+- Rule fixed on the GM screen, the phones and the Player Reference: the Momentum table marked an extra minor action as
+  Immediate everywhere. It is Immediate only in ship combat (p. 298, R184).
+- Added: tell the player when an action risks escalation before they commit (p. 325); an NPC's value and 3 Threat (p. 346);
+  breakthroughs can affect tasks elsewhere in the scene (p. 330).
+- Examples can have more than one paragraph.
+
+## 2026-12-31 Combat rules: text rewritten
+- All 21 GM entries in data/conflict.json (personal and social conflict) rewritten as instructions and checked against Core
+  pp. 277 to 293, 145, 327, 328, Allies and Adversaries p. 17 and the rulings. The players' versions reread.
+- Rules the app followed but the text left out: a resister who wins a request still gains Momentum (R114); an uncontrolled
+  supporting character can't avoid an Injury and can take a player character's (p. 145); a Notable NPC's one use a scene
+  covers refusing a request too (p. 278); only an enemy NPC spends the Threat for Deadly, an ally adds it (R191).
+- Fixed: players read the GM's notes under Falling ("A fall you cause with Threat"). tools/player_text.py now fails when a
+  players' entry falls back to GM text that talks to the GM.
+- An opened rules entry (GM screen, phones, Player Reference) now starts with its summary, in bold. It was left out whenever
+  the entry had an explanation, so a point made only in the summary never showed. Ask about the rules reads it too.
+
 ## 2026-12-31 The GM screen's windows and cards: text rewrite
 - Cut narration, reassurance and remarks about the book from the GM's windows (end a scene, session and mission, values, stations, repairs,
   Fire, requests, NPC groups, settings, adventures, rulebooks, ship codes). Rule sentences that changed were checked against their pages.

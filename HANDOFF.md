@@ -279,7 +279,7 @@ History is in CHANGELOG.md. This list holds only what is open.
       is ruling on; thin questions have caused problems before. One at a time, in chat: what the rule is for, a worked example
       from play, what the pages say (and what they don't), what happens in the example under each answer, what the app does now,
       then a recommendation and how sure it is. Reread the whole page first, not the finding's note.
-      Live pages updated 12-31 with her OK ("you can touch the live pages"): GM page 1798753623-dfd9, builder 1798753624-f344, Player Reference 1798753625-eed3 (fourth update that day, with the GM windows' text; she said yes to each). Zip sent then too.
+      Live pages updated 12-31 with her OK ("you can touch the live pages"): GM page 1798762217-35eb, builder 1798762218-f4dd, Player Reference 1798762220-dad4 (fourth update that day, with the GM windows' text; she said yes to each). Zip sent then too.
       **All answered and built 12-31.** The 12 answers of 12-30 and the 14 questions of 12-31 are R173 to R191 in docs/rules/rulings.json, with R08, R14, R26, R40, R113 and others reworded; the
       replaced ones point to them. Evidence and how each was asked: docs/check/ruling-questions-1231.md (its small list and app checks are what is left), ruling-check-1231.json,
       fullread/hits.json, errata-2026-08.md. Tests: rulings1231 (tools/gm_test.py), direct1231 (tools/phone_test.py), rules_test.js. New file: src/direct.js (Direct from a phone).
@@ -305,7 +305,7 @@ History is in CHANGELOG.md. This list holds only what is open.
    src/ but the phone's and builder's files was read; CHANGELOG.md, 12-31). On the live pages since 12-31. The talent notes (talentfx.js,
    talentfx_more.js) were only searched for filler, not read line by line: read them with the rules pages.
    The GM's rules pages, one file at a time, claim-checking every rewritten rule sentence: data/tasks.json and
-   conflict.json done 12-31 (changes/2026-12-31-task-rules-text.md, -combat-rules-text.md), not on the live pages yet. Next: starships,
+   conflict.json done 12-31 (changes/2026-12-31-task-rules-text.md, -combat-rules-text.md), on the live pages 12-31. Next: starships,
    then gm, gear .json (explain, details, tables). An opened entry shows its summary first, then explain: write them to follow on, not repeat.
    GM tables should say "the character", not "you" (the ship tables still say "you"); then the phones' own text (player.js, playercast.js), then the builder.
    When a ruling changes a rule, search the rules text on both sides (data/*.json, player_rules.json, sheetdata.js) for the old
