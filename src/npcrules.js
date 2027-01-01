@@ -171,10 +171,10 @@ function gestureDraw() {
         ? ""
         : html`<div class="eRows">${eRow(
             "Their attribute",
-            html`<select id="tgTA" aria-label="Their attribute"><option value="" disabled${ta ? "" : " selected"} hidden>Pick one</option>${ATTR.map(a => html`<option value="${a}"${a === ta ? " selected" : ""}>${cap(a)}</option>`)}</select>`
+            html`<select id="tgTA" aria-label="Their attribute"><option value="" disabled${ta ? "" : " selected"} hidden>Pick an attribute</option>${ATTR.map(a => html`<option value="${a}"${a === ta ? " selected" : ""}>${cap(a)}</option>`)}</select>`
           )}${eRow(
             "Their department",
-            html`<select id="tgTD" aria-label="Their department"><option value="" disabled${td ? "" : " selected"} hidden>Pick one</option>${DEPT.map(d => html`<option value="${d}"${d === td ? " selected" : ""}>${cap(d)}</option>`)}</select>`
+            html`<select id="tgTD" aria-label="Their department"><option value="" disabled${td ? "" : " selected"} hidden>Pick a department</option>${DEPT.map(d => html`<option value="${d}"${d === td ? " selected" : ""}>${cap(d)}</option>`)}</select>`
           )}</div><p class="eWhy">Choose what fits how they face it (pp. 89, 256): steady nerves, a soldier's training, knowing the animal. Typed successes don't need it.</p><p class="sub" id="tgMsg" aria-live="polite"></p>
           ${
             rows.length

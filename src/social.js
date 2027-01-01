@@ -91,10 +91,10 @@ function soRollHtml(who, p, canPhone) {
     rate = (w, k) => (who && who[w] && who[w][k] != null ? " " + who[w][k] : "");
   return html`${eRow(
     "Attribute",
-    html`<select id="${p}A" aria-label="Attribute" data-tile-max="8"><option value="" disabled${g[p + "A"] ? "" : " selected"} hidden>Pick one</option>${ATTR.map(a => html`<option value="${a}"${g[p + "A"] === a ? " selected" : ""}>${cap(a)}${rate("attributes", a)}</option>`)}</select>`
+    html`<select id="${p}A" aria-label="Attribute" data-tile-max="8"><option value="" disabled${g[p + "A"] ? "" : " selected"} hidden>Pick an attribute</option>${ATTR.map(a => html`<option value="${a}"${g[p + "A"] === a ? " selected" : ""}>${cap(a)}${rate("attributes", a)}</option>`)}</select>`
   )}${eRow(
     "Department",
-    html`<select id="${p}D" aria-label="Department" data-tile-max="8"><option value="" disabled${g[p + "D"] ? "" : " selected"} hidden>Pick one</option>${DEPT.map(d => html`<option value="${d}"${g[p + "D"] === d ? " selected" : ""}>${cap(d)}${rate("departments", d)}</option>`)}</select>`
+    html`<select id="${p}D" aria-label="Department" data-tile-max="8"><option value="" disabled${g[p + "D"] ? "" : " selected"} hidden>Pick a department</option>${DEPT.map(d => html`<option value="${d}"${g[p + "D"] === d ? " selected" : ""}>${cap(d)}${rate("departments", d)}</option>`)}</select>`
   )}${eRow("Focus", html`<label class="chk eAuto"><input id="${p}F" type="checkbox"${g[p + "Focus"] ? " checked" : ""}> A focus fits: dice at or under the department count double</label>${hasTalent(who, "Dedicated Focus") ? html`<label class="chk eAuto"><input id="${p}FD" type="checkbox"${g[p + "Ded"] ? " checked" : ""}> It is their Dedicated Focus: up to twice the department (p. 163)</label>` : ""}`)}${eRow(
     "Bought dice",
     eNum(p + "B", "Bought dice", g[p + "Buy"] || 0, 0, 3)

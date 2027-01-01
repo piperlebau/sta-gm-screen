@@ -361,7 +361,7 @@ const VIEWS = {
         ${raw(L.map(item).join(""))}`;
     }).join("");
     return html`<h2>Species</h2>
-      <p>Pick one. It gives you a trait, an ability and +1 to three attributes. ${pg(99)}</p>
+      <p>Pick a species. It gives you a trait, an ability and +1 to three attributes. ${pg(99)}</p>
       <div class="find"><div><label for="t-spq">Find a species</label><input type="text" id="t-spq" data-text="species.q" value="${d.species.q || ""}" placeholder="Name"></div>
       <div><label for="s-up">Attribute it raises</label><select id="s-up" data-sel="species.up"><option value="">Any</option>${A.map(a => html`<option value="${raw(a)}"${a === d.species.up ? " selected" : ""}>${cap(a)}</option>`)}</select></div></div>
       ${camp && camp.species ? html`<p class="ok">Your GM's campaign allows ${raw(SPECIES.filter(spAllowed).length)} species.</p>` : spEra() ? html`<label class="chk"><input type="checkbox" data-spall="1"${all ? " checked" : ""}> Show species first seen after ${raw(eraName(spEra()))} (ask your GM)</label>` : ""}
@@ -590,7 +590,7 @@ const VIEWS = {
       h += html`<h3>Focuses</h3><p>You need ${raw(r.focusNeed - nf)} more${r.focusNeed > F.focuses ? html` (six, plus ${raw(r.focusNeed - F.focuses)} from your species, talents or role, p. 132)` : ""}:</p>
         ${raw(Array.from({length: r.focusNeed - nf}, (_, i) => txt("fin.focuses." + i, "Focus " + (nf + i + 1), (d.fin.focuses || [])[i], "")).join(""))}`;
     h += html`${nf < r.focusNeed ? html`<h3>Talents</h3>` : ""}
-      <p>Pick ${raw(r.talentNeed)}. You have ${raw((d.fin.talents || []).length)} of ${raw(r.talentNeed)}.${r.talentsAuto.length ? html` You also have ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(" and ")}, from your Experience step.` : ""}</p>${(d.fin.talents || []).length >= r.talentNeed ? html`<p class="ok">You have them all. Untick one to take a different one.</p>` : ""}${talentList(r)}`;
+      <p>Pick ${raw(r.talentNeed)}. You have ${raw((d.fin.talents || []).length)} of ${raw(r.talentNeed)}.${r.talentsAuto.length ? html` You also have ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(" and ")}, from your Experience step.` : ""}</p>${(d.fin.talents || []).length >= r.talentNeed ? html`<p class="ok">You have all your talents. To change a talent, untick it first.</p>` : ""}${talentList(r)}`;
     return h;
   },
   per() {
@@ -775,7 +775,7 @@ function talentList(r) {
     group = L => cats.map(c => [c, L.filter(t => talCat(t) === c).sort((a, b) => a.name.localeCompare(b.name))]).filter(x => x[1].length).map(([c, l]) => html`<h3 class="eraHead">${c}</h3>${l.map(row)}`);
   return html`<div id="talGot">${has.map(row)}</div><div class="find"><div><label for="t-tq">Find a talent</label>
     <input type="text" id="t-tq" data-text="fin.tq" value="${d.fin.tq || ""}" placeholder="Name or word"></div>
-    <div><label for="s-tcat">Kind</label><select id="s-tcat" data-sel="fin.tcat"><option value="">All of them</option>${cats.map(c => html`<option${c === cat ? " selected" : ""}>${c}</option>`)}</select></div></div>
+    <div><label for="s-tcat">Kind</label><select id="s-tcat" data-sel="fin.tcat"><option value="">All kinds</option>${cats.map(c => html`<option${c === cat ? " selected" : ""}>${c}</option>`)}</select></div></div>
     <div id="talList">${group(can)}${can.length ? "" : html`<p>None you can take match.</p>`}${not.length ? html`<details class="cant"${tq && !can.length ? " open" : ""}><summary>${raw(not.length)} you can't take yet</summary>${group(not)}</details>` : ""}</div>`;
 }
 // starting gear (Core p. 141; gear.js): from the role, rank, career and its major department, plus talents
@@ -994,6 +994,7 @@ async function sendToTable(ch) {
 // Lifepath: the picked option opens in place with its follow-ups under it, and the other options fold away
 function foldPicked() {
   if (!["env", "upb", "car", "exp"].includes(step)) return;
+  const thing = {env: "environment", upb: "upbringing", car: "career path", exp: "experience level"}[step]; // name it, never "one" (the owner, 2027-01-01)
   const key = step + ".id",
     chosen = $('#view .opt[data-set="' + key + '"][aria-pressed="true"]');
   if (!chosen) return;
@@ -1008,12 +1009,12 @@ function foldPicked() {
   while (last.nextSibling) follow.appendChild(last.nextSibling);
   box.className = "picked";
   others.className = "others";
-  others.innerHTML = "<summary>Choose a different one</summary>";
+  others.innerHTML = "<summary>Choose a different " + thing + "</summary>";
   first.before(box, others);
   while (others.nextSibling) others.appendChild(others.nextSibling);
   const head = document.createElement("p");
   head.className = "followHead";
-  head.textContent = n ? n + (n === 1 ? " more choice" : " more choices") + " for this pick" : "All set for this pick";
+  head.textContent = n ? n + (n === 1 ? " choice" : " choices") + " left for this " + thing : "Nothing left to choose for this " + thing;
   box.append(chosen, head, follow);
   // groups still waiting for a choice get a dashed edge
   $$("#view .follow .row").forEach(row => {

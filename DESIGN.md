@@ -172,6 +172,8 @@ lead writes this way by default, so look for each of these on purpose. Before an
 - **Fragment, colon, list.** "Academy graduate trained to lead: decisions under pressure, diplomacy, protocol and flying the ship."
 - **Every item the same shape and length.** If six descriptions in a list all scan alike, rewrite them. Some need one short line.
 - **Narrating.** "The events that shaped you." "A few things still need choosing." Say what to do, or nothing.
+- **"One", "it" or "this" where a name belongs.** "Choose a different one" became "Choose a different environment" (the owner, 2027-01-01).
+  "Pick one" in a menu became "Pick an attribute". A line or a button should make sense read by itself.
 - **Saying it twice.** "Choose an environment" in a box beside the list of environments.
 - **Greeting-card lines.** "Duty first, myself second." We don't write values, mottos or backstory. Use the book's, labelled as examples.
 - **One box for everything.** Outlined navy cards with a bold line and a grey line under it. Each screen gets the layout its job needs.

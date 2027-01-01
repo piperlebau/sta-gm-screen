@@ -1,0 +1,1 @@
+- "Choose a different one" and "Pick one" now name the thing: a different environment, an attribute, a department, an improvement.

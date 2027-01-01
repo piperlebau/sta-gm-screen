@@ -75,7 +75,7 @@ function pImproveDlg() {
     sub = {value: used("value") + (list(c.values).length ? "" : ". The first adds a Stress track"), attr: "Once", dept: "Once", focus: used("focus"), talent: used("talent")};
   openDlg(
     "Improve " + c.name,
-    html`<div class="castL"><h3>Choose one</h3>${Object.keys(IMP).filter(k => impLeft(c, k)).map(k => html`<button type="button" class="castT" data-imp="${k}"><b>${IMP_TILE[k]}</b><small>${sub[k]}</small></button>`)}</div><p class="cite">Rules: Core p. 146.</p>`
+    html`<div class="castL"><h3>Choose an improvement</h3>${Object.keys(IMP).filter(k => impLeft(c, k)).map(k => html`<button type="button" class="castT" data-imp="${k}"><b>${IMP_TILE[k]}</b><small>${sub[k]}</small></button>`)}</div><p class="cite">Rules: Core p. 146.</p>`
   );
 }
 onDlg("imp", b => {
