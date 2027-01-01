@@ -729,14 +729,16 @@
    "name": "Untapped Potential",
    "page": 127,
    "requirement": "Novice, during character creation only",
-   "text": "Pick an attribute. No attribute above 11 and no department above 4 while you have this. When you succeed at a task where you bought extra dice, roll a d20: at or under the chosen attribute gains 1 bonus Momentum, otherwise add 1 Threat. Rank limit: Lieutenant (junior grade) or Petty Officer."
+   "when": "{They} succeed at a task for which {they} bought d20s",
+   "effect": "Roll a d20. At or under {their} chosen attribute, gain 1 bonus Momentum. Over it, add 1 Threat. While {they} have this talent, no attribute can be above 11 and no department above 4, and {their} rank can't be above Lieutenant (junior grade) or Petty Officer."
   },
   {
    "id": "veteran",
    "name": "Veteran",
    "page": 128,
    "requirement": "Veteran, during character creation (or with GM permission)",
-   "text": "Whenever you spend Determination, roll a d20: at or under your Control, you get that point back. Starfleet or military characters are at least lieutenant commander (or chief petty officer)."
+   "when": "Spending Determination",
+   "effect": "Roll a d20. At or under {their} Control, {they} get that Determination back. In Starfleet or the military, {they} are at least a lieutenant commander or a chief petty officer."
   }
  ],
  "careerEvents": [

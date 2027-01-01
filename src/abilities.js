@@ -14,11 +14,11 @@ const abRuleKey = n =>
 const abPlayers = () => typeof LPR !== "undefined" || (typeof document !== "undefined" && !!document.body && document.body.classList.contains("player"));
 function abWords(s, name, you) {
   const x = abParam(name),
-    w = you ? {They: "You", they: "you", them: "you", their: "your"} : {They: "They", they: "they", them: "them", their: "their"};
+    w = you ? {They: "You", Their: "Your", they: "you", them: "you", their: "your"} : {They: "They", Their: "Their", they: "they", them: "them", their: "their"};
   return String(s || "")
+    .replace(/\{(They|Their|they|them|their)\}/g, (_, k) => w[k])
     .replace(/\{X:([^}]*)\}/g, (_, d) => x || d)
     .replace(/\{C:([^}]*)\}/g, (_, d) => (x ? "" : d))
-    .replace(/\{(They|they|them|their)\}/g, (_, k) => w[k])
     .trim();
 }
 const abFields = r => Object.fromEntries(["label", "when", "effect", "more", "cost", "note", "page", "book", "from"].filter(k => r && r[k]).map(k => [k, r[k]]));
@@ -57,7 +57,7 @@ function abKnown(x, c) {
   return (
     abSpecies(plain, c, !!x.ability || plain !== name) ||
     entry(e => e.ab && e.section === "talents" && (e.title === name || talentKey(e.title) === k)) ||
-    (typeof DATA === "undefined" && typeof TALENTS !== "undefined" ? (t => t && Object.assign({effect: t.text}, t.ab, {page: t.page, book: t.book}))(TALENTS.concat(LP.experienceTalents.map(t => Object.assign({ab: {label: "Experience talent"}}, t))).find(t => talentKey(t.name) === k)) : null) ||
+    (typeof DATA === "undefined" && typeof TALENTS !== "undefined" ? (t => t && Object.assign({effect: t.text}, t.ab, {page: t.page, book: t.book}))(TALENTS.concat(LP.experienceTalents.map(t => Object.assign({}, t, {ab: Object.assign({}, t, {label: "Experience talent"})}))).find(t => talentKey(t.name) === k)) : null) ||
     (c ? null : entry(e => e.ab && e.section === "starships" && talentKey(e.title) === k))
   );
 }
@@ -95,6 +95,8 @@ function abCost(cost, c) {
     return side ? "Spend " + s : s + ": a player adds it, an enemy spends it";
   }
   if (/^\d+ Momentum\b/.test(s)) return "Spend " + (side === "enemy" ? s.replace("Momentum", "Momentum or Threat") : s);
+  if (/^(\d+ )?Stress\b/.test(s)) return "Suffer " + s;
+  if (/^\d+ Determination\b/.test(s)) return "Spend " + s;
   return s;
 }
 function abPage(a) {
@@ -111,7 +113,7 @@ function abLines(a, c) {
   return [
     a.when ? ["When", w(a.when)] : null,
     ["Effect", a.effect ? w(a.effect) : "Not found in the books this app uses. Check the name, or write the rule in the notes.", more],
-    a.cost ? ["Cost", abCost(a.cost, c)] : null,
+    a.cost ? ["Cost", w(abCost(a.cost, c))] : null,
     a.note ? ["Note", w(a.note)] : null,
     abPage(a) ? ["Page", abPage(a)] : null
   ].filter(Boolean);

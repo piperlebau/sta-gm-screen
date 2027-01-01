@@ -72,7 +72,7 @@ for n in abil.npcs_quickstart():
     cat = {"minor": "Minor NPC", "notable": "Notable NPC", "major": "Major NPC"}.get(n.get("category"), "Creature")
     data.append({"id": "npc-" + n["id"], "section": "npcs", "group": n.get("group") or "Other", "title": n["name"], "cost": cat + (", named character" if n.get("named") else ""), "summary": n.get("blurb") or "", "page": 0, "source": n.get("source") or "",
                  "keywords": (n.get("traits") or []) + [a["name"] for a in n.get("attacks") or []] + [s["name"] for s in n.get("special") or []] + ["quickstart", "celestial algorithm"] + (["named"] if n.get("named") else []), "npc": n})
-ABIL = {"ships.json": abil.ships, "talents.json": abil.talents, "ship_talents.json": abil.ship_talents}
+ABIL = {"ships.json": abil.ships, "talents.json": abil.talents, "ship_talents.json": abil.ship_talents, **{f: (lambda f=f: abil.filled_file(f)) for f in ("species_core.json", "species_a.json", "species_b.json")}}
 # what the ability template shows for an entry in the lists (src/abilities.js): its label, and its lines once they are written
 def ab_of(t, label): return {"label": label, **{k: t[k] for k in abil.FIELDS if t.get(k)}}
 def opt(name):
@@ -124,7 +124,7 @@ ids = set()
 for e in data:
     while e["id"] in ids: e["id"] += "-x"
     ids.add(e["id"])
-C24 = json.loads((out_dir / "c24.json").read_text()) if (out_dir / "c24.json").exists() else {}
+C24 = abil.filled_file("c24.json")
 for t in C24.get("talents") or []:
     data.append({"id": "tal-c24-" + t["id"], "section": "talents", "group": "24th Century Campaign Guide", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "ab": ab_of(t, "24th Century talent"), "keywords": ["talent", "24th century", (t.get("category") or "").lower()]})
 for t in opt("ship_talents.json"):  # Core pp. 218 to 225, own-words summaries; a few from other books carry "book"
@@ -151,7 +151,7 @@ for p in _sf.get("pods") or []:  # Game Toolkit p. 16: no page button, the page 
                  "summary": ", ".join("+" + str(v) + " " + _cap(k) for k, v in list(p["systems"].items()) + list(p["depts"].items())) + "; talents " + " and ".join(p["talents"]) + "." + (" " + p["note"] if p.get("note") else "") + " (Game Toolkit p. 16)", "page": 0, "keywords": ["mission pod", "spaceframe", "starship creation"]})
 for t in C24.get("shipTalents") or []:
     data.append({"id": "shiptal-c24-" + t["id"], "section": "starships", "group": "Starship talents (24th Century)", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "ab": ab_of(t, "Ship talent"), "keywords": ["starship talent", "ship talent", "24th century"]})
-for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
+for t in abil.filled_file("lifepath.json")["experienceTalents"]:
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "ab": ab_of(t, "Experience talent"), "keywords": ["talent", "lifepath"]})
 # an entry from a book the rulebook viewer doesn't open says so itself ("from"), or it would show as the Core Rulebook
 for e in data:
@@ -281,7 +281,7 @@ print("player reference:", len(t) // 1024, "KB")
 
 # ---- Lifepath character builder: one self-contained file (works offline, from a file or from the table server)
 def jsstr(x): return json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-lp = json.loads((out_dir / "lifepath.json").read_text())
+lp = abil.filled_file("lifepath.json")
 lp["environments"] += C24.get("environments") or []
 lp["careers"] += C24.get("careers") or []
 lp["careerEvents"] += [e | {"era": "after" if e["start"] > 2379 else "tng"} for e in C24.get("careerEvents") or []]

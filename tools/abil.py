@@ -3,7 +3,7 @@ A record has "effect" and, when they apply, "when", "more" (a list), "cost" and 
 Where a record lives: data/talents.json and data/ship_talents.json (talents); data/abilities.json: npcRules (the Core list,
 pp. 349 to 352), shipRules (spaceframe special rules) and own (rules printed with one stat block, "in" names which).
 A stat block in npcs.json, npcs_quickstart.json or ships.json only names its abilities; load() fills them in.
-{they} {them} {their} {They} become you/your for a player. {X:word} becomes the number or choice in an ability's name,
+{they} {them} {their} {They} {Their} become you/your for a player. {X:word} becomes the number or choice in an ability's name,
 or the word when there is none; {C:text} shows only when there is none.
 Used by build.py and by the tests."""
 import json, re, pathlib
@@ -16,10 +16,9 @@ def param(name):
     return "" if not m or m.group(1) in ("X", "system") else m.group(1)
 def words(s, name="", you=True):
     x = param(name)
+    for a, b in (("They", "You"), ("Their", "Your"), ("they", "you"), ("them", "you"), ("their", "your")): s = s.replace("{" + a + "}", b if you else a)
     s = re.sub(r"\{X:([^}]*)\}", lambda m: x or m.group(1), s)
-    s = re.sub(r"\{C:([^}]*)\}", lambda m: "" if x else m.group(1), s).strip()
-    for a, b in (("They", "You"), ("they", "you"), ("them", "you"), ("their", "your")): s = s.replace("{" + a + "}", b if you else a)
-    return s
+    return re.sub(r"\{C:([^}]*)\}", lambda m: "" if x else m.group(1), s).strip()
 def text(r, name="", you=True):
     """the whole ability on one line, for lists, answers and codes"""
     w = lambda s: words(s, name, you)
@@ -37,6 +36,13 @@ def _read(name): return json.loads((DATA / name).read_text())
 def filled(r, name="", you=True):
     """a talent or rule with its text written out (talents not in the template yet already have text)"""
     return r if r.get("text") else {**r, "text": text(r, name or r["name"], you)}
+def fill_all(o):
+    """every record with an effect and no text gets its text, however deep it is in a file"""
+    if isinstance(o, list): return [fill_all(x) for x in o]
+    if not isinstance(o, dict): return o
+    o = {k: fill_all(v) for k, v in o.items()}
+    return {**o, "text": text(o, o.get("name", ""))} if o.get("effect") and o.get("name") and not o.get("text") else o
+def filled_file(name): return fill_all(_read(name))
 def abilities(): return _read("abilities.json")
 def talents(): return [filled(t) for t in _read("talents.json")]
 def ship_talents(): return [filled(t) for t in _read("ship_talents.json")]

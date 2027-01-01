@@ -4,80 +4,93 @@
   "name": "Back-Up Plans",
   "category": "General",
   "requirement": "Control 9+",
-  "text": "Whenever you or an ally fails a task while you are present in the scene, you may add 1 Momentum to the group pool.",
-  "page": 149
+  "page": 149,
+  "when": "{They} or an ally fails a task, while {they} are in the scene",
+  "effect": "Add 1 Momentum to the group pool."
  },
  {
   "id": "bold",
   "name": "Bold (X)",
   "category": "General",
   "requirement": "",
-  "text": "Pick a department. When you attempt a task with it and buy d20s by adding Threat, you may re-roll one d20. Take it once per department. You cannot pick a department for which you have Cautious.",
-  "page": 149
+  "page": 149,
+  "when": "Attempting a {X:chosen department} task, after buying d20s with Threat",
+  "effect": "Re-roll one d20. {C:Choose the department when {they} take this talent. {They} can take it once for each department, but not for one {they} have Cautious in.}"
  },
  {
   "id": "calm-and-logical",
   "name": "Calm and Logical",
   "category": "General",
   "requirement": "Reason 11+",
-  "text": "When you gain a trait representing a mood or emotional state, you may suffer 1 Stress to suppress it, ignoring its effect for one task or one combat turn.",
-  "page": 149
+  "page": 149,
+  "when": "{They} gain a trait for a mood or emotional state",
+  "effect": "Ignore the trait for one task, or for one turn in combat.",
+  "cost": "1 Stress"
  },
  {
   "id": "cautious",
   "name": "Cautious (X)",
   "category": "General",
   "requirement": "",
-  "text": "Pick a department. When you attempt a task with it and buy d20s by spending Momentum, you may re-roll one d20. Take it once per department. You cannot pick a department for which you have Bold.",
-  "page": 149
+  "page": 149,
+  "when": "Attempting a {X:chosen department} task, after buying d20s with Momentum",
+  "effect": "Re-roll one d20. {C:Choose the department when {they} take this talent. {They} can take it once for each department, but not for one {they} have Bold in.}"
  },
  {
   "id": "close-knit-crew",
   "name": "Close-Knit Crew",
   "category": "General",
   "requirement": "",
-  "text": "When a scene begins, if the group pool holds fewer Momentum than the number of characters present who have this talent, add 1 Momentum to the pool.",
-  "page": 149
+  "page": 149,
+  "when": "A scene begins, and the group pool has less Momentum than there are characters in the scene with this talent",
+  "effect": "Add 1 Momentum to the group pool."
  },
  {
   "id": "collaboration",
   "name": "Collaboration (X)",
   "category": "General",
   "requirement": "",
-  "text": "Pick a department. When an ally attempts a task with it, you may spend 1 Momentum (Immediate) so the ally uses your rating in that department and one of your relevant focuses.",
-  "page": 149
+  "page": 149,
+  "when": "An ally attempts a {X:chosen department} task",
+  "effect": "The ally uses {their} rating in that department and one of {their} relevant focuses. {C:Choose the department when {they} take this talent.}",
+  "cost": "1 Momentum (Immediate)"
  },
  {
   "id": "constant-presence",
   "name": "Constant Presence",
   "category": "General",
   "requirement": "Supporting character only; at least two values and at least two other talents",
-  "text": "Bringing this supporting character into later adventures no longer costs Crew Support. The first time they are used in an adventure, they gain 1 Determination.",
-  "page": 149
+  "page": 149,
+  "when": "Introducing this supporting character in a later adventure",
+  "effect": "It costs no Crew Support. They gain 1 Determination the first time they are used in an adventure."
  },
  {
   "id": "constantly-watching",
   "name": "Constantly Watching",
   "category": "General",
   "requirement": "",
-  "text": "Opening an action scene, the gamemaster can have an NPC go first only by paying an additional 2 Threat. You may also re-roll 1d20 on tasks to locate a hidden enemy or danger.",
-  "page": 149
+  "page": 149,
+  "when": "An action scene starts, or {they} attempt a task to find a hidden enemy or danger",
+  "effect": "The GM has to spend 2 more Threat for an NPC to take the first turn. On tasks to find what is hidden, re-roll one d20."
  },
  {
   "id": "dauntless",
   "name": "Dauntless",
   "category": "General",
   "requirement": "",
-  "text": "If someone attempts to threaten or intimidate you, you can shrug it off by taking 2 Stress.",
-  "page": 149
+  "page": 149,
+  "when": "Another character attempts to intimidate or threaten {them}",
+  "effect": "Ignore the attempt.",
+  "cost": "2 Stress"
  },
  {
   "id": "extra-effort",
   "name": "Extra Effort",
   "category": "General",
   "requirement": "Fitness 9+",
-  "text": "When you attempt a task, you may lower its Difficulty by 1, to a minimum of 0. Afterward, you suffer Stress equal to the task's original Difficulty.",
-  "page": 149
+  "page": 149,
+  "when": "Attempting any task",
+  "effect": "The task is 1 Difficulty easier, to a minimum of 0. Once it is done, {they} suffer Stress equal to its original Difficulty."
  },
  {
   "id": "indefatigable",
@@ -93,112 +106,129 @@
   "name": "Gut Feeling",
   "category": "General",
   "requirement": "Insight 11+",
-  "text": "When the gamemaster spends Threat to bring in reinforcements or cause a Reversal, they must spend 2 additional Threat in total, not 2 per reinforcement.",
-  "page": 149
+  "page": 149,
+  "when": "The GM spends Threat on reinforcements or a Reversal",
+  "effect": "The GM has to spend 2 more Threat. That is 2 in all, not 2 for each reinforcement."
  },
  {
   "id": "methodical-planning",
   "name": "Methodical Planning",
   "category": "General",
   "requirement": "Reason 9+",
-  "text": "When an ally attempts a task helped by a trait you created that represents your plan or strategy, you may Assist even if absent. In combat, this does not use your task.",
-  "page": 150
+  "page": 150,
+  "when": "An ally attempts a task that benefits from a trait {they} created for {their} plan or strategy",
+  "effect": "Assist the task, even if {they} aren't there. In combat, this doesn't use {their} major action."
  },
  {
   "id": "no-hesitation",
   "name": "No Hesitation",
   "category": "General",
   "requirement": "Daring 9+",
-  "text": "Whenever an action scene round begins, adding 1 Threat lets you act first, overriding whoever was due to go.",
-  "page": 150
+  "page": 150,
+  "when": "At the start of any round in an action scene",
+  "effect": "Take the first turn, no matter who would have acted first.",
+  "cost": "1 Threat"
  },
  {
   "id": "no-pain-no-gain",
   "name": "No Pain, No Gain",
   "category": "General",
   "requirement": "Daring 11+",
-  "text": "When you fail a task that used your Daring, other than an opposed task, you may always choose to Succeed at Cost.",
-  "page": 150
+  "page": 150,
+  "when": "{They} fail a Daring task that isn't opposed",
+  "effect": "{They} can always choose to succeed at cost."
  },
  {
   "id": "personal-effects",
   "name": "Personal Effects",
   "category": "General",
   "requirement": "Main character",
-  "text": "You own a notable, uncommon item that is not standard issue but is useful on missions. You may take this talent several times, gaining a different item each time.",
-  "page": 150
+  "page": 150,
+  "effect": "{They} own one significant, uncommon item that isn't standard issue but is useful on missions. {They} carry it from the start, at no cost. {They} can take this talent more than once, for a different item each time."
  },
  {
   "id": "quick-survey",
   "name": "Quick Survey",
   "category": "General",
   "requirement": "Insight 9+",
-  "text": "As a scene opens, you can put a single question forward, just as though 1 Momentum had gone into Obtain Information. The answer covers only what your own senses could reveal, not equipment readings.",
-  "page": 150
+  "page": 150,
+  "when": "At the start of a scene",
+  "effect": "Ask one question, as if with Obtain Information. The answer covers only what {their} own senses can tell {them}, not equipment."
  },
  {
   "id": "reassuring",
   "name": "Reassuring",
   "category": "General",
   "requirement": "Presence 9+",
-  "text": "After succeeding at a Presence task, you may spend 1 Momentum (Repeatable) to let one ally who can see and hear you recover 1 Stress. One use restores at most 3 Stress to an ally.",
-  "page": 150
+  "page": 150,
+  "when": "{They} succeed at a Presence task",
+  "effect": "One ally who can see and hear {them} recovers 1 Stress. An ally can recover at most 3 Stress each time {they} use this talent.",
+  "cost": "1 Momentum (Repeatable)"
  },
  {
   "id": "second-wind",
   "name": "Second Wind",
   "category": "General",
   "requirement": "",
-  "text": "At the start of your turn, you may spend Determination to remove the Defeated state and clear up to half your maximum Stress. The normal requirements for spending Determination still apply.",
-  "page": 150
+  "page": 150,
+  "when": "At the start of {their} turn, while Defeated",
+  "effect": "{They} are no longer Defeated, and {they} recover Stress, up to half {their} maximum Stress. The usual rules for spending Determination still apply.",
+  "cost": "1 Determination"
  },
  {
   "id": "self-reliant",
   "name": "Self-Reliant",
   "category": "General",
   "requirement": "Control 11+",
-  "text": "When you succeed at a task without having bought extra dice with Momentum or Threat, you gain bonus Momentum equal to the task's Difficulty. It cannot be saved.",
-  "page": 150
+  "page": 150,
+  "when": "{They} succeed at a task without buying d20s with Momentum or Threat",
+  "effect": "Gain bonus Momentum equal to the task's Difficulty. It can't be saved."
  },
  {
   "id": "studious",
   "name": "Studious",
   "category": "General",
   "requirement": "",
-  "text": "When you spend 1 or more Momentum on Obtain Information, you may ask one extra question, one in total rather than one per Momentum spent.",
-  "page": 150
+  "page": 150,
+  "when": "Spending Momentum on Obtain Information",
+  "effect": "Ask one more question. That is one in all, not one for each Momentum spent."
  },
  {
   "id": "technical-expertise",
   "name": "Technical Expertise",
   "category": "General",
   "requirement": "",
-  "text": "On a task where the ship's Computers or Sensors lend help, either one of your d20s or the ship's d20 can be rolled again.",
-  "page": 150
+  "page": 150,
+  "when": "Attempting a task assisted by the ship's Computers or Sensors",
+  "effect": "Re-roll one of {their} d20s, or have the ship re-roll its d20."
  },
  {
   "id": "tough",
   "name": "Tough",
   "category": "General",
   "requirement": "",
-  "text": "Your maximum Stress increases by 2.",
-  "page": 150
+  "page": 150,
+  "effect": "{Their} maximum Stress increases by 2."
  },
  {
   "id": "voice-of-authority",
   "name": "Voice of Authority",
   "category": "General",
   "requirement": "Presence 11+",
-  "text": "When you assist using Presence, you can add 2 Threat to count your assistance die as a 1 instead of rolling it.",
-  "page": 150
+  "page": 150,
+  "when": "Assisting someone with {their} Presence",
+  "effect": "{Their} assist die counts as a rolled 1. Don't roll it.",
+  "cost": "2 Threat"
  },
  {
   "id": "well-informed",
   "name": "Well-Informed",
   "category": "General",
   "requirement": "",
-  "text": "As a scene opens, you can add 1 Threat to put two questions to the gamemaster about the location or circumstances, working like Obtain Information. Answers reflect what your contacts and rumors have told you.",
-  "page": 150
+  "page": 150,
+  "when": "At the start of a scene",
+  "effect": "Ask the GM two questions about the situation or place, as if with Obtain Information. The answers are what {they} have heard from contacts, news and rumors.",
+  "cost": "1 Threat"
  },
  {
   "id": "proud-and-honorable",
@@ -215,88 +245,101 @@
   "name": "The Ushaan",
   "category": "Species (Andorian)",
   "requirement": "Andorian, or gamemaster's permission",
-  "text": "When you make or are targeted by a Melee Attack and buy d20s by adding Threat, you may re-roll any number of dice in the pool. You also own an Ushaan-tor, a blade that counts as standard issue.",
-  "page": 151
+  "page": 151,
+  "when": "Making a melee attack, or being the target of one, after buying d20s with Threat",
+  "effect": "Re-roll any number of d20s. An Ushaan-tor, a blade, comes as standard issue."
  },
  {
   "id": "acute-senses",
   "name": "Acute Senses",
   "category": "Species (Aenar)",
   "requirement": "Aenar, or gamemaster's permission",
-  "text": "When attempting a task to detect something hidden or normally hard to perceive, you may re-roll 1d20.",
-  "page": 151
+  "page": 151,
+  "when": "Detecting something hidden from ordinary senses, or hard to perceive",
+  "effect": "Re-roll one d20."
  },
  {
   "id": "chosen-speaker",
   "name": "Chosen Speaker",
   "category": "Species (Aenar)",
   "requirement": "Aenar, or gamemaster's permission",
-  "text": "You may reroll 1d20 on a task to speak telepathically with a willing being.",
-  "page": 151
+  "page": 151,
+  "when": "Communicating by telepathy with a willing being",
+  "effect": "Re-roll one d20."
  },
  {
   "id": "strong-pagh",
   "name": "Strong Pagh",
   "category": "Species (Bajoran)",
   "requirement": "Bajoran, or gamemaster's permission",
-  "text": "Resisting coercion or threats, you can pass automatically by taking Stress matching the task's Difficulty.",
-  "page": 151
+  "page": 151,
+  "when": "Resisting pressure or threats",
+  "effect": "Succeed at the task without rolling.",
+  "cost": "Stress equal to the task's Difficulty"
  },
  {
   "id": "orb-experience",
   "name": "Orb Experience",
   "category": "Species (Bajoran)",
   "requirement": "Bajoran, or gamemaster's permission",
-  "text": "You gain one additional value, reflecting a prophetic vision. Once per session, using that value doubles the benefit: spending Determination gives two listed benefits, and gaining Determination gives 2 points instead of 1.",
-  "page": 151
+  "page": 151,
+  "when": "Once a session, when {they} use the value from {their} vision",
+  "effect": "Get twice the benefit: choose two benefits for the Determination {they} spend, or gain 2 Determination instead of 1. This talent gives {them} the extra value: a prophecy, or a glimpse of the future."
  },
  {
   "id": "open-book",
   "name": "Open Book",
   "category": "Species (Betazoid)",
   "requirement": "Betazoid, or gamemaster's permission",
-  "text": "Upon someone's arrival in a scene, 1 Momentum (Immediate) buys you one question for the gamemaster about what that person is feeling or thinking on the surface. This does not work on those immune to telepathy.",
-  "page": 151
+  "page": 151,
+  "when": "A character enters a scene",
+  "effect": "Ask the GM one question about their current emotions or surface thoughts. This doesn't work on anyone immune to telepathy.",
+  "cost": "1 Momentum (Immediate)"
  },
  {
   "id": "abrupt-insights",
   "name": "Abrupt Insights",
   "category": "Species (Betazoid)",
   "requirement": "Betazoid, or gamemaster's permission",
-  "text": "On a social conflict task, you may raise your complication range by 1 to 3. When the task succeeds, you get that many bonus Momentum. It can't be saved.",
-  "page": 152
+  "page": 152,
+  "when": "Attempting a task in a social conflict",
+  "effect": "Increase the complication range by 1, 2 or 3. If {they} succeed, gain that much bonus Momentum. It can't be saved."
  },
  {
   "id": "regimented-mind",
   "name": "Regimented Mind",
   "category": "Species (Cardassian)",
   "requirement": "Cardassian, or gamemaster's permission",
-  "text": "When you spend Momentum to Obtain Information, you may lower the Difficulty of one later task in the same scene by 1, provided that task relates to the information gained.",
-  "page": 152
+  "page": 152,
+  "when": "{They} spend Momentum on Obtain Information",
+  "effect": "One later task in the same scene that relates to what {they} learned is 1 Difficulty easier."
  },
  {
   "id": "the-ends-justify-the-means",
   "name": "The Ends Justify the Means",
   "category": "Species (Cardassian)",
   "requirement": "Cardassian, or gamemaster's permission",
-  "text": "Using Determination thanks to a Directive earns two of its benefits, not just one.",
-  "page": 152
+  "page": 152,
+  "when": "Spending Determination because of a Directive",
+  "effect": "Choose two benefits instead of one."
  },
  {
   "id": "cultural-flexibility",
   "name": "Cultural Flexibility",
   "category": "Species (Denobulan)",
   "requirement": "Denobulan, or gamemaster's permission",
-  "text": "When attempting a task to learn about an unfamiliar culture, or to behave appropriately toward its members, you may re-roll 1d20.",
-  "page": 152
+  "page": 152,
+  "when": "Learning about an unfamiliar culture, or acting appropriately with its members",
+  "effect": "Re-roll one d20."
  },
  {
   "id": "parent-figure",
   "name": "Parent Figure",
   "category": "Species (Denobulan)",
   "requirement": "Denobulan, or gamemaster's permission",
-  "text": "When you attempt or assist a task with two or more other characters involved, the first complication generated on that task, by the attempter or any assistant, may be ignored.",
-  "page": 152
+  "page": 152,
+  "when": "Attempting or assisting a task that involves two or more other characters",
+  "effect": "Ignore the first complication on the task, whoever it comes from."
  },
  {
   "id": "greed-is-eternal",
@@ -304,7 +347,7 @@
   "category": "Species (Ferengi)",
   "requirement": "Ferengi, or gamemaster's permission",
   "page": 152,
-  "when": "Negotiating, with a chance to profit personally",
+  "when": "Negotiating, including in a social conflict, with a chance to profit personally",
   "effect": "Re-roll the dice pool.",
   "cost": "1 Threat"
  },
@@ -323,24 +366,26 @@
   "name": "Resolute",
   "category": "Species (Human)",
   "requirement": "Human, or gamemaster's permission",
-  "text": "Add your Command rating to your maximum Stress.",
-  "page": 152
+  "page": 152,
+  "effect": "Add {their} Command rating to {their} maximum Stress."
  },
  {
   "id": "spirit-of-discovery",
   "name": "Spirit of Discovery",
   "category": "Species (Human)",
   "requirement": "Human, or gamemaster's permission",
-  "text": "You gain an extra option when spending Determination: immediately add 3 Momentum to the group pool.",
-  "page": 152
+  "page": 152,
+  "when": "Spending Determination",
+  "effect": "{They} have one more benefit to choose from: add 3 Momentum to the group pool at once."
  },
  {
   "id": "killers-instinct",
   "name": "Killer's Instinct",
   "category": "Species (Klingon)",
   "requirement": "Klingon, or gamemaster's permission",
-  "text": "When you make a Deadly Attack, the Threat you add for it becomes 0. Facing a Deadly Attack from an enemy, you can make it 1 Difficulty harder by adding 1 Threat.",
-  "page": 153
+  "page": 153,
+  "when": "{They} make a Deadly attack, or an enemy makes one against {them}",
+  "effect": "{Their} Deadly attacks add no Threat. When an enemy makes a Deadly attack against {them}, {they} can add 1 Threat to make it +1 Difficulty."
  },
  {
   "id": "warriors-spirit",
@@ -356,25 +401,29 @@
   "name": "To Battle!",
   "category": "Species (Klingon)",
   "requirement": "Klingon, or gamemaster's permission",
-  "text": "When you buy extra dice for a melee attack by adding Threat, the attack's Severity goes up by 1.",
   "page": 65,
-  "book": "species"
+  "book": "species",
+  "when": "Making a melee attack, after buying d20s with Threat",
+  "effect": "The attack has +1 severity."
  },
  {
   "id": "pheromones",
   "name": "Pheromones",
   "category": "Species (Orion)",
   "requirement": "Orion female, or gamemaster's permission",
-  "text": "You gain 2 bonus Momentum on tasks to persuade or command males of species affected by your pheromones. Affected females often suffer headaches, and then tasks to interact with them have complication range +1. Vulcans are immune; Denobulans become drowsy. Most species react much as Humans and Orions do, but the gamemaster decides which are affected, which are immune and which react in some other way.",
-  "page": 153
+  "page": 153,
+  "when": "Persuading or commanding males of a species the pheromones affect, such as Humans and Orions",
+  "effect": "Gain 2 bonus Momentum. Affected females often get headaches: tasks to interact with them have +1 complication range. Vulcans are immune, and Denobulans become drowsy. Most species react as Humans do; the GM decides which are immune or react differently."
  },
  {
   "id": "that-wasnt-me",
   "name": "That Wasn't Me",
   "category": "Species (Orion)",
   "requirement": "Orion, or gamemaster's permission",
-  "text": "When another character attempts a task to decide whether to trust you, you may spend 2 Momentum if sincere, or add 2 Threat if deceiving. Either way they need not roll and become convinced you are trustworthy.",
-  "page": 153
+  "page": 153,
+  "when": "Another character attempts a task to decide whether to trust {them}",
+  "effect": "{They} convince them without a roll.",
+  "cost": "2 Momentum if {they} are sincere, or add 2 Threat if {they} are deceiving them"
  },
  {
   "id": "guile-and-cunning",
@@ -400,48 +449,54 @@
   "name": "Incisive Scrutiny",
   "category": "Species (Tellarite)",
   "requirement": "Tellarite, or gamemaster's permission",
-  "text": "A success with Control or Insight lets you put one question forward, as though Momentum had been spent on Obtain Information.",
-  "page": 154
+  "page": 154,
+  "when": "{They} succeed at a Control or Insight task",
+  "effect": "Ask one question, as if with Obtain Information."
  },
  {
   "id": "asking-the-right-questions",
   "name": "Asking the Right Questions",
   "category": "Species (Tellarite)",
   "requirement": "Tellarite, or gamemaster's permission",
-  "text": "When you attempt a task related to information from Obtain Information questions asked in the current scene, you may re-roll 1d20.",
-  "page": 154
+  "page": 154,
+  "when": "Attempting a task related to something learned this scene with Obtain Information",
+  "effect": "Re-roll one d20."
  },
  {
   "id": "joined",
   "name": "Joined",
   "category": "Species (Trill)",
   "requirement": "Trill, or gamemaster's permission",
-  "text": "You gain an extra character trait that names your symbiont. Up to twice in an adventure, you may say one of your past hosts had experience or expertise in a field, and gain an extra focus for it until the adventure ends.",
-  "page": 154
+  "page": 154,
+  "when": "Up to twice an adventure",
+  "effect": "Name a field that one of {their} past hosts knew well. {They} gain an extra focus for it until the adventure ends. {They} also have a trait with {their} symbiont's name. It stands for the help, the rites and the risks of being Joined."
  },
  {
   "id": "former-initiate",
   "name": "Former Initiate",
   "category": "Species (Trill)",
   "requirement": "Trill, or gamemaster's permission",
-  "text": "On a Control or Reason task where Determination sets a die to 1, you also get to roll the full dice pool again afterward. You cannot take this if you have Joined.",
-  "page": 154
+  "page": 154,
+  "when": "{They} spend Determination to set a die to 1, on a Control or Reason task",
+  "effect": "After the roll, {they} can also re-roll the dice pool. {They} can't have this talent and Joined."
  },
  {
   "id": "kolinahr",
   "name": "Kolinahr",
   "category": "Species (Vulcan)",
   "requirement": "Vulcan, or gamemaster's permission",
-  "text": "When using Mental Discipline to avoid emotional traits, you pay 1 Stress instead of 2. Being Fatigued no longer increases the Potency of emotional traits.",
-  "page": 154
+  "page": 154,
+  "when": "Using Mental Discipline to avoid an emotional trait",
+  "effect": "Pay 1 Stress instead of 2. Being Fatigued no longer raises the potency of emotional traits."
  },
  {
   "id": "mind-meld",
   "name": "Mind Meld",
   "category": "Species (Vulcan)",
   "requirement": "Vulcan, or gamemaster's permission",
-  "text": "By touch, you link minds with another, sharing thoughts and memories both ways; it is tiring and can be hazardous. It needs a task, normally Control + Science, at Difficulty 1 or higher, which an unwilling subject may oppose. Momentum buys more information or deeper exchanges. Complications can cause Stress, pain, disorientation or lingering effects.",
-  "page": 154
+  "page": 154,
+  "when": "Touching the other person",
+  "effect": "Roll a task, usually Control + Science, at Difficulty 1 or higher. An unwilling person can oppose it. On a success, {they} share thoughts and memories, both ways. Spend Momentum to learn more or go deeper. Complications can mean Stress, pain, disorientation, or lasting changes in feeling or behavior."
  },
  {
   "id": "nerve-pinch",
@@ -457,592 +512,676 @@
   "name": "Augmented Ability",
   "category": "Augment and Cybernetic",
   "requirement": "Augment trait",
-  "text": "Choose an attribute. It gains Extraordinary Attribute 1, giving one automatic success on tasks using it, but the complication range for such tasks increases by 2. You may take this several times, each for a different attribute.",
-  "page": 155
+  "page": 155,
+  "when": "Attempting a {X:chosen attribute} task",
+  "effect": "Gain 1 automatic success, and the complication range increases by 2. {C:Choose the attribute when {they} take this talent. {They} can take it again for a different one.}"
  },
  {
   "id": "durability",
   "name": "Durability",
   "category": "Augment and Cybernetic",
   "requirement": "Augment or Cyborg trait",
-  "text": "You gain Protection 2.",
-  "page": 155
+  "page": 155,
+  "effect": "{They} have Protection 2."
  },
  {
   "id": "neural-interface",
   "name": "Neural Interface",
   "category": "Augment and Cybernetic",
   "requirement": "Cyborg trait",
-  "text": "Linking to or breaking from a computer takes a minor action. While linked, you may re-roll one d20 on tasks using that computer. If the computer or its ship is damaged, you suffer a Deadly 4 Injury with Piercing.",
-  "page": 155
+  "page": 155,
+  "when": "Attempting a task with a computer {their} mind is linked to, including the ship's",
+  "effect": "Re-roll one d20. Linking or breaking the link is a minor action. If the computer, or the ship it is in, is damaged while {they} are linked, {they} suffer a Deadly 4 Injury with Piercing."
  },
  {
   "id": "sensory-replacement",
   "name": "Sensory Replacement",
   "category": "Augment and Cybernetic",
   "requirement": "Cyborg trait",
-  "text": "An implant takes the place of one of your senses, usually sight or hearing, and you gain the Artificial Sense trait. When attempting a task to find something hidden, or details the replaced sense normally cannot perceive, you may re-roll one d20.",
-  "page": 155
+  "page": 155,
+  "when": "Finding something hidden, or details the replaced sense couldn't normally perceive",
+  "effect": "Re-roll one d20. An implant replaces one of {their} senses, usually sight or hearing, and {they} have the Artificial Sense trait."
  },
  {
   "id": "empathy",
   "name": "Empathy",
   "category": "Esoteric",
   "requirement": "Gamemaster's discretion",
-  "text": "You sense the emotions of most nearby living beings and can talk telepathically with empaths, telepaths and those you know extremely well. You cannot switch this off except against resistant beings. Singling out one person's emotions in a crowd, or blocking out those nearby, may need a task, harder when it's stressful, crowded or the target resists telepathy.",
-  "page": 155
+  "page": 155,
+  "effect": "{They} sense the emotions of most living beings nearby. {They} can talk by telepathy with empaths, telepaths and people {they} know extremely well. {They} can't shut it out, except from beings who resist telepathy. Picking out one person in a crowd, or blocking out those nearby, can need a task. It is harder when the situation is stressful, the place is crowded, or the target resists telepathy."
  },
  {
   "id": "extrasensory-perception",
   "name": "Extrasensory Perception",
   "category": "Esoteric",
   "requirement": "Gamemaster's discretion",
-  "text": "You gain hints beyond normal senses, as guesses or flashes of insight, and are vulnerable to psychic dangers. At any time you may ask the gamemaster for hints, or they may offer them. Each hint adds 1 Threat, and you may decline.",
-  "page": 155
+  "page": 155,
+  "when": "At any time",
+  "effect": "Ask the GM for a hint about the situation, something {they} couldn't normally know. The GM can also offer one, and {they} can refuse it. It comes as a guess, a strong feeling or a flash of insight, and it leaves {them} open to psychic dangers.",
+  "cost": "1 Threat for each hint"
  },
  {
   "id": "psychokinesis",
   "name": "Psychokinesis",
   "category": "Esoteric",
   "requirement": "Gamemaster's discretion",
-  "text": "You can move objects at Close range with the force your body could exert, with concentration and never violently. 1 Momentum (Immediate, Repeatable) adds one more person's worth of force; reaching Medium range costs 1 Momentum, Long 2 (Immediate), and anything farther is up to the gamemaster. To strike instead, add 1 Threat: a Control + Security Ranged Attack at Difficulty 2, a Stun or Deadly Injury of Severity 3.",
-  "page": 156
+  "page": 156,
+  "effect": "Move an object within Close range by thought, with the force {their} body could use. It takes concentration and can't be violent.",
+  "more": [
+   "1 Momentum (Immediate, Repeatable): add one more person's worth of force.",
+   "1 Momentum (Immediate): reach Medium range. 2 Momentum: Long range. Farther is the GM's decision.",
+   "Add 1 Threat to strike someone: a ranged attack with Control + Security, Difficulty 2, for a Stun or Deadly Injury, severity 3."
+  ]
  },
  {
   "id": "telepathic-projection",
   "name": "Telepathic Projection",
   "category": "Esoteric",
   "requirement": "Telepathy; gamemaster's discretion",
-  "text": "You can project thoughts into minds of any creature not immune to telepathy and read its replies. Offensively, make a Presence + Security task at Difficulty 2, plus 1 per range category beyond Close, to inflict a Stun or Deadly Injury, Severity 3, Piercing.",
-  "page": 156
+  "page": 156,
+  "effect": "Send {their} thoughts to any creature that isn't immune to telepathy, and read its reply in its mind. To attack a mind, roll Presence + Security, Difficulty 2, +1 for each range category beyond Close. On a success, the target suffers a Stun or Deadly Injury, severity 3, Piercing."
  },
  {
   "id": "telepathy",
   "name": "Telepathy",
   "category": "Esoteric",
   "requirement": "Gamemaster's discretion",
-  "text": "You sense surface thoughts and emotions of most nearby living beings and talk telepathically with empaths, telepaths and those you know extremely well. You can't choose not to sense those nearby, except beings resistant to telepathy. Picking out one mind in a crowd, searching a mind for thoughts or memories, or blocking out nearby minds each needs a task, harder when it's stressful, crowded or the target resists.",
-  "page": 156
+  "page": 156,
+  "effect": "{They} sense the surface thoughts and emotions of most living beings nearby. {They} can talk by telepathy with empaths, telepaths and people {they} know extremely well. {They} can't shut it out, except from beings who resist telepathy. Picking out one mind in a crowd, searching a mind for a thought or memory, or blocking out those nearby needs a task. It is harder when the situation is stressful, the place is crowded, or the target resists telepathy."
  },
  {
   "id": "advanced-team-dynamics",
   "name": "Advanced Team Dynamics",
   "category": "Command",
   "requirement": "Command 4+, main character only, commanding officer or executive officer only",
-  "text": "Your first supporting character brought into a mission gets one more improvement option chosen from the supporting character list.",
-  "page": 156
+  "page": 156,
+  "when": "The first time {they} introduce a supporting character in a mission",
+  "effect": "They can take one more improvement from the supporting character list."
  },
  {
   "id": "advisor",
   "name": "Advisor",
   "category": "Command",
   "requirement": "Command 2+",
-  "text": "When you Assist another character using Command, the assisted character may re-roll one d20.",
-  "page": 156
+  "page": 156,
+  "when": "Assisting another character with {their} Command",
+  "effect": "They can re-roll one d20."
  },
  {
   "id": "bargain",
   "name": "Bargain",
   "category": "Command",
   "requirement": "Command 3+",
-  "text": "When you use Negotiation to make an offer in social conflict, you may re-roll one d20 on your next Persuade task against that person. If the conflict is an extended task, your Impact increases by 1.",
-  "page": 156
+  "page": 156,
+  "when": "Using Negotiation to make someone an offer in a social conflict",
+  "effect": "Re-roll one d20 on {their} next Persuade task to convince them. If the conflict uses an extended task, {they} have +1 Impact."
  },
  {
   "id": "bolster",
   "name": "Bolster",
   "category": "Command",
   "requirement": "Command 3+",
-  "text": "When a Command task you attempt succeeds in an action scene, 1 Momentum (Repeatable) lets one ally who can see and hear you recover 1 Stress. You may affect several allies, but each recovers only 1 Stress per use.",
-  "page": 156
+  "page": 156,
+  "when": "{They} succeed at a Command task in an action scene",
+  "effect": "One ally who can see and hear {them} recovers 1 Stress. {They} can choose more than one ally, but each recovers only 1 Stress each time {they} use this talent.",
+  "cost": "1 Momentum (Repeatable)"
  },
  {
   "id": "call-out-targets",
   "name": "Call Out Targets",
   "category": "Command",
   "requirement": "Command 3+ and Security 3+",
-  "text": "When you Assist a character's Attack and it succeeds, the assisted character generates 2 bonus Momentum. It cannot be saved.",
-  "page": 157
+  "page": 157,
+  "when": "{They} assist a character's attack, and it succeeds",
+  "effect": "They gain 2 bonus Momentum, which can't be saved."
  },
  {
   "id": "call-to-action",
   "name": "Call to Action",
   "category": "Command",
   "requirement": "Command 3+",
-  "text": "During a conflict, Prepare can be used to let an ally within communication range take a minor action of their choosing right away.",
-  "page": 157
+  "page": 157,
+  "when": "Using the Prepare minor action in a conflict",
+  "effect": "An ally {they} can communicate with takes a minor action of their choice at once."
  },
  {
   "id": "cold-reading",
   "name": "Cold Reading",
   "category": "Command",
   "requirement": "Command 4+",
-  "text": "When you succeed at a task in social conflict, you gain 1 bonus Momentum usable only to Obtain Information about one of the people involved. In an extended task against that person, you may ignore its Resistance.",
-  "page": 157
+  "page": 157,
+  "when": "{They} succeed at a task in a social conflict",
+  "effect": "Gain 1 bonus Momentum. Use it on Obtain Information about someone {they} are dealing with. If the conflict uses an extended task, ignore its Resistance."
  },
  {
   "id": "coordinated-efforts",
   "name": "Coordinated Efforts",
   "category": "Command",
   "requirement": "Command 4+",
-  "text": "When you Assist another character during an extended task, that character's Impact increases by 1.",
-  "page": 157
+  "page": 157,
+  "when": "Assisting another character on an extended task",
+  "effect": "They have +1 Impact."
  },
  {
   "id": "decisive-leadership",
   "name": "Decisive Leadership",
   "category": "Command",
   "requirement": "Command 4+",
-  "text": "Each round of a conflict, you or your allies can Keep the Initiative at no cost, one time.",
-  "page": 157
+  "page": 157,
+  "when": "Once a round, in a conflict",
+  "effect": "{They} or an ally can Keep the Initiative for free."
  },
  {
   "id": "defuse-the-tension",
   "name": "Defuse the Tension",
   "category": "Command",
   "requirement": "Command 3+",
-  "text": "When you attempt a task to persuade someone not to turn to violence, the first d20 you buy for that task is free.",
-  "page": 157
+  "page": 157,
+  "when": "Persuading someone not to turn to violence",
+  "effect": "The first d20 bought is free."
  },
  {
   "id": "follow-my-lead",
   "name": "Follow My Lead",
   "category": "Command",
   "requirement": "Command 3+",
-  "text": "After succeeding at a task in combat or other peril, you may spend Determination to choose an ally who can hear you. Their next task counts as assisted by your Presence + Command, with the assistance die treated as having rolled 1.",
-  "page": 157
+  "page": 157,
+  "when": "{They} succeed at a task in combat or other danger",
+  "effect": "Choose one ally who can hear {them}. {They} assist the next task they attempt, with Presence + Command. {Their} assist die counts as a rolled 1. Don't roll it.",
+  "cost": "1 Determination"
  },
  {
   "id": "multi-discipline",
   "name": "Multi-Discipline",
   "category": "Command",
   "requirement": "Command 3+, not the commanding officer",
-  "text": "You may select one additional Role Benefit, which cannot be Commanding Officer.",
-  "page": 157
+  "page": 157,
+  "effect": "{C:Choose a second role. }{They} have the role benefit of {X:that role} as well as {their} own. It can't be Commanding Officer."
  },
  {
   "id": "plan-of-action",
   "name": "Plan of Action",
   "category": "Command",
   "requirement": "Command 4+",
-  "text": "Should an ally succeed on a task that a plan-, strategy- or course-of-action trait you made enables or eases, that ally produces 2 bonus Momentum. It cannot be saved.",
-  "page": 157
+  "page": 157,
+  "when": "An ally succeeds at a task that a trait {they} created for a plan or strategy made possible, or made easier",
+  "effect": "They gain 2 bonus Momentum, which can't be saved."
  },
  {
   "id": "precautions",
   "name": "Precautions",
   "category": "Command",
   "requirement": "Command 4+",
-  "text": "Once per scene, when an ally would suffer an Injury or the ship a Breach, you prevent it and describe the precaution you took.",
-  "page": 157
+  "page": 157,
+  "when": "Once a scene, when an ally suffers an Injury or the ship suffers a breach",
+  "effect": "It doesn't happen. Describe the precaution {they} took."
  },
  {
   "id": "supervisor",
   "name": "Supervisor",
   "category": "Command",
   "requirement": "Main character",
-  "text": "The ship's Crew Support increases by 1. The increase stacks if several main characters take this talent.",
-  "page": 157
+  "page": 157,
+  "effect": "The ship's Crew Support increases by 1. It adds up if more than one main character has this talent."
  },
  {
   "id": "teacher",
   "name": "Teacher",
   "category": "Command",
   "requirement": "Command 3+",
-  "text": "A trait you set up for an ally to stand for your advice or guidance lets that ally roll one d20 again on one task the trait helps.",
-  "page": 157
+  "page": 157,
+  "when": "An ally attempts a task that benefits from a trait {they} created for {their} advice or guidance",
+  "effect": "They can re-roll one d20. This works on one task for each trait."
  },
  {
   "id": "attack-run",
   "name": "Attack Run",
   "category": "Conn",
   "requirement": "Conn 4+",
-  "text": "Taking the Attack Pattern major action gives enemy Attacks against you no Difficulty reduction.",
-  "page": 158
+  "page": 158,
+  "when": "Using the Attack Pattern major action",
+  "effect": "It doesn't make enemy attacks against {them} any easier."
  },
  {
   "id": "covering-advance",
   "name": "Covering Advance",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "After a successful task maneuvering your ship, 2 Momentum lets you shield allied ships. Before your next turn, the next enemy ship to attack, if yours is the ship closest to it and it targets another, has an Attack Difficulty equal to your ship's Scale.",
-  "page": 158
+  "page": 158,
+  "when": "{They} succeed at a task to maneuver {their} ship",
+  "effect": "The next time an enemy ship attacks before {their} next turn, if {they} are the closest ship to it and it targets someone else, the Difficulty is {their} ship's Scale.",
+  "cost": "2 Momentum"
  },
  {
   "id": "efficient-evasion",
   "name": "Efficient Evasion",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "When you take the Evasive Action major action for the second or later consecutive time in a scene, add 1 Momentum to the group pool.",
-  "page": 158
+  "page": 158,
+  "when": "Using the Evasive Action major action in consecutive rounds",
+  "effect": "From the second round on, add 1 Momentum to the group pool each time."
  },
  {
   "id": "fly-by",
   "name": "Fly-By",
   "category": "Conn",
   "requirement": "Conn 2+",
-  "text": "When you use the Swift Action Momentum spend and one of the two tasks is piloting a vessel, the second task's Difficulty does not increase.",
-  "page": 158
+  "page": 158,
+  "when": "Using Swift Action, when one of the two tasks is to pilot a vessel",
+  "effect": "The second task isn't any harder."
  },
  {
   "id": "glancing-impact",
   "name": "Glancing Impact",
   "category": "Conn",
   "requirement": "Conn 4+",
-  "text": "When you succeed at Evasive Action, your ship's Resistance increases by 2 until the start of your next turn.",
-  "page": 158
+  "page": 158,
+  "when": "Using the Evasive Action major action",
+  "effect": "{Their} ship has +2 Resistance until the start of {their} next turn."
  },
  {
   "id": "hands-on-pilot",
   "name": "Hands-on Pilot",
   "category": "Conn",
   "requirement": "Conn 3+ and Engineering 3+",
-  "text": "When you perform Warp, Evasive Action or Attack Pattern, the ship's focus range counts as double the department rating. When anyone else pilots the ship, the complication range increases by 1.",
-  "page": 158
+  "page": 158,
+  "when": "Using Warp, Evasive Action or Attack Pattern",
+  "effect": "The ship's focus range is double its department rating. With Conn 3, for example, a 6 or less is a critical success. When anyone else pilots the ship, the complication range increases by 1."
  },
  {
   "id": "inertia",
   "name": "Inertia",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "If your previous turn featured Impulse or the Warp major action, then using Impulse as a minor action lets you pay 1 Momentum to travel one more zone.",
-  "page": 158
+  "page": 158,
+  "when": "Using the Impulse minor action, if {they} used Impulse or Warp on {their} last turn",
+  "effect": "Move one more zone.",
+  "cost": "1 Momentum"
  },
  {
   "id": "multi-tasking",
   "name": "Multi-tasking",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "When you attempt the Override major action at a bridge station including a helm or navigator position, you may use Conn instead of the department normally required.",
-  "page": 158
+  "page": 158,
+  "when": "Using the Override major action at a station with a helm or navigator position",
+  "effect": "Use {their} Conn instead of the usual department."
  },
  {
   "id": "pathfinder",
   "name": "Pathfinder",
   "category": "Conn",
   "requirement": "Conn 4+",
-  "text": "When plotting a course through unknown territory, reduce the Difficulty by 1, 2 or 3 (you pick which), to a minimum of 1. The task's complication range increases by 1 per point reduced.",
-  "page": 158
+  "page": 158,
+  "when": "Plotting a course through unknown territory",
+  "effect": "Make the task 1, 2 or 3 Difficulty easier, to a minimum of 1. The complication range increases by the same amount."
  },
  {
   "id": "precise-evasion",
   "name": "Precise Evasion",
   "category": "Conn",
   "requirement": "Conn 4+",
-  "text": "When you use Evasive Action, the ship does not suffer the usual increase to Attack Difficulty.",
-  "page": 158
+  "page": 158,
+  "when": "Using the Evasive Action major action",
+  "effect": "It doesn't make the ship's own attacks any harder."
  },
  {
   "id": "precision-maneuvering",
   "name": "Precision Maneuvering",
   "category": "Conn",
   "requirement": "Conn 4+",
-  "text": "When a task needs careful maneuvering or risks collision with another object, you may re-roll 1d20.",
-  "page": 158
+  "page": 158,
+  "when": "A task needs careful maneuvering, or risks a collision",
+  "effect": "Re-roll one d20."
  },
  {
   "id": "push-the-limits",
   "name": "Push the Limits",
   "category": "Conn",
   "requirement": "Conn 4+",
-  "text": "When a Conn task has a higher Difficulty from environmental conditions or engine damage, you may add 1 Threat to ignore the increase.",
-  "page": 158
+  "page": 158,
+  "when": "A Conn task is harder because of the environment or damage to the engines",
+  "effect": "Ignore that Difficulty increase.",
+  "cost": "1 Threat"
  },
  {
   "id": "spacewalk",
   "name": "Spacewalk",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "Ignore Difficulty increases caused by low or zero gravity. If gravity would make a normally possible task impossible, you may attempt it at +1 Difficulty instead.",
-  "page": 159
+  "page": 159,
+  "when": "In low or zero gravity",
+  "effect": "Ignore Difficulty increases from the gravity. If it would make a task impossible, {they} can attempt it at +1 Difficulty instead."
  },
  {
   "id": "starship-expert",
   "name": "Starship Expert",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "When you take a Conn task to identify a type of starship, or to understand an unknown kind of starship, you gain 1 bonus Momentum, usable only for Obtain Information or toward Create Trait for a known or observed weakness of that ship.",
-  "page": 159
+  "page": 159,
+  "when": "Identifying a type of starship with Conn, or making sense of an unknown one",
+  "effect": "Gain 1 bonus Momentum. Use it on Obtain Information, or toward Create Trait for a weakness of that ship."
  },
  {
   "id": "strafing-run",
   "name": "Strafing Run",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "After taking Attack Pattern and then Keeping the Initiative, that Keep costs 0. If the next character to act makes an Attack, they may re-roll one d20.",
-  "page": 159
+  "page": 159,
+  "when": "{They} use Attack Pattern, then Keep the Initiative right after that turn",
+  "effect": "Keeping it is free. If the character who acts next makes an attack, they can re-roll one d20."
  },
  {
   "id": "thread-the-needle",
   "name": "Thread the Needle",
   "category": "Conn",
   "requirement": "Conn 4+",
-  "text": "When you use Impulse or Warp piloting a starship, Attacks from ships of greater Scale have Difficulty +1. If the attacker's Scale is double yours or more, the increase is +2.",
-  "page": 159
+  "page": 159,
+  "when": "Using Impulse or Warp while piloting a starship",
+  "effect": "Attacks from ships of greater Scale are +1 Difficulty, or +2 if their Scale is at least double yours."
  },
  {
   "id": "visit-every-star",
   "name": "Visit Every Star",
   "category": "Conn",
   "requirement": "Conn 3+ and Science 2+",
-  "text": "You gain an extra focus; one of your focuses must relate to Astronavigation, Stellar Cartography or similar. When you succeed at a navigation task, you gain 1 bonus Momentum, which cannot be saved.",
-  "page": 159
+  "page": 159,
+  "when": "{They} succeed at a navigation task",
+  "effect": "Gain 1 bonus Momentum, which can't be saved. {They} also gain an extra focus. That one, or another of {their} focuses, must be Astronavigation, Stellar Cartography or similar."
  },
  {
   "id": "zero-g-combat",
   "name": "Zero-G Combat",
   "category": "Conn",
   "requirement": "Conn 3+ and Security 3+",
-  "text": "When attacking in zero or micro gravity, you may use the higher of Conn or Security and ignore gravity-based Difficulty increases. Untrained enemies attacking you face Difficulty +1.",
-  "page": 159
+  "page": 159,
+  "when": "Attacking in zero gravity or microgravity",
+  "effect": "Use {their} Conn or Security, whichever is higher, and ignore Difficulty increases from the lack of gravity. Attacks against {them} by enemies without similar training are +1 Difficulty."
  },
  {
   "id": "i-know-my-ship",
   "name": "I Know My Ship",
   "category": "Engineering",
   "requirement": "Engineering 4+",
-  "text": "Tracking down what is causing a technical fault on your ship, you pay nothing for the first bonus d20 you purchase.",
-  "page": 159
+  "page": 159,
+  "when": "Finding the source of a technical problem on {their} ship",
+  "effect": "The first d20 bought is free."
  },
  {
   "id": "im-giving-it-all-shes-got",
   "name": "I'm Giving It All She's Got!",
   "category": "Engineering",
   "requirement": "Engineering 4+",
-  "text": "One time per scene, when your turn begins with the ship out of Reserve Power, you may add 2 Threat to gain Reserve Power.",
-  "page": 159
+  "page": 159,
+  "when": "Once a scene, at the start of {their} turn, if the ship has no Reserve Power",
+  "effect": "The ship gains Reserve Power.",
+  "cost": "2 Threat"
  },
  {
   "id": "in-the-nick-of-time",
   "name": "In the Nick of Time",
   "category": "Engineering",
   "requirement": "Engineering 3+ or Science 3+",
-  "text": "If an Engineering or Science task you make in an extended task succeeds, your Impact goes up by 1.",
-  "page": 159
+  "page": 159,
+  "when": "{They} succeed at an Engineering or Science task in an extended task",
+  "effect": "{They} have +1 Impact."
  },
  {
   "id": "jury-rig",
   "name": "Jury-Rig",
   "category": "Engineering",
   "requirement": "Engineering 4+",
-  "text": "On an Engineering repair task you may cut the Difficulty by 2, never below 0. If you do, the repair is temporary: it lasts one scene; spend 1 Momentum (Repeatable) for one more scene. It can be applied once, and later repairs of that device are 1 Difficulty higher.",
-  "page": 159
+  "page": 159,
+  "when": "Making repairs with Engineering",
+  "effect": "Make the task 2 Difficulty easier, to a minimum of 0. The repair then lasts only one scene, plus one more for each Momentum {they} spend (Repeatable). It can only be done once to the same thing, and repairing that properly is +1 Difficulty."
  },
  {
   "id": "maintenance-specialist",
   "name": "Maintenance Specialist",
   "category": "Engineering",
   "requirement": "Engineering 3+",
-  "text": "You may ignore the first complication rolled on any Engineering task. Also, when you create an equipment trait, anyone using that equipment may ignore the first complication rolled on their task.",
-  "page": 160
+  "page": 160,
+  "when": "Attempting an Engineering task, or anyone using an equipment trait {they} created",
+  "effect": "Ignore the first complication rolled."
  },
  {
   "id": "meticulous",
   "name": "Meticulous",
   "category": "Engineering",
   "requirement": "Engineering 3+ and Control 10+",
-  "text": "In a timed challenge or extended task, before rolling, you may treat one die as already rolled as a 1, but the task takes one additional interval.",
-  "page": 160
+  "page": 160,
+  "when": "In a timed challenge or an extended task, before rolling",
+  "effect": "Count one die as a rolled 1. The task takes 1 more interval."
  },
  {
   "id": "miracle-worker",
   "name": "Miracle Worker",
   "category": "Engineering",
   "requirement": "Engineering 5",
-  "text": "When an Engineering task you make in an extended task succeeds, raising your Impact by 1 costs 1 Momentum instead of 2.",
-  "page": 160
+  "page": 160,
+  "when": "{They} succeed at an Engineering task in an extended task",
+  "effect": "+1 Impact costs {them} 1 Momentum instead of 2."
  },
  {
   "id": "more-power",
   "name": "More Power!",
   "category": "Engineering",
   "requirement": "Engineering 3+",
-  "text": "Taking the Reroute Power major action, 2 Momentum lets two systems receive Reserve Power rather than a single one.",
-  "page": 160
+  "page": 160,
+  "when": "Using the Reroute Power major action",
+  "effect": "Two systems get Reserve Power instead of one.",
+  "cost": "2 Momentum"
  },
  {
   "id": "past-the-redline",
   "name": "Past the Redline",
   "category": "Engineering",
   "requirement": "Engineering 4+ and Daring 9+",
-  "text": "When you use advanced technology (a task the ship assists counts), you may raise your complication range by 1 to 3. When the task succeeds, you get that many bonus Momentum. It can't be saved.",
-  "page": 160
+  "page": 160,
+  "when": "Using advanced technology, including any task the ship assists",
+  "effect": "Increase the complication range by 1, 2 or 3. If {they} succeed, gain that much bonus Momentum. It can't be saved."
  },
  {
   "id": "percussive-maintenance",
   "name": "Percussive Maintenance",
   "category": "Engineering",
   "requirement": "Engineering 4+",
-  "text": "For a Control + Engineering task, you can swap in Daring for Control by adding 1 Threat. If it succeeds, you may cut the time taken by 1 interval without spending Momentum.",
-  "page": 160
+  "page": 160,
+  "when": "Attempting a Control + Engineering task",
+  "effect": "Use Daring instead of Control. If {they} succeed, it also takes 1 interval less, with no Momentum spent.",
+  "cost": "1 Threat"
  },
  {
   "id": "procedural-compliance",
   "name": "Procedural Compliance",
   "category": "Engineering",
   "requirement": "Engineering 3+ and Conn 2+",
-  "text": "When attempting an Engineering task, you may remove one d20 from your pool before rolling. If you do, you gain one automatic success.",
-  "page": 160
+  "page": 160,
+  "when": "Attempting an Engineering task, before rolling",
+  "effect": "Take one d20 out of {their} dice pool to gain 1 automatic success."
  },
  {
   "id": "repair-team-leader",
   "name": "Repair Team Leader",
   "category": "Engineering",
   "requirement": "Engineering 3+ and Command 2+",
-  "text": "After succeeding at the Damage Control major action, you may spend 2 Momentum (Repeatable) to repair one additional Breach.",
-  "page": 161
+  "page": 161,
+  "when": "{They} succeed at the Damage Control major action",
+  "effect": "Repair one more breach.",
+  "cost": "2 Momentum (Repeatable)"
  },
  {
   "id": "right-tool-for-the-right-job",
   "name": "Right Tool for the Right Job",
   "category": "Engineering",
   "requirement": "Engineering 3+",
-  "text": "When you acquire an engineering tool with an Opportunity Cost, its equipment trait gains +1 Potency, typically becoming Potency 2. Whoever uses it in an extended task increases their Impact by 1.",
-  "page": 161
+  "page": 161,
+  "when": "Obtaining an engineering tool that has an Opportunity cost",
+  "effect": "Its trait has +1 potency, usually making it 2. Anyone using it on an extended task has +1 Impact."
  },
  {
   "id": "saboteur",
   "name": "Saboteur",
   "category": "Engineering",
   "requirement": "Engineering 3+",
-  "text": "When making a personal-scale Attack against a structure, machine or stationary vehicle, not using ship weapons, you may use Engineering instead of Security.",
-  "page": 161
+  "page": 161,
+  "when": "Attacking a structure, a machine or a parked vehicle in person, not with a ship's weapons",
+  "effect": "Use Engineering instead of Security."
  },
  {
   "id": "transporter-chief",
   "name": "Transporter Chief",
   "category": "Engineering",
   "requirement": "Engineering 3+",
-  "text": "Working with a transporter, whether operating, fixing or altering it, you can add 2 Threat to make the task 2 Difficulty easier, with 0 as the floor.",
-  "page": 161
+  "page": 161,
+  "when": "Using, repairing or modifying a transporter",
+  "effect": "The task is 2 Difficulty easier, to a minimum of 0.",
+  "cost": "2 Threat"
  },
  {
   "id": "ambush-tactics",
   "name": "Ambush Tactics",
   "category": "Security",
   "requirement": "Security 3+",
-  "text": "When you succeed at an Attack against an enemy unaware of you, or suffering a trait or complication that represents a weakness, the Attack's Severity increases by 2.",
-  "page": 161
+  "page": 161,
+  "when": "{They} succeed at an attack on an enemy who doesn't know {they} are there, or who has a trait or complication for a weakness",
+  "effect": "The attack has +2 severity."
  },
  {
   "id": "applied-force",
   "name": "Applied Force",
   "category": "Security",
   "requirement": "Security 4+, Fitness 9+",
-  "text": "You may use Fitness instead of Daring for Melee Attacks. Your Unarmed Attacks also gain +1 Severity.",
-  "page": 161
+  "page": 161,
+  "when": "Making a melee attack",
+  "effect": "{They} can use Fitness instead of Daring. {Their} unarmed attacks have +1 severity."
  },
  {
   "id": "close-protection",
   "name": "Close Protection",
   "category": "Security",
   "requirement": "Security 4+",
-  "text": "After a successful Attack, you may spend 1 Momentum to protect one ally within Close range. The next Attack against them before your next turn has Difficulty +1.",
-  "page": 161
+  "page": 161,
+  "when": "{They} succeed at an attack",
+  "effect": "Choose an ally within Close range. The next attack on them before the start of {their} next turn is +1 Difficulty.",
+  "cost": "1 Momentum"
  },
  {
   "id": "crisis-management",
   "name": "Crisis Management",
   "category": "Security",
   "requirement": "Security 3+ or Command 3+",
-  "text": "The Momentum cost of the Direct major action is removed.",
-  "page": 161
+  "page": 161,
+  "when": "Using the Direct major action",
+  "effect": "It costs no Momentum."
  },
  {
   "id": "defensive-training",
   "name": "Defensive Training",
   "category": "Security",
   "requirement": "Security 2+",
-  "text": "Choose Melee Attacks or Ranged Attacks when you take this talent. Attacks of that type against you have Difficulty +1.",
-  "page": 161
+  "page": 161,
+  "effect": "{X:Melee or ranged} attacks against {them} are +1 Difficulty. {C:Choose melee or ranged when {they} take this talent.}"
  },
  {
   "id": "fire-at-will",
   "name": "Fire at Will",
   "category": "Security",
   "requirement": "Security 3+",
-  "text": "When you make an Attack, the Swift Action Momentum spend costs you 1 Momentum instead of 2, but your second major action must also be an Attack.",
-  "page": 161
+  "page": 161,
+  "when": "{They} make an attack and use Swift Action",
+  "effect": "It costs 1 Momentum instead of 2. {Their} second major action has to be an attack too."
  },
  {
   "id": "get-down",
   "name": "Get Down!",
   "category": "Security",
   "requirement": "Security 2+",
-  "text": "You and allies within Close range gain +1 Protection while in Cover.",
-  "page": 161
+  "page": 161,
+  "when": "{They} and any allies within Close range are in Cover",
+  "effect": "{They} each have +1 Protection."
  },
  {
   "id": "interrogation",
   "name": "Interrogation",
   "category": "Security",
   "requirement": "Security 3+",
-  "text": "Pressuring someone to give up information during social conflict and succeeding earns a free question, handled like Obtain Information.",
-  "page": 162
+  "page": 162,
+  "when": "In a social conflict, {they} succeed at a task to pressure someone into giving up information",
+  "effect": "Ask one question for free, as if with Obtain Information."
  },
  {
   "id": "lead-investigator",
   "name": "Lead Investigator",
   "category": "Security",
   "requirement": "Security 3+ or Conn 3+",
-  "text": "You may reroll 1d20 on a task to find or analyze evidence of a crime. When you spend Momentum on Obtain Information, you get one extra question if it's about a crime scene or evidence.",
-  "page": 162
+  "page": 162,
+  "when": "Finding or analyzing evidence of a crime, or using Obtain Information about it",
+  "effect": "Re-roll one d20 on the task. When {they} spend Momentum on Obtain Information about a crime scene or evidence, ask one more question."
  },
  {
   "id": "martial-artist",
   "name": "Martial Artist",
   "category": "Security",
   "requirement": "Security 4+",
-  "text": "Your Unarmed Strike Attack can inflict Deadly Injuries as well as Stun Injuries.",
-  "page": 162
+  "page": 162,
+  "when": "Making an Unarmed Strike",
+  "effect": "It can cause Deadly Injuries as well as Stun Injuries."
  },
  {
   "id": "mean-right-hook",
   "name": "Mean Right Hook",
   "category": "Security",
   "requirement": "Security 4+",
-  "text": "Your Unarmed Strike Attack gains the Intense quality.",
-  "page": 162
+  "page": 162,
+  "when": "Making an Unarmed Strike",
+  "effect": "It is Intense."
  },
  {
   "id": "pack-tactics",
   "name": "Pack Tactics",
   "category": "Security",
   "requirement": "Security 4+",
-  "text": "When you Assist another character in combat, the assisted character gains 1 bonus Momentum if they succeed.",
-  "page": 162
+  "page": 162,
+  "when": "{They} assist another character in combat, and they succeed",
+  "effect": "They gain 1 bonus Momentum."
  },
  {
   "id": "piercing-salvo",
   "name": "Piercing Salvo",
   "category": "Security",
   "requirement": "Security 4+",
-  "text": "A Torpedo Attack gains the Piercing quality if you pay 2 Momentum (Immediate).",
-  "page": 162
+  "page": 162,
+  "when": "Making a torpedo attack",
+  "effect": "It gains Piercing.",
+  "cost": "2 Momentum (Immediate)"
  },
  {
   "id": "precision-targeting",
   "name": "Precision Targeting",
   "category": "Security",
   "requirement": "Security 3+ and Conn 3+",
-  "text": "When you make an Attack with starship weapons aimed at a specific enemy ship system, you may re-roll one d20.",
-  "page": 162
+  "page": 162,
+  "when": "Attacking a specific system on a ship, with starship weapons",
+  "effect": "Re-roll one d20."
  },
  {
   "id": "quick-to-action",
   "name": "Quick to Action",
   "category": "Security",
   "requirement": "Security 3+",
-  "text": "In round one of every combat, neither you nor your allies pay the usual price for Keeping the Initiative.",
-  "page": 162
+  "page": 162,
+  "when": "In the first round of any combat",
+  "effect": "{They} and {their} allies can Keep the Initiative for free."
  },
  {
   "id": "steady-hands",
   "name": "Steady Hands",
   "category": "Security",
   "requirement": "Security 3+ and Control 9+",
-  "text": "Aiming with the minor action ahead of a Ranged Attack gives the Attack +1 Severity on top of what aiming normally does.",
-  "page": 162
+  "page": 162,
+  "when": "Using the Aim minor action before a ranged attack",
+  "effect": "The attack has +1 severity, as well as the usual benefit of aiming."
  },
  {
   "id": "applied-research",
@@ -1058,271 +1197,313 @@
   "name": "Baffling Briefing",
   "category": "Science",
   "requirement": "Science 3+ and Presence 9+",
-  "text": "In a social conflict where you deceive, you may use Science instead of Command, as long as you mislead the opponent with technical knowledge.",
-  "page": 162
+  "page": 162,
+  "when": "Deceiving someone in a social conflict with {their} technical knowledge",
+  "effect": "Use Science instead of Command."
  },
  {
   "id": "computer-expertise",
   "name": "Computer Expertise",
   "category": "Science",
   "requirement": "Science 2+",
-  "text": "When attempting a task involving programming or studying a computer system, the first bonus d20 you buy is free.",
-  "page": 162
+  "page": 162,
+  "when": "Programming or studying a computer system",
+  "effect": "The first d20 bought is free."
  },
  {
   "id": "dedicated-focus",
   "name": "Dedicated Focus (X)",
   "category": "Science",
   "requirement": "Science 4+",
-  "text": "Choose one of your focuses. When it applies to a task, any die rolling at or under twice the relevant department rating is a critical success.",
-  "page": 163
+  "page": 163,
+  "when": "Attempting a task where {X:{their} chosen focus} applies",
+  "effect": "A d20 at or under twice the department's rating is a critical success. {C:Choose one of {their} focuses when {they} take this talent.}"
  },
  {
   "id": "did-the-reading",
   "name": "Did the Reading",
   "category": "Science",
   "requirement": "Science 4+",
-  "text": "When attempting a task, you may spend 1 Momentum (Immediate) to use Science instead of the usual department and count as having an applicable focus. Each later use in a scene costs 1 more, cumulatively.",
-  "page": 163
+  "page": 163,
+  "when": "Attempting any task",
+  "effect": "Use Science instead of the usual department, and count as having a focus that applies. Each use after the first in a scene costs 1 Momentum more than the last.",
+  "cost": "1 Momentum (Immediate)"
  },
  {
   "id": "expedition-expert",
   "name": "Expedition Expert",
   "category": "Science",
   "requirement": "Science 3+ and Fitness 9+",
-  "text": "Before an away mission, you may spend 2 Momentum (Immediate) to prepare. During it, team members may re-roll a d20 on tasks to navigate terrain or get past a hazard or obstacle, up to your Science rating in total re-rolls.",
-  "page": 163
+  "page": 163,
+  "when": "Before an away mission",
+  "effect": "During the mission, anyone on the away team can re-roll one d20 on a task to cross terrain or get past a hazard or obstacle. The team shares as many of these re-rolls as {their} Science rating.",
+  "cost": "2 Momentum (Immediate)"
  },
  {
   "id": "intense-scrutiny",
   "name": "Intense Scrutiny",
   "category": "Science",
   "requirement": "Engineering 3+ or Science 3+",
-  "text": "When you succeed at a Reason or Control task as part of an extended task, you ignore that extended task's Resistance.",
-  "page": 163
+  "page": 163,
+  "when": "{They} succeed at a Reason or Control task in an extended task",
+  "effect": "Ignore the extended task's Resistance."
  },
  {
   "id": "lab-rat",
   "name": "Lab Rat",
   "category": "Science",
   "requirement": "Science 3+ and Engineering 3+",
-  "text": "When attempting an extended task while using a laboratory, your Impact increases by 1.",
-  "page": 163
+  "page": 163,
+  "when": "Attempting an extended task in a laboratory",
+  "effect": "{They} have +1 Impact."
  },
  {
   "id": "learn-from-failure",
   "name": "Learn from Failure",
   "category": "Science",
   "requirement": "Science 4+",
-  "text": "After a failed Science task, you can add 3 Threat to create a trait that stands for what you learned. Every success you rolled on that failed task reduces the cost by 1.",
-  "page": 163
+  "page": 163,
+  "when": "{They} fail a Science task",
+  "effect": "Create a trait for what the failure taught {them}.",
+  "cost": "3 Threat, less 1 for each success {they} rolled"
  },
  {
   "id": "mental-repository",
   "name": "Mental Repository",
   "category": "Science",
   "requirement": "Science 3+ and Reason 10+",
-  "text": "You may treat Obtain Information as an Immediate Momentum spend, but answers can only come from things you already know and remember.",
-  "page": 163
+  "page": 163,
+  "when": "Using Obtain Information for something {they} already know and would remember",
+  "effect": "{They} can spend the Momentum as if it were Immediate."
  },
  {
   "id": "rapid-analysis",
   "name": "Rapid Analysis",
   "category": "Science",
   "requirement": "Science 3+ and Daring 9+",
-  "text": "When you succeed at a Science task, the Reduce Time Momentum option costs 1.",
-  "page": 163
+  "page": 163,
+  "when": "{They} succeed at a Science task",
+  "effect": "Reduce Time costs 1 Momentum."
  },
  {
   "id": "rapid-hypothesis",
   "name": "Rapid Hypothesis",
   "category": "Science",
   "requirement": "Science 5",
-  "text": "Once per scene, after asking two or more Obtain Information questions, you may at once create a trait for your theoretical grasp of the subject.",
-  "page": 163
+  "page": 163,
+  "when": "Once a scene, when {they} ask two or more questions with Obtain Information",
+  "effect": "Create a trait at once for {their} theory about what {they} asked."
  },
  {
   "id": "student-of-war",
   "name": "Student of War",
   "category": "Science",
   "requirement": "Science 4+ and Security 3+",
-  "text": "If you Assist someone who is attacking or using the Guard action in combat, that character can roll one d20 again.",
-  "page": 163
+  "page": 163,
+  "when": "Assisting a character who attacks or takes the Guard action in combat",
+  "effect": "They can re-roll one d20."
  },
  {
   "id": "testing-a-theory",
   "name": "Testing a Theory",
   "category": "Science",
   "requirement": "Science 2+",
-  "text": "On an Engineering or Science task, your first bought bonus d20 is free if you succeeded earlier in the adventure at a task in the same field. You may also re-roll one d20 on tasks tied to a hypothesis trait you created.",
-  "page": 163
+  "page": 163,
+  "when": "Attempting an Engineering or Science task, if {they} succeeded at one in the same field earlier this adventure",
+  "effect": "The first d20 bought is free. If {they} created a trait for a hypothesis about something unknown, also re-roll one d20 on tasks related to it."
  },
  {
   "id": "theory-into-practice",
   "name": "Theory into Practice",
   "category": "Science",
   "requirement": "Science 3+ and Testing a Theory talent",
-  "text": "When you succeed at an Engineering or Science task using the extra d20 from Testing a Theory, or helped by a hypothesis trait you made, you generate 2 bonus Momentum. It cannot be saved.",
-  "page": 164
+  "page": 164,
+  "when": "{They} succeed at an Engineering or Science task with the free d20 from Testing a Theory, or helped by a trait for {their} hypothesis",
+  "effect": "Gain 2 bonus Momentum, which can't be saved."
  },
  {
   "id": "walking-encyclopedia",
   "name": "Walking Encyclopedia",
   "category": "Science",
   "requirement": "Science 2+ and Reason 9+",
-  "text": "Once per session, when attempting a task, you may spend 2 Momentum (Immediate) to gain an extra focus for the rest of the session. Tasks using that focus have complication range +1.",
-  "page": 164
+  "page": 164,
+  "when": "Once a session, when attempting a task",
+  "effect": "Gain an extra focus until the session ends. Tasks that use it have +1 complication range.",
+  "cost": "2 Momentum (Immediate)"
  },
  {
   "id": "bedside-manner",
   "name": "Bedside Manner",
   "category": "Medicine",
   "requirement": "Command 3+ and Medicine 3+",
-  "text": "Healing an Injury with a successful Medicine task also lets you strip one trait from the patient right away, related or not. When you attempt a Reputation Check, add one extra positive influence.",
-  "page": 164
+  "page": 164,
+  "when": "{They} succeed at a Medicine task to heal an Injury, or {they} make a Reputation Check",
+  "effect": "Healing also removes one trait from the patient, even one unrelated to the Injury. On a Reputation Check, add one more positive influence."
  },
  {
   "id": "chief-of-staff",
   "name": "Chief of Staff",
   "category": "Medicine",
   "requirement": "Medicine 3+ and Command 3+",
-  "text": "When you Assist another character's Medicine task, every character assisting can roll their assistance die again.",
-  "page": 164
+  "page": 164,
+  "when": "Assisting another character's Medicine task",
+  "effect": "Everyone assisting can re-roll their assist die."
  },
  {
   "id": "combat-medic",
   "name": "Combat Medic",
   "category": "Medicine",
   "requirement": "Medicine 3+ and Security 2+",
-  "text": "When attempting a Medicine task in combat, you may pick one trait that raises the task's Difficulty and ignore it.",
-  "page": 164
+  "page": 164,
+  "when": "Attempting a Medicine task in combat",
+  "effect": "Ignore one trait that makes the task harder."
  },
  {
   "id": "cutting-edge-medicine",
   "name": "Cutting Edge Medicine",
   "category": "Medicine",
   "requirement": "Medicine 4+",
-  "text": "On a Medicine task at Difficulty 3 or more, up to 3 Momentum (Immediate) can be paid to cut the Difficulty by the same number, bottoming out at 1. The complication range increases by 1 per Momentum spent.",
-  "page": 164
+  "page": 164,
+  "when": "Attempting a Medicine task of Difficulty 3 or higher",
+  "effect": "For each Momentum, the task is 1 Difficulty easier, to a minimum of 1, and its complication range increases by 1.",
+  "cost": "Up to 3 Momentum (Immediate)"
  },
  {
   "id": "cyberneticist",
   "name": "Cyberneticist",
   "category": "Medicine",
   "requirement": "Engineering 3+ and Medicine 3+",
-  "text": "When attempting a task to work on, install or remove a cybernetic device in a patient, the first bonus d20 you buy is free.",
-  "page": 164
+  "page": 164,
+  "when": "Working on, installing or removing a patient's cybernetic device",
+  "effect": "The first d20 bought is free."
  },
  {
   "id": "diagnostic-expertise",
   "name": "Diagnostic Expertise",
   "category": "Medicine",
   "requirement": "Medicine 4+",
-  "text": "Diagnosing a medical problem successfully with Medicine earns one Obtain Information question per additional d20 you purchased using Momentum.",
-  "page": 164
+  "page": 164,
+  "when": "{They} succeed at a Medicine task to diagnose a medical problem",
+  "effect": "Ask one question, as if with Obtain Information, for each d20 {they} bought with Momentum."
  },
  {
   "id": "doctors-orders",
   "name": "Doctor's Orders",
   "category": "Medicine",
   "requirement": "Medicine 4+",
-  "text": "On a task to organize other people, or to pressure someone into or out of a given course of action, you may use Medicine in place of Command.",
-  "page": 164
+  "page": 164,
+  "when": "Coordinating others, or pressing someone to do something or stop doing it",
+  "effect": "Use Medicine instead of Command."
  },
  {
   "id": "dont-you-die-on-me",
   "name": "Don't You Die on Me!",
   "category": "Medicine",
   "requirement": "Medicine 5",
-  "text": "You may spend Determination to try reviving a killed character, in that scene if an Attack killed them instantly, or by the next scene's end if untreated. Daring + Medicine, Difficulty 3. Success leaves them Defeated for the adventure; failure means death.",
-  "page": 164
+  "page": 164,
+  "when": "A character is killed. Act within the scene if an attack killed them instantly, or before the end of the next scene if they died for lack of treatment",
+  "effect": "Make one attempt to revive them: Daring + Medicine, Difficulty 3. On a success they live, but stay Defeated until the adventure ends. If {they} fail, they die.",
+  "cost": "1 Determination"
  },
  {
   "id": "fellowship-specialty",
   "name": "Fellowship Specialty",
   "category": "Medicine",
   "requirement": "Medicine 4+",
-  "text": "Choose a focus. After a successful Medicine task to which that focus applies, adding, changing, strengthening or removing a trait with Momentum costs just 1.",
-  "page": 165
+  "page": 165,
+  "when": "{They} succeed at a Medicine task where {X:{their} chosen focus} applies",
+  "effect": "Create Trait costs 1 Momentum. {C:Choose the focus when {they} take this talent.}"
  },
  {
   "id": "field-medicine",
   "name": "Field Medicine",
   "category": "Medicine",
   "requirement": "",
-  "text": "When attempting a Medicine task, you ignore any Difficulty or complication range increase for lacking proper tools or equipment.",
-  "page": 165
+  "page": 165,
+  "when": "Attempting a Medicine task without the proper tools or equipment",
+  "effect": "Ignore any increase in Difficulty or complication range for it."
  },
  {
   "id": "first-response",
   "name": "First Response",
   "category": "Medicine",
   "requirement": "Medicine 3+",
-  "text": "When attempting First Aid in combat, the first die you buy is free. You may also always Succeed at Cost; each complication you suffer adds 1 to the Difficulty of later healing that Injury.",
-  "page": 165
+  "page": 165,
+  "when": "Giving First Aid in combat",
+  "effect": "The first d20 bought is free, and {they} can always succeed at cost. Each complication then makes healing that Injury later +1 Difficulty."
  },
  {
   "id": "insightful-guidance",
   "name": "Insightful Guidance",
   "category": "Medicine",
   "requirement": "Command 2+ and Medicine 3+",
-  "text": "When you Assist a character in social conflict using your knowledge of psychology or emotions, that character also gains a beneficial Psychological Profile trait, in addition to the usual Assist benefits.",
-  "page": 165
+  "page": 165,
+  "when": "Assisting someone in a social conflict with what {they} know of psychology or emotions",
+  "effect": "They also count as having a helpful trait: Psychological Profile."
  },
  {
   "id": "positive-reinforcement",
   "name": "Positive Reinforcement",
   "category": "Medicine",
   "requirement": "Ship's Counselor role, Medicine 3+, and Presence 9+",
-  "text": "Once per mission, make a Presence + Medicine task, Difficulty 3, giving emotional or mental treatment. Success gives the patient a Boosted Confidence trait until mission end, plus one free dice-pool re-roll as if spending Determination. If that re-roll fails, they lose the trait.",
-  "page": 165
+  "page": 165,
+  "when": "Once a mission, when giving another character emotional or mental care",
+  "effect": "Roll Presence + Medicine, Difficulty 3. On a success, they gain the trait Boosted Confidence until the mission ends. Once before then, they can also re-roll their dice pool, as if they had spent Determination. If that task still fails, they lose the trait."
  },
  {
   "id": "practice-makes-perfect",
   "name": "Practice Makes Perfect",
   "category": "Medicine",
   "requirement": "Medicine 3+ and Reason 8+",
-  "text": "After succeeding at a Medicine task, other Medicine tasks that scene treating the same kind of Injury, poison, disease or ailment have Difficulty reduced by 1.",
-  "page": 165
+  "page": 165,
+  "when": "After {they} succeed at a Medicine task, for the rest of the scene",
+  "effect": "Other Medicine tasks to treat the same kind of Injury, poison, disease or ailment are 1 Difficulty easier."
  },
  {
   "id": "psychoanalyst",
   "name": "Psychoanalyst",
   "category": "Medicine",
   "requirement": "Medicine 3+ and a psychology-related focus",
-  "text": "When using Medicine in social conflict, you may raise the complication range by 1, 2 or 3, asking one Obtain Information question per step raised. Any complication leaves the other person offended at being analyzed.",
-  "page": 165
+  "page": 165,
+  "when": "Using Medicine in a social conflict",
+  "effect": "Increase the complication range by 1, 2 or 3, and ask that many questions, as if with Obtain Information. Any complication means they are offended or upset at being analyzed."
  },
  {
   "id": "quick-study",
   "name": "Quick Study",
   "category": "Medicine",
   "requirement": "Science 3+ or Medicine 3+",
-  "text": "When a task involves an unfamiliar practice, technique or procedure, or treating an unfamiliar species, ignore any Difficulty or complication range increase from that unfamiliarity.",
-  "page": 165
+  "page": 165,
+  "when": "A task involves an unfamiliar practice, technique or procedure, or treating an unfamiliar species",
+  "effect": "Ignore any increase in Difficulty or complication range for being unfamiliar with it."
  },
  {
   "id": "stimulant-shot",
   "name": "Stimulant Shot",
   "category": "Medicine",
   "requirement": "Medicine 3+",
-  "text": "When you revive a Defeated ally with First Aid, you can add 1 Threat to let them recover Stress equal to your Medicine rating. Each character can benefit only once per adventure.",
-  "page": 165
+  "page": 165,
+  "when": "Reviving a Defeated ally with First Aid",
+  "effect": "They recover Stress equal to {their} Medicine rating. Each character can benefit only once an adventure.",
+  "cost": "1 Threat"
  },
  {
   "id": "surgery-savant",
   "name": "Surgery Savant",
   "category": "Medicine",
   "requirement": "Medicine 4+",
-  "text": "When attempting a Medicine task during an extended surgical task, your Impact increases by 1.",
-  "page": 165
+  "page": 165,
+  "when": "Attempting a Medicine task in an extended task for surgery",
+  "effect": "{They} have +1 Impact."
  },
  {
   "id": "triage",
   "name": "Triage",
   "category": "Medicine",
   "requirement": "Medicine 3+",
-  "text": "When attempting a task to identify specific Injuries or illnesses, or judge how severe a patient's condition is, you may spend 1 Momentum (Repeatable) to diagnose one additional patient.",
-  "page": 165
+  "page": 165,
+  "when": "Identifying Injuries or illnesses, or judging how serious a patient's condition is",
+  "effect": "Diagnose one more patient.",
+  "cost": "1 Momentum (Repeatable)"
  }
 ]
