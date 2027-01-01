@@ -1,0 +1,2 @@
+- Builder: a new LCARS look on every step. Your ratings show in the top frame, step names down the side, and every species and environment has a description you can read before picking.
+- Builder: with your own rulebook PDFs added, "More example values" shows every example in the book.

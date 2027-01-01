@@ -24,7 +24,7 @@ async def all_at_once(b):
     await pg.click('[data-rate="5"]'); await pg.click('[data-aat="presence"]')
     check("or tap a rating, then the attribute", await pg.evaluate("d.aao.attr.presence") == 5 and await pg.get_attribute('[data-rate="5"]', "disabled") is not None)
     await pg.click('[data-aat="presence"]'); await pg.click("#back"); await aao_fill(pg, "T'Lara")
-    check("the totals stay pinned while scrolling", await pg.evaluate("getComputedStyle($('#aTot')).position") == "sticky" and "ready" in (await pg.inner_text("#aTot")).lower() and "Attributes 56 of 56" in await pg.inner_text("#aTot"), await pg.inner_text("#aTot"))
+    check("the totals stay pinned while scrolling", await pg.evaluate("getComputedStyle($('#aTot')).position") == "sticky" and "ready" in (await pg.inner_text("#aTot")).lower() and "attributes 56 of 56" in (await pg.inner_text("#aTot")).lower(), await pg.inner_text("#aTot"))
     sh = await pg.evaluate("aaoSheet()")
     check("the sheet: 56 attributes, two departments, one value, the rest open", sum(sh["attributes"].values()) == 56 and sh["departments"]["science"] == 5 and sh["open"] == {"values": 3, "focuses": 6, "talents": 4, "depts": [3, 2, 2, 1]} and sh["traits"] == ["Vulcan", "Starfleet Officer"], sh)
     check("off the table: Save file and Copy code, no Send", await pg.is_visible('#aaoEnd [data-act="file"]') and not await pg.is_visible('[data-act="send"]'))
@@ -37,7 +37,7 @@ async def all_at_once(b):
     # D5
     await pg.click("#back"); await pg.click('[data-go="species"]'); await pg.click(f'[data-set="species.id"][data-val="{await pg.evaluate("SPECIES.find(s => s.name === 'Vulcan').id")}"]')
     await pg.click("#next"); await pg.click('.opt[data-set="env.id"]'); await pg.wait_for_timeout(100)
-    check("Lifepath: the pick opens in place with its follow-ups", await pg.evaluate("!!$('.picked > .opt[aria-pressed=true]') && !!$('.picked .follow h3')") and "Choose a different environment" in (await pg.inner_text(".picked .others")))
+    check("Lifepath: the pick opens in place with its follow-ups", await pg.evaluate("!!$('.picked > .opt[aria-pressed=true]') && !!$('.picked .follow h3')") and "choose a different environment" in (await pg.inner_text(".picked .others")).lower())
     check("the other options fold away", await pg.evaluate("!$('.others').open && $$('.others .opt').length > 3"))
     check("the step tab counts what's left", "to do" in (await pg.inner_text('.steps [data-go="env"]')).lower())
     check("a group still waiting gets a dashed edge", await pg.locator(".follow .row.need").count() >= 1)
@@ -60,7 +60,7 @@ async def all_at_once(b):
         check("the phone's way in is Make a character", await ph.is_visible('a[href="builder.html"]') and await ph.locator("[data-new]").count() == 0)
         await ph.click('a[href="builder.html"]'); await settle(1000)
         await aao_fill(ph, "T'Lara")
-        check("at the table, Send leads", await ph.is_visible('#aaoEnd [data-act="send"]') and "Send T'Lara to the table" in await ph.inner_text('#aaoEnd [data-act="send"]'))
+        check("at the table, Send leads", await ph.is_visible('#aaoEnd [data-act="send"]') and "send t'lara to the table" in (await ph.inner_text('#aaoEnd [data-act="send"]')).lower())
         await ph.click('#aaoEnd [data-act="send"]'); await settle(900)
         check("sent, with the Player page button", "Sent" in await ph.inner_text("#outMsg") and await ph.is_visible('#outMsg a[href="./"]'))
         check("the GM sees it in Incoming, rules check passed with the open slots", "T'Lara wants to join" in await gm.inner_text("#inList") and "passed" in await gm.inner_text("#inList") and "Open for play" in await gm.inner_text("#inList"),
@@ -162,18 +162,34 @@ async def pdf_reader(b):
     check("no page errors (pdf_reader)", not errs, errs[:2])
 
 
+async def own_book(b):
+    """More example values: with the player's own PDFs added, every example is read from the page (needs the books; skipped without)."""
+    books = {"core": "STA2e-Core-Rulebook-Updated-2025-03.pdf", "species": "990143154-STA-2e-Species-Sourcebook-Digital-v1-0-2.pdf"}
+    d = pathlib.Path("/home/claude/sta-books")
+    if not all((d / f).exists() for f in books.values()): return print("       (no books here: reading examples from a PDF not checked)")
+    pg, errs = await fresh(b, 390, 844, "dist/builder.html")
+    await pg.evaluate("d.species = {id: SPECIES.find(s => s.name === 'Barzan').id}; d.env = {id: 'busy-colony'}; go('env')"); await pg.click(".egMore > summary")
+    check("without a book, the drop-down offers to add one", await pg.is_visible('[data-act="addBook"]'))
+    await pg.click('[data-act="addBook"]')
+    for k, f in books.items():
+        await pg.set_input_files("#bk-" + k, str(d / f)); await pg.wait_for_function("t => $('#bkMsg').textContent === t + ' added.'", arg={"core": "Core Rulebook", "species": "Species Sourcebook"}[k], timeout=60000)
+    await pg.click("#dlgClose"); await pg.wait_for_function("document.querySelectorAll('[data-egall] p').length > 60", timeout=60000)
+    n = await pg.evaluate("[egRead.core96.length, egRead.species14.length, LP.examples.values.env.concat(LP.examples.values.car, LP.examples.values.exp, LP.examples.values.fin).filter(x => !egRead.core96.some(y => y.replace(/[’‘]/g, \"'\") === x))]")
+    check("with them, every example shows: the whole of Core p. 96 and all four of the species' own", n[0] >= 70 and n[1] == 4 and not n[2], n)
+    await pg.evaluate("render()"); await pg.wait_for_function("document.querySelectorAll('[data-egall] p').length > 60", timeout=8000); check("and it stays after a redraw", True); check("no page error (own book)", not errs, errs)
 async def main():
     async with async_playwright() as p:
         b = await launch(p)
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True); pg = await ctx.new_page(); pg.set_default_timeout(6000)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto((root / "dist/builder.html").as_uri()); await pg.wait_for_timeout(500)
-        check("opens on the start step", "Make a character" in await pg.inner_text("#main"))
+        check("opens on the start step", "make a character" in (await pg.inner_text("#title")).lower())
         await pg.click("#next")
         # 0 species by the era they are first seen on screen (data/species_era.json, from Memory Alpha; R154, R155)
         ids = await pg.evaluate("Object.fromEntries(['Kelpien','Denobulan','Vorta','Gorn','Brikar'].filter(n => SPECIES.some(s => s.name === n)).map(n => [n, SPECIES.find(s => s.name === n).id]))")
         heads = [h for h in await pg.locator("#spList .eraHead:visible").all_inner_texts()]
-        check("species are grouped by the era they're first seen, in order", heads and heads[0].startswith("First seen in the 22nd") and any(h.startswith("First seen in the TNG era") for h in heads) and [h.split(" (")[0] for h in heads] == sorted([h.split(" (")[0] for h in heads], key=lambda h: ["22nd", "23rd", "TNG", "late", "25th", "32nd"].index(h.split("in the ")[1].split(" ")[0])), heads)
+        heads = [h.lower().split("\n")[0] for h in heads]
+        check("species are grouped by the era they're first seen, in order", heads and heads[0].startswith("first seen in the 22nd") and any("the tng era" in h for h in heads) and [h for h in heads] == sorted(heads, key=lambda h: ["22nd", "23rd", "tng", "late", "25th", "32nd"].index(h.split("in the ")[1].split(" ")[0])), heads)
         check("with no campaign era, every species seen on screen shows", await pg.is_visible(f'#spList [data-val="{ids["Kelpien"]}"]') and await pg.is_visible(f'#spList [data-val="{ids["Vorta"]}"]') and await pg.is_visible(f'#spList [data-val="{ids["Brikar"]}"]'))
         await pg.evaluate("T = SPECIES.find(s => s.name === 'Denobulan').id; d.species = {id: T}; render(); document.querySelectorAll('#spPanel details').forEach(x => x.open = true)"); check("a picked species says where it's seen", "Enterprise" in await pg.inner_text("#spPanel")); await pg.evaluate("d.species = {}; render()")
         check("no 'other eras' box without a campaign era", await pg.locator('[data-spall]').count() == 0)
@@ -262,7 +278,7 @@ async def main():
         await pg.fill("#t-tq", ""); await pg.dispatch_event("#t-tq", "input"); await pg.wait_for_timeout(80)
         names = await pg.evaluate("[...document.querySelectorAll('#talList > .tal input[type=checkbox]:not(:checked):not(:disabled)')].slice(0, %d).map(x => x.dataset.tal)" % (need - 1))
         for n in names: await pg.locator('[data-tal="' + n + '"]').check(); await pg.wait_for_timeout(50)
-        await pg.click("#next"); check("personal details are their own screen", "Personal details" in await pg.inner_text("#main"))
+        await pg.click("#next"); check("personal details are their own screen", "personal details" in (await pg.inner_text("#title")).lower())
         await pg.fill("#t-fin\\.name", "Lt. Maya Okonkwo"); await pg.fill("#t-fin\\.pronouns", "she/her")
         await pg.select_option("#role", "science-officer"); await pg.select_option("#rank", "Lieutenant")
         r = await pg.evaluate("(() => { const r = derive(); return {issues: r.issues, a: r.totA, d: r.totD, at: r.at, dp: r.dp, f: r.focuses.filter(Boolean).length, v: r.values.filter(Boolean).length}; })()")
@@ -273,7 +289,7 @@ async def main():
         check("departments within limits", max(r["dp"].values()) <= 5 and list(r["dp"].values()).count(5) <= 1, r["dp"])
         check("six focuses and four values", r["f"] == 6 and r["v"] == 4, r)
         await pg.click("#next")
-        t = await pg.inner_text("#main"); check("done page shows the character", "Lt. Maya Okonkwo" in t and "within the limits" in t, t[:300])
+        t = await pg.inner_text("#main"); check("done page shows the character", "maya okonkwo" in (await pg.inner_text("#title")).lower() and "within the limits" in t, t[:300])
         async with pg.expect_download() as dl: await pg.click('[data-act="file"]')
         f = await (await dl.value).path(); ch = json.loads(open(f).read())
         check("file holds a finished character", ch["kind"] == "sta2e-character" and ch["name"] == "Lt. Maya Okonkwo" and len(ch["talents"]) == 4 and ch["role"] == "Science Officer" and sum(ch["attributes"].values()) == 56)
@@ -284,7 +300,7 @@ async def main():
         raw = code.split(":", 1)[1]; dec = json.loads(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)).decode())
         check("code decodes to the same character", dec == ch)
         await pg.reload(); await pg.wait_for_timeout(400)
-        check("draft survives a reload", "Lt. Maya Okonkwo" in await pg.inner_text("#main"))
+        check("draft survives a reload", "maya okonkwo" in (await pg.inner_text("#title")).lower())
         # the two android constructions rule each other out (Species Sourcebook p. 11)
         ex = await pg.evaluate("""(() => { const sp = SPECIES.find(x => x.id === 'android'), pool = talentPool({species: sp, talentsAuto: []});
           const dur = pool.find(t => t.name === 'Duranium Polyalloy Construction'); return [dur.page, exclCheck(dur, ['Biosynthetic Construction']).ok, exclCheck(dur, []).ok]; })()""")
@@ -318,7 +334,7 @@ async def main():
         await pg.screenshot(path="/tmp/builder_fin.png", full_page=False)
         # 24th Century Campaign Guide options (data/c24.json)
         await pg.evaluate("go('env')"); await pg.wait_for_timeout(150); await pg.evaluate("document.querySelectorAll('.others').forEach(x => x.open = true)"); main = await pg.inner_text("#main")
-        check("environment step offers the guide's homeworlds", "From the 24th Century Campaign Guide" in main and await pg.locator('[data-set="env.id"][data-val="bajor"]').count() == 1)
+        check("environment step offers the guide's homeworlds", "from the 24th century campaign guide" in main.lower() and await pg.locator('[data-set="env.id"][data-val="bajor"]').count() == 1)
         await pg.evaluate("document.querySelectorAll('.others').forEach(x => x.open = true)"); await pg.click('[data-set="env.id"][data-val="bajor"]'); await pg.wait_for_timeout(150)
         vals = await pg.evaluate("[...document.querySelectorAll('[data-set=\"env.attr\"]')].map(b => b.dataset.val)")
         check("Bajor offers Daring or Fitness", sorted(vals) == ["daring", "fitness"], vals)
@@ -331,7 +347,7 @@ async def main():
         check("career rolls still work with Vigilante on the list", not errs and await pg.evaluate("!!d.car.id && d.car.id !== 'vigilante'"))
         await pg.evaluate("document.querySelectorAll('.others').forEach(x => x.open = true)"); await pg.click('[data-set="car.id"][data-val="vigilante"]'); await pg.wait_for_timeout(150)
         main = await pg.inner_text("#main")
-        check("Vigilante: Daring required, Security or Conn major, optional point move", "At least one must be Daring" in main and "move a point" in main and await pg.locator('[data-set="car.major"]').count() == 2)
+        check("Vigilante: Daring required, Security or Conn major, optional point move", "At least one must be Daring" in main and "move a point" in main.lower() and await pg.locator('[data-set="car.major"]').count() == 2)
         await pg.evaluate("go('ev')"); await pg.wait_for_timeout(150)
         groups = await pg.evaluate("[...document.querySelectorAll('#ev0 optgroup')].map(g => g.label + ':' + g.children.length)")
         check("career events grouped: Core, 24th-century history, after the TNG era", len(groups) == 3 and groups[1].endswith(":11") and groups[2].endswith(":3"), groups)
@@ -379,6 +395,7 @@ async def main():
         await redesign(b)
         await again(b)
         await pdf_reader(b)
+        await own_book(b)
         await b.close()
 asyncio.run(main())
 print("BUILDER OK" if not fails else "BUILDER FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)

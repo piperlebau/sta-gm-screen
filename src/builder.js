@@ -197,6 +197,7 @@ document.addEventListener("change", async ev => {
     await idb("readwrite", s => s.put(f.files[0], f.dataset.book));
     delete docs[f.dataset.book];
     $("#bkMsg").textContent = BOOKS[f.dataset.book] + " added.";
+    if (egOpen) fillEgs();
   } catch (e) {
     $("#bkMsg").textContent = "This browser would not store the file. Page numbers still work with your printed or PDF copy.";
   }
@@ -218,6 +219,49 @@ const spShown = (s, q, all) =>
     : q
       ? s.name.toLowerCase().includes(q)
       : (spEra() ? seenBy(s, spEra()) : eraIdx(s.eraFrom) >= 0) || all || s.id === d.species.id;
+
+// ---- every example value, read from the player's own PDF on this device (nothing is copied into the builder)
+const egRead = {};
+async function bookText(book, p) {
+  const blob = await bookGet(book);
+  if (!blob) return null;
+  const L = await pdfLib();
+  docs[book] = docs[book] || (await L.getDocument({data: await blob.arrayBuffer()}).promise);
+  return (await (await docs[book].getPage(p + 4)).getTextContent()).items.map(i => ({x: i.transform[4], y: Math.round(i.transform[5]), t: i.str}));
+}
+// Core p. 96 is two columns of lines; a species' own are its SAMPLE VALUES, each after a section mark
+async function bookValues(book, p) {
+  const key = book + p;
+  if (egRead[key]) return egRead[key];
+  const it = await bookText(book, p).catch(() => null);
+  if (!it) return null;
+  let out;
+  if (book === "core" && p === LP.examples.values.page) {
+    const rows = {};
+    it.filter(i => i.t.trim() && i.y < 722 && i.y > 30).forEach(i => (rows[(i.x < 300 ? "a" : "b") + (9999 - i.y)] = (rows[(i.x < 300 ? "a" : "b") + (9999 - i.y)] || "") + i.t));
+    out = Object.keys(rows).sort().map(k => rows[k].trim());
+  } else {
+    const m = /SAMPLE VALUES\s*:(.*?)(ATTRIBUTES|TRAIT)/.exec(it.map(i => i.t).join(" ").replace(/\s+/g, " "));
+    out = m ? m[1].split("§").map(t => t.trim()).filter(Boolean) : [];
+  }
+  return (egRead[key] = out.length ? out : null);
+}
+async function fillEgs() {
+  const box = $("[data-egall]");
+  if (!box) return;
+  const aao = step === "aao",
+    who = aao ? [aaoSp(), aaoSp2()] : step === "env" ? [derive().species, derive().species2] : [];
+  let h = "";
+  for (const sp of who.filter(Boolean)) {
+    const l = await bookValues(spBook(sp), sp.page);
+    if (l) h += html`<p class="sub">Every ${sp.name} example, ${SHORT[spBook(sp)]} ${pg(sp.page, spBook(sp))}</p>${l.map(x => html`<p>${x}</p>`)}`;
+  }
+  const all = await bookValues("core", LP.examples.values.page);
+  if (all) h += html`<p class="sub">Every general example, Core ${pg(LP.examples.values.page)}</p>${all.map(x => html`<p>${x}</p>`)}`;
+  if (!box.isConnected || !h) return;
+  if (all) box.innerHTML = h;
+  else if (!box.querySelector(".egMine")) box.insertAdjacentHTML("afterbegin", '<div class="egMine">' + h + "</div>");
+}
 
 // ---- small UI helpers
 function dlg(h) {
@@ -262,7 +306,10 @@ const egFor = (group, key, who) => {
 const egSpecies = l => l.filter(Boolean).map(s => egFor("species", s.name, s.name)).join("");
 // the list of more examples stays open while the player works on a step
 let egOpen = false;
-document.addEventListener("toggle", e => { if (e.target.matches && e.target.matches(".egMore") && e.target.isConnected) egOpen = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (e.target.matches && e.target.matches(".egMore") && e.target.isConnected) {
+  egOpen = e.target.open;
+  if (egOpen) fillEgs();
+} }, true);
 const egVal = k => {
   const r = derive(),
     first = {
@@ -273,7 +320,7 @@ const egVal = k => {
       fin: () => ""
     }[k]();
   const all = LP.examples.values[k === "aao" ? "fin" : k];
-  return raw(first + egs(all.slice(0, 3), LP.examples.values.page, first ? "General" : "") + html`<details class="egMore"${egOpen ? " open" : ""}><summary>More example values</summary><div class="egs">${all.slice(3).map(x => html`<p>${x}</p>`)}<p class="sub">The full list is on Core ${pg(LP.examples.values.page)}</p></div></details>`);
+  return raw(first + egs(all.slice(0, 3), LP.examples.values.page, first ? "General" : "") + html`<details class="egMore"${egOpen ? " open" : ""}><summary>More example values</summary><div class="egs" data-egall="${raw(k)}">${all.slice(3).map(x => html`<p>${x}</p>`)}<p class="sub egAdd">Add your own rulebooks to see every example from the book here.</p><button type="button" class="btn" data-act="addBook">Add a rulebook</button></div></details>`);
 };
 const issues = st => {
   const r = derive();
@@ -312,17 +359,16 @@ const MEANINGS = html`<details><summary>What the attributes and departments mean
 function sheetBox(r) {
   return html`<details class="sheet" open><summary>Your character</summary>${sheetIn(r)}</details>`;
 }
+const ratingCell = (r, k, v, base, bad) =>
+  html`<span class="${bad ? "bad" : v > base ? "up" : ""}" title="${(r.src[base === 7 ? "at" : "dp"][k] || []).join(", ")}"><span>${cap(k)}</span><b>${raw(v)}</b></span>`;
+const ratingCells = r => html`${A.map(a => ratingCell(r, a, r.at[a], 7, r.at[a] > r.aMax))}${D.map(x => ratingCell(r, x, r.dp[x], 1, r.dp[x] > r.dMax))}`;
 function sheetIn(r) {
-  const cell = (k, v, base, bad) =>
-    html`<span class="${bad ? "bad" : v > base ? "up" : ""}" title="${(r.src[base === 7 ? "at" : "dp"][k] || []).join(", ")}"><span>
-      ${cap(k)}</span><b>${raw(v)}</b></span>`;
-  return html`<p class="sub">Attributes start at 7 and departments at 1. The marked ones have gone up.</p><div class="grid6">
-    ${A.map(a => cell(a, r.at[a], 7, r.at[a] > r.aMax))}</div><div class="grid6">${D.map(x => cell(x, r.dp[x], 1, r.dp[x] > r.dMax))}</div>
+  return html`<div class="grid6">${ratingCells(r)}</div>
     <p class="sub">Attributes total ${raw(r.totA)} of ${raw(F.attrTotal)}, departments ${raw(r.totD)} of ${raw(F.deptTotal)}. Stress ${raw(r.stress)}${r.stressFrom !== "fitness" ? raw(" (from " + cap(r.stressFrom) + ")") : ""}.</p>
     ${r.traits.filter(Boolean).length ? html`<p class="sub">Traits: ${r.traits.filter(Boolean).join(", ")}</p>` : ""}${r.focuses.filter(Boolean).length ? html`<p class="sub">Focuses: ${r.focuses.filter(Boolean).join(", ")}</p>` : ""}${r.values.filter(Boolean).length ? html`<p class="sub">Values: ${r.values.filter(Boolean).join("; ")}</p>` : ""}`;
 }
 function rollBtn(what, label) {
-  return html`<button type="button" class="btn" data-roll="${raw(what)}">${label || "Roll a d20"}</button>`;
+  return html`<button type="button" class="btn" data-roll="${raw(what)}">${label || "Roll d20"}</button>`;
 }
 // a Starfleet officer's track comes from a second roll (Core p. 120)
 const trackOf = c => {
@@ -378,7 +424,8 @@ const VIEWS = {
     };
     const list = ERAS.map(([era, label]) => {
       const L = SPECIES.filter(s => (s.eraFrom || "") === era);
-      return html`<h3 class="eraHead" data-erah="${raw(era)}"${L.some(s => spVisible(s, q, all)) ? "" : " hidden"}>${raw(label)}</h3>
+      const [, head, more] = /^(.*?)(?: \((.*)\))?$/.exec(label);
+      return html`<h3 class="eraHead" data-erah="${raw(era)}"${L.some(s => spVisible(s, q, all)) ? "" : " hidden"}><span>${raw(head)}${more ? html`<small>${raw(more)}</small>` : ""}</span></h3>
         ${raw(L.map(item).join(""))}`;
     }).join("");
     return html`<h2>Species</h2>
@@ -413,9 +460,9 @@ const VIEWS = {
           ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => (s.eraFrom || "") === era && (!sp || s.id !== sp.id)).map(s => html`<option value="${raw(s.id)}"${s.id === d.env.other ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}
           </select>`;
       const ao = envAttrOpts(e, sp);
-      h += html`<p>+1 to an attribute:</p><div class="row">
+      h += html`<p class="lab">+1 attribute</p><div class="row">
         ${ao.length ? ao.map(a => pick("env.attr", a, d.env.attr === a)) : html`<span class="sub">${e.attr.special === "speciesAttr" ? "Pick your species first." : "Pick a species above first."}</span>`}</div>`;
-      h += html`<p>+1 to a department:</p><div class="row">${e.dept.map(x => pick("env.dept", x, d.env.dept === x))}</div>`;
+      h += html`<p class="lab">+1 department</p><div class="row">${e.dept.map(x => pick("env.dept", x, d.env.dept === x))}</div>`;
       h += txt("env.value", "Value (you can leave this for later)", d.env.value, "", "It should reflect the place and culture you grew up in.") + egVal("env") + html`<dl class="facts"><dt>Book</dt><dd>${BOOKS[e.book || "core"]} ${pg(e.page, e.book)}</dd></dl>`;
     }
     return h;
@@ -1044,10 +1091,21 @@ const toCode = o => packCode("STA2E:", o);
 // ---- rendering and events
 function render() {
   $("#main").innerHTML = html`<div id="view">${raw(VIEWS[step]())}</div><div id="status"></div>`;
+  frame();
   foldPicked();
   refresh();
   const on = $('#steps [aria-selected="true"]');
   if (on) on.scrollIntoView({block: "nearest", inline: "center"});
+}
+// the screen's title and its roll belong to the frame: the title at the top right, Roll d20 at the head of the rail
+function frame() {
+  const h = $("#view h2"),
+    roll = $('#view [data-roll="' + step + '"]');
+  if (h) {
+    $("#title").textContent = h.textContent;
+    h.className = "sr";
+  }
+  $("#railTop").replaceChildren(...(roll ? [roll] : []));
 }
 // redraw only the step tabs, the checks and the sheet: never the form someone is typing in
 function refresh() {
@@ -1063,7 +1121,7 @@ function refresh() {
       end.innerHTML = want;
       end.dataset.was = want;
     }
-    $("#mine").hidden = true;
+    $("#mine").hidden = $("#nums").hidden = true;
     $("#back").disabled = false;
     return save();
   }
@@ -1082,6 +1140,8 @@ function refresh() {
   if (open !== null && $("#status details.sheet")) $("#status details.sheet").open = open;
   $("#mine").hidden = ["start", "done"].includes(step);
   $("#mine .in").innerHTML = sheetIn(r);
+  $("#nums").hidden = ["start", "done"].includes(step);
+  $("#nums").innerHTML = ratingCells(r);
   $("#back").disabled = i === 0;
   $("#next").textContent = step === "per" ? "Review" : step === "done" ? (atTable ? "Player page" : "Back to start") : step === "start" ? "Next: Species" : "Next: " + stepName(STEPS[i + 1][0]);
   save();
@@ -1231,6 +1291,7 @@ document.addEventListener("click", ev => {
       }
       return;
     }
+    if (a === "addBook") return booksDlg();
     if (a === "sheet") return officialSheet();
     // one more copy of a talent that may be taken again (Core pp. 148 to 155)
     if (a === "talAgain") {

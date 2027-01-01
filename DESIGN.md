@@ -177,6 +177,10 @@ lead writes this way by default, so look for each of these on purpose. Before an
 - **Saying it twice.** "Choose an environment" in a box beside the list of environments.
 - **Greeting-card lines.** "Duty first, myself second." We don't write values, mottos or backstory. Use the book's, labelled as examples.
 - **One box for everything.** Outlined navy cards with a bold line and a grey line under it. Each screen gets the layout its job needs.
+- **Quiet until it isn't LCARS.** Asked to calm the builder, the lead made names plain text and controls dark brown, and the owner said "it's
+  not very lcars" (2027-01-01). Keep: names in solid blocks, capitals, lower right, a separate rounded end cap; real numbers in the top
+  frame; broken bars between frames; every control a solid colour. Calm comes from plain sentences under the blocks and one meaning for each
+  colour (listed at the top of src/builder.html), not from taking the blocks away.
 - **LCARS as a border.** A frame around a web form isn't LCARS. Solid blocks, real numbers in the frame, black between.
 - **Hiding what matters.** A card that describes a choice but not what it gives.
 
