@@ -321,6 +321,11 @@ History is in CHANGELOG.md. This list holds only what is open.
    asks a question, answer it and apply R157 to reach a conclusion before asking her anything; bring her only real
    choices, each with a thought-through recommendation, quotes and pages. Never say she decided something unless a
    record shows it.
+   **12-31: one template for every ability, and four fresh reviewers** (GM, player, designer, book checker): reports in docs/check/review-1231/.
+   Every "Must fix" and most "Should fix" items are done and live since 01-01 with her OK: GM page 1798790638-4e1d, builder 1798790639-c5c2,
+   Player Reference 1798790641-a845; zip sent. New: src/aid.js (First Aid), compDue (incoming.js), footBar (common.js), actDone (roster.js).
+   Left: the small looks items, and her choices, one at a time: more actions on phones in a fight; which template next (weapons
+   recommended); one name per thing (Evade / Avoid Injury and others in designer.md 26); the designer's LCARS ideas (designer.md part 3).
 3f. **Cast tracker: built 12-28** (changes/2026-12-28-cast-tracker.md; docs/plan/cast-tracker.md; src/cast.js,
    castlib.js, playercast.js; tests cast1228 in gm_test and phone_test). On the live GM page since 2026-12-29 (zip sent); builder and reference not updated since 12-28. Different
    from the mockup: on a phone a tap opens the sheet at once, and Keep is a chip on the NPC card (a button made the

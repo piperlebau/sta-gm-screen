@@ -168,7 +168,9 @@ h4{margin:16px 0 4px;font:600 18px var(--head);letter-spacing:.04em;text-transfo
 .steps button,#booksBtn{min-height:44px}
 .aSec{padding:0 0 4px;border-left:0}
 .aNum{border-radius:4px 16px 16px 4px;min-width:36px}
-.pg{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+/* a full-size target that takes no extra room in the line it sits in */
+.pg{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;margin:-14px -3px;vertical-align:middle}
+details.sheet:not([open]){padding-bottom:0}details.sheet:not([open])>summary{margin-bottom:0;border-radius:18px 4px 4px 0}
 .aaoChips button,.chips button,.chipRow button{min-height:44px}
 .sugg button,.pick{min-height:44px}
 .aTot .todo,.aTot .ready{border-radius:4px 12px 12px 4px}

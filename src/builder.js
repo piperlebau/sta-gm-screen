@@ -515,7 +515,7 @@ const VIEWS = {
     const r = derive(),
       fa = r.fixA,
       fd = r.fixD;
-    let h = html`<h2>Step 7: Finishing Touches</h2>
+    let h = html`<h2>Step 7a: Limits</h2>
       <p>A final value, numbers brought within the limits, then +1 to two attributes and two departments. Talents and personal details come next. ${pg(132)}</p>`;
     h +=
       txt("fin.value", "Final value", d.fin.value, "", "Something about your past, or a bond with someone or something.") +
@@ -563,11 +563,11 @@ const VIEWS = {
   },
   tal() {
     const r = derive();
-    let h = html`<h2>Step 7: Talents and focuses</h2><p>A finished character has six focuses and four talents. ${pg(132)}</p>`;
+    let h = html`<h2>Step 7b: Talents and focuses</h2><p>A finished character has six focuses and four talents. ${pg(132)}</p>`;
     const nf = r.focuses.filter(Boolean).length - (d.fin.focuses || []).filter(Boolean).length;
     if (nf < r.focusNeed)
       h += html`<h3>Focuses</h3><p>You need ${raw(r.focusNeed - nf)} more${r.focusNeed > F.focuses ? html` (six, plus ${raw(r.focusNeed - F.focuses)} from your species, talents or role, p. 132)` : ""}:</p>
-        ${raw(Array.from({length: r.focusNeed - nf}, (_, i) => txt("fin.focuses." + i, "Focus", (d.fin.focuses || [])[i], "")).join(""))}`;
+        ${raw(Array.from({length: r.focusNeed - nf}, (_, i) => txt("fin.focuses." + i, "Focus " + (nf + i + 1), (d.fin.focuses || [])[i], "")).join(""))}`;
     h += html`<h3>Talents</h3>
       ${r.talentsAuto.length ? html`<p class="sub">From Experience: ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(", ")}.</p>` : ""}
       <p>Choose ${raw(r.talentNeed)} (${raw((d.fin.talents || []).length)} chosen). Ones you qualify for come first.</p>${talentList(r)}`;
@@ -575,7 +575,7 @@ const VIEWS = {
   },
   per() {
     const r = derive();
-    let h = html`<h2>Step 7: Personal details</h2>
+    let h = html`<h2>Step 7c: Personal details</h2>
       <p>Who your character is. Role and rank are often decided with the rest of the group. ${pg(132)}</p>`;
     h += html`${txt("fin.name", "Name", d.fin.name, "")}${txt("fin.pronouns", "Pronouns", d.fin.pronouns, "")}${txt("fin.age", "Age (optional)", d.fin.age, "", camp && camp.year ? "In " + camp.year + ", your GM's campaign year." : "")}${txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "A hobby or passion off duty.")}${sugg("fin.pastime", LP.samplePastimes)}
       <label for="role">Role (often decided with the group)</label><select id="role" data-sel="fin.role">

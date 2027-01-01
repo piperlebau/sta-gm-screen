@@ -131,13 +131,13 @@ function draw() {
     $("#rollBtn").hidden = true; // nothing to roll for until a character is picked (rule 6; review 12-16)
     $("#me").innerHTML = html`<div class="pHd"><h2>Your character</h2></div>${
       pub.pcs.length
-        ? html`<p>Which character is yours?</p><div class="pEnd">${pub.pcs.map(p => html`<button type="button" class="btn" data-me="${p.id}">${p.name}</button>`)}</div>`
+        ? html`<p>Which character is yours?</p><div class="pEnd">${pub.pcs.map(p => html`<button type="button" class="btn pri" data-me="${p.id}">${p.name}</button>`)}</div>`
         : html`<p>No player characters yet. Pick yours when the GM adds it, or make one.</p>`
     }${
       pending
         ? html`<p class="dim" aria-live="polite">${pending} is waiting for the GM to approve it.</p>`
-        : html`<div class="pEnd"><a class="btn pri" href="builder.html">Make a character</a><button type="button" class="btn" data-load="1">Load my character</button></div>
-          <p class="dim">All at once takes about five minutes; the Lifepath gives your character a backstory.</p>`
+        : html`<div class="pEnd"><a class="btn${pub.pcs.length ? "" : " pri"}" href="builder.html">Make a character</a><button type="button" class="btn" data-load="1">Load my character</button></div>
+          <p class="dim">Making one takes about 5 minutes all at once, or 20 with a backstory.</p>`
     }`;
     return;
   }
@@ -1385,7 +1385,7 @@ function pRecoverHtml(ok, left) {
   const attr = String((roll.s && roll.s.attr) || ($("#rAttr") && $("#rAttr").value) || ""),
     ally = recoverCost(c, "ally", attr, speciesName(c)); // Amiable: 1 for an ally's (Species p. 20)
   const who = (recoverOk(c, c) && c.stress > 0 && left >= RECOVER.cost ? [{id: c.id, name: "You"}] : []).concat(
-    left >= ally ? ((pub.scene || {}).turns || []).filter(t => t.crew && t.id !== c.id) : []
+    left >= ally ? ((pub.scene || {}).turns || []).filter(t => t.crew && t.hurt && t.id !== c.id) : [] // only those with Stress to recover
   );
   if (!who.length) return "";
   const most = Math.min(RECOVER.max - done, Math.floor(left / ally));

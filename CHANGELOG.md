@@ -2,7 +2,34 @@
 
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
-Format:
+Format: `## <date> <title>`, then what changed as bullets. Notes come from changes/ (tools/changelog.py).
+
+## 2026-12-31 Fixes from the reviewers (GM, player, designer, book checker)
+
+- First Aid asks who treats the patient, sets up the roll here or on a phone, then revives, treats or heals with one tap.
+- A hit, a roll or a request closed on a phone waits above the sheet. A hit can't be lost before it is sent or applied.
+- Phones say which crewmate is dying and how to help.
+- Closing a roll with Momentum unsaved warns first. Bonus Momentum from talents is counted and spent first.
+- Complications the rules hand out wait in To handle until named.
+- Talents that allow a re-roll are offered by name, with their cost.
+- Stations has a button for each station and stays where it was. Ships in the scene have a Sheet.
+- A major station action, the ship's weapons and First Aid mark who took them as having acted.
+- Every window has one row of buttons: Close at the left, the main action at the right.
+- Search finds a weapon by name inside the weapons table, and a species by its ability.
+- A supporting character's improvement can be chosen later.
+- Every talent, ship talent and species ability uses the ability template. Eight Technical Manual ship talents added.
+- On-screen spelling is American, as in the books.
+
+## 2026-12-31 One template for every ability
+
+- NPC and ship cards, phones, the Player Reference and the builder show every talent and special rule the same way: its name, a label that says what it is, then When, Effect, Cost and Page. No card sends you to the book for what an ability does.
+- The cost is worded for whoever pays it: a player adds Threat, an enemy spends it.
+- Phones: the supporting cast list explains each character's talents and abilities.
+- The NPC maker uses the Core Rulebook's own list of NPC and creature rules (pp. 349 to 352).
+- Ships: the Captain's Yacht and the Attack Fighter (Core p. 235) are in the list.
+- Transport and Reroute Power in the ship action tables say what to do instead of naming a page.
+- The Page line on a card opens your own PDF at that page (GM screen).
+
 ## 2026-12-31 GM advice and gear: text rewritten
 - All 20 GM entries in data/gm.json and 6 in data/gear.json rewritten as instructions and checked against Core pp. 238 to 247,
   316 to 333 and 346 to 352, Allies and Adversaries p. 12, Technical Manual p. 49 and the rulings. The players' gear versions reread.
