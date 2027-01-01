@@ -1674,5 +1674,12 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     /uncontrolled supporting character can't avoid/.test(C["npc-harm"]), /can't avoid an Injury/.test(JSON.stringify(PR["npc-harm"])), /enemy NPC chooses it, spend 1/.test(C.attack),
     /Extra minor action","1","After a successful task/.test(C["combat-momentum"]), PR.falling.details], [true, true, true, true, true, true, true, null]);
 }
+{ // the written ship rules say what the app does (R95, R99, R101, R179, R180, R184, R189, Core pp. 190, 229, 232, 308)
+  const S = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root, "data/starships.json"), "utf8")).map(e => [e.id, JSON.stringify(e)]));
+  eq("Ship rules text", [/enemy ship fires them, spend 1 instead/.test(S["ship-attack"]), /Each player, once a scene, Opportunity 2/.test(S["ship-locations"]), /launch or land while the ship's shields are up/.test(S["ship-locations"]),
+    /half the zones moved \(round up\)/.test(S["ship-stats"]), /at least as many successes as the fleeing/.test(S["going-to-warp"]), /one charge a scene/.test(S["npc-ships"]), /costs 1 Momentum, or adds 1 Threat/.test(S["ship-combat-basics"]),
+    /Extensive work can take days or more/.test(S.repairs), /instead of every 2/.test(S.mines), /Roll on this table again/.test(S["ship-damage"])], Array(10).fill(true));
+  eq("Ship tables on the GM side speak of the character, not you", Object.values(S).filter(t => /\byour? next turn|\byou(r|) (ship|assist|take)/i.test(t)).length, 0);
+}
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

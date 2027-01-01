@@ -147,6 +147,14 @@ for t in C24.get("shipTalents") or []:
     data.append({"id": "shiptal-c24-" + t["id"], "section": "starships", "group": "Starship talents (24th Century)", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "keywords": ["starship talent", "ship talent", "24th century"]})
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
+# an entry from a book the rulebook viewer doesn't open says so itself ("from"), or it would show as the Core Rulebook
+for e in data:
+    if e.get("npc") or e.get("ship"): continue
+    if e.get("book") == "tm": e["from"] = "Technical Manual p. " + str(e["page"])
+    elif not e["page"]:
+        m = re.search(r"\(((?:Game Toolkit|Technical Manual) pp?\. [\d and,]+)\)$", e["summary"])
+        assert m, "no page and no source: " + e["id"]
+        e["from"] = m.group(1)
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js", "castlib.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "direct.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "cast.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
 SF = opt("spaceframes.json") or {"frames": [], "profiles": [], "records": [], "specialRules": {}, "refitTable": []}

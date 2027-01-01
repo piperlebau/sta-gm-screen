@@ -51,6 +51,14 @@ async def main():
         miss = await rp.evaluate("""() => DATA.filter(e => e.explain && e.summary).filter(e => { openDetail(e.id);
           const x = document.querySelector('#dbody .lead'); return !x || x.textContent !== e.summary; }).map(e => e.id)""")
         check("reference: every opened entry starts with its summary", miss == [], str(miss[:5]))
+        FOOT = """() => { const bad = [], openable = typeof pdfDocs !== 'undefined';
+          DATA.filter(e => !e.npc && !e.ship).forEach(e => { openDetail(e.id); const f = document.querySelector('#dfoot'), t = f.textContent;
+            const named = e.from ? t === e.from && f.disabled : /(Core Rulebook|Species Sourcebook|24th Century Campaign Guide), page [1-9]/.test(t) && /^Open /.test(t) === openable && f.disabled !== openable;
+            if (!named || f.hidden) bad.push(e.id + ': ' + t); });
+          const m = DATA.find(e => e.id === 'mines'); openDetail('mines'); if (document.querySelector('#dfoot').textContent !== 'Technical Manual p. 17') bad.push('mines');
+          closeDetail(); return bad; }"""
+        bad = await rp.evaluate(FOOT); check("reference: every entry names its own book and page, and offers to open none", bad == [], str(bad[:4]))
+        bad = await pg.evaluate(FOOT); check("GM screen: every entry names its own book and page, and only the three rulebooks open", bad == [], str(bad[:4]))
         await rp.evaluate("closeDetail()")
         await rp.fill("#q", "resistance"); await rp.wait_for_timeout(200); check("reference: search finds words too", await rp.locator('#cols .row[data-id^="word-"]').count() >= 1); await rp.fill("#q", "")
         code = await rp.evaluate("""packCode("STA2E:", {kind: "sta2e-character", name: "T'Lera", species: "Vulcan", attributes: {control: 10, daring: 8, fitness: 9, insight: 10, presence: 8, reason: 11},

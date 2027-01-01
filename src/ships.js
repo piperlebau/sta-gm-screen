@@ -12,7 +12,7 @@ function shipTalentEntry(name) {
 }
 const specialText = s => {
   const t = /^(see page \d+\.?)?$/i.test(String(s.text || "").trim()) && shipTalentEntry(s.name);
-  return t ? t.summary + " (p. " + t.page + ")" : s.text;
+  return t ? t.summary + (t.from ? "" : " (p. " + t.page + ")") : s.text;
 };
 function shipBlockHtml(o) {
   const grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`;

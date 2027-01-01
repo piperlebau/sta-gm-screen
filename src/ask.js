@@ -162,9 +162,7 @@ function askEntryText(e) {
     " (" +
     (secName[e.section] || e.section) +
     ", " +
-    (BOOKS[e.book || "core"] || BOOKS.core).title +
-    " p. " +
-    e.page +
+    (e.from || (BOOKS[e.book || "core"] || BOOKS.core).title + " p. " + e.page) +
     ")" +
     (e.cost ? " Cost: " + e.cost + "." : "") +
     "\n" +
@@ -339,7 +337,7 @@ async function askRun() {
         ${pg.map(p => html`<button class="btn" data-pdfp="${p.printed}" data-book="${raw(p.key)}">${BOOKS[p.key].title} <span class="sub">p. ${p.printed}</span></button>`)}</div>`;
     if (src.length)
       h += html`<div class="srcs">
-        ${src.map(id => html`<button class="btn" data-open="${id}">${byId[id].title} <span class="sub">p. ${byId[id].page}</span></button>`)}</div>`;
+        ${src.map(id => html`<button class="btn" data-open="${id}">${byId[id].title} <span class="sub">${pageOf(byId[id])}</span></button>`)}</div>`;
     h += html`<p class="sub">${
       bookOnly
         ? "Written by Claude from the text of your rulebook (pages " +

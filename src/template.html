@@ -1240,7 +1240,7 @@ function rowHtml(e, showWhere){
   return '<button class="row" data-id="'+esc(e.id)+'"><b>'+hl(e.title)+'</b>' +
     (e.cost ? '<span class="cost">'+hl(e.cost)+'</span>' : '<span></span>') +
     '<span class="sum">'+hl(e.summary)+'</span>' +
-    (showWhere ? '<span class="where">'+esc(secName[e.section]||e.section)+', '+esc(e.group)+', p. '+esc(e.page)+'</span>' : '') + '</button>';
+    (showWhere ? '<span class="where">'+esc(secName[e.section]||e.section)+', '+esc(e.group)+', '+esc(pageOf(e))+'</span>' : '') + '</button>';
 }
 function renderSection(){
   const groups = new Map();
@@ -1251,7 +1251,7 @@ function renderSection(){
     const xwide = list.some(e => e.table && (e.table.columns||[]).length >= 6);
     html += '<section class="panel'+(xwide?' xwide':wide?' wide':'')+'"><h2 class="strip c'+(i++%3)+'">'+esc(g)+'</h2><div class="pbody">';
     for(const e of list){
-      html += e.table ? '<button class="thead" data-id="'+esc(e.id)+'">'+esc(e.title)+'<span>p. '+esc(e.page)+'</span></button>'+tableHtml(e.table) : rowHtml(e,false);
+      html += e.table ? '<button class="thead" data-id="'+esc(e.id)+'">'+esc(e.title)+'<span>'+esc(pageOf(e))+'</span></button>'+tableHtml(e.table) : rowHtml(e,false);
     }
     html += '</div></section>';
   }
@@ -1414,11 +1414,20 @@ function stripAt(x){
   if(typeof ResizeObserver === "function") new ResizeObserver(() => { stripFit(); stripMark(); }).observe(c);
   addEventListener("resize", () => { stripFit(); stripMark(); });
 }
+// the line under an opened entry names its book and page. It opens the page only where there is a PDF viewer (viewer.js: the GM
+// screen, not the phones or the Player Reference) and only for a book the viewer knows; otherwise it is plain text
+function drawerFoot(text, page, book){
+  const f = $("#dfoot"), on = !!page && typeof pdfDocs !== "undefined";
+  f.textContent = (on ? "Open " : "") + (text || ""); f.hidden = !text; f.disabled = !on;
+  f.style.textDecoration = on ? "" : "none"; f.style.color = on ? "" : "var(--dim)";
+  f.dataset.page = on ? page : ""; f.dataset.book = book || "core";
+}
+// where an entry comes from, for the lists: another book names itself
+const pageOf = e => e.from || "p. " + e.page;
 function openDetail(id){
   const e = byId[id]; if(!e) return;
   if(e.ship){ openShipEntry(e); document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); return; }
   if(e.npc){ openNpc(e); document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); return; }
-  $("#dfoot").hidden = false;
   $("#dtitle").textContent = e.title;
   $("#dbody").innerHTML = '<p class="meta">'+esc(secName[e.section]||"")+', '+esc(e.group)+(e.cost?' <strong>'+esc(e.cost)+'</strong>':'')+'</p>' +
     // the summary comes first: the explanation goes on from it, it doesn't repeat it
@@ -1428,10 +1437,8 @@ function openDetail(id){
     ((e.details||[]).length ? (e.explain ? '<h3>Also</h3>' : '') + '<ul>'+e.details.map(d => '<li>'+hl(d)+'</li>').join("")+'</ul>' : '') +
     (e.example ? '<div class="ex"><h3>Example</h3>'+e.example.split("\n").map(x => '<p>'+hl(x)+'</p>').join("")+'</div>' : '') +
     (e.section === "species" && typeof loreHtml === "function" ? String(loreHtml(e.title)) : ""); // Memory Alpha facts (common.js)
-  // the player page has no PDF viewer (BOOKS lives in viewer.js), so it names the book without one
   const bk = typeof BOOKS !== "undefined" ? BOOKS[e.book || "core"] || BOOKS.core : {title: e.book === "species" ? "Species Sourcebook" : e.book === "c24" ? "24th Century Campaign Guide" : "Core Rulebook"};
-  $("#dfoot").textContent = "Open " + bk.title + ", page " + e.page; $("#dfoot").dataset.book = e.book || "core";
-  $("#dfoot").dataset.page = e.page;
+  drawerFoot(e.from || bk.title + ", page " + e.page, e.from ? 0 : e.page, e.book);
   $("#detail").classList.add("open");
   document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel"));
   const btn = document.querySelector('[data-id="'+CSS.escape(id)+'"]'); if(btn) btn.classList.add("sel");

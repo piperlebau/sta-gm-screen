@@ -19,13 +19,6 @@ function askDlg(q) {
 function openNotes() {}
 function showPdf() {}
 function openSheet() {}
-{
-  const od = openDetail;
-  openDetail = function (id) {
-    od(id);
-    $("#dfoot").textContent = $("#dfoot").textContent.replace(/^Open /, "");
-  };
-}
 let pub = null,
   myId = "",
   es = null,

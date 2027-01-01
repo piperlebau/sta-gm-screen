@@ -541,7 +541,7 @@
    "explain": "Demanding a surrender or calling a truce uses the same rules. You don't have to speak: a warning shot is a threat, and a feigned retreat or a sensor decoy is a deception."
   },
   "ship-assist": {
-   "base": "f026b6b446",
+   "base": "03470a5f5c",
    "summary": "When you act through the ship, it rolls one assist die: a system plus a department. It always counts as having a focus.",
    "explain": "A ship has six systems: Communications, Computers, Engines, Sensors, Structure and Weapons. It has the same six departments as you. When you fly, scan or fire, the ship rolls 1d20 against the system + department that fit the task.\nA ship die at or under the department rating scores 2 successes. Like any assistance, it only counts if you score at least one success yourself.",
    "details": [
@@ -551,11 +551,11 @@
    "example": "Scanning a nebula: you roll Reason + Science. The ship rolls 1d20 against Sensors 10 + Science 3 = 13. A 3 or less on the ship's die counts as two successes."
   },
   "ship-stats": {
-   "base": "1b76ecd277",
+   "base": "2d10b06ec4",
    "explain": "Scale runs from 1 (shuttles) through 3 to 6 (most starships) up to 8 or more (starbases, Borg cubes). Small craft differ from these formulas: they have 0 Resistance, unless a talent adds some, and no Crew Support (p. 232)."
   },
   "reserve-power": {
-   "base": "a060e04a80",
+   "base": "d5f6dd716e",
    "summary": "Spare energy your ship starts each scene with. Use it to boost one ship action, or to pay for certain big ones.",
    "explain": "Once used, it is gone until someone at operations or in engineering succeeds at the Regain Power action.\nTo boost an action, take the Reroute Power action: the next time the system you choose assists a task, the ship's die counts as a rolled 1, which is two successes. Every complication on that task counts twice.\nRegenerate Shields and Warp both need it. For those, roll the ship's die normally. Warp can also use power already rerouted to Engines.",
    "details": [
@@ -564,11 +564,24 @@
    ]
   },
   "ship-locations": {
-   "base": "053d334332",
-   "explain": "At the proper station, its specialist tasks are easier. You can work from somewhere else, but it is harder."
+   "base": "6cde219c83",
+   "explain": "At the proper station, its specialist tasks are easier. You can work from somewhere else, but it is harder.",
+   "cells": [
+    [
+     "Each player, once a scene, Opportunity 2: a specialised lab as a potency 2 trait. The crew can do this up to the ship's Science rating per mission.",
+     "Once a scene for each of you, Opportunity 2: a specialised lab as a potency 2 trait. The crew can do this up to the ship's Science rating per mission."
+    ],
+    [
+     "Run simulated tasks as real. For a long or dangerous simulation, you can use a separate Threat pool of 1 per character. Simulated injuries vanish unless safeties fail.",
+     "Simulated tasks work as real ones do. For a long or dangerous simulation, the GM can use a separate Threat pool of 1 per character. Simulated injuries vanish unless safeties fail."
+    ]
+   ],
+   "details": [
+    "Small craft can't launch or land while your ship's shields are up (p. 190)."
+   ]
   },
   "transporters": {
-   "base": "860504afc7",
+   "base": "d2e6209901",
    "summary": "Control + Engineering, assisted by Sensors + Science. Difficulty starts at 0 and rises without pads, or from remote controls.",
    "explain": "A transporter room moves up to six people. Shields block transport both ways: neither your shields nor the target's can be up.",
    "details": [
@@ -578,7 +591,7 @@
    ]
   },
   "ship-combat-basics": {
-   "base": "e91dfc2fb7",
+   "base": "d3e02c2416",
    "summary": "You act once per round from your station, with one minor and one major action.",
    "explain": "Starship combat uses the same rounds and alternating turns as any other conflict. On your turn, work one bridge station: take actions from its list, or from the ones open to every station.",
    "details": [
@@ -591,12 +604,17 @@
    ]
   },
   "ship-range": {
-   "base": "7380fea7ba",
+   "base": "87302050c2",
    "summary": "Space is divided into zones around planets, clouds and debris. Range is counted in zones, as on foot.",
-   "explain": "Each zone has something in it, such as a moon, an asteroid cluster, the edge of a nebula, or empty space. Zones can be above and below one another. Some have terrain effects."
+   "explain": "Each zone has something in it, such as a moon, an asteroid cluster, the edge of a nebula, or empty space. Zones can be above and below one another. Some have terrain effects.",
+   "details": [
+    "Sensor tasks are +1 Difficulty for each range band beyond Close.",
+    "Ships in the same battle can talk instantly, unless a trait such as nebula interference stops them.",
+    "Entering Contact at speed risks a collision. Thrusters are the safe way in."
+   ]
   },
   "ship-terrain": {
-   "base": "e01be3a50e",
+   "base": "7e0b316ed9",
    "explain": "You can't leave a zone of difficult terrain until the cost is paid. It is an Immediate spend, so you can add Threat instead. Short of Momentum? The helm can use the Maneuver action: a Difficulty 0 task, and its successes pay the cost.",
    "details": [
     "Moving only one zone on Impulse reduces the cost by 1.",
@@ -604,7 +622,7 @@
    ]
   },
   "going-to-warp": {
-   "base": "1e51818f55",
+   "base": "f57c8552a1",
    "explain": "Warp takes you out of a battle, or across it quickly. The GM may let a failed roll succeed at cost: the ship moves as you intended and takes an extra complication. Otherwise it stays put.",
    "details": [
     "Pursuit: each chasing ship must also go to warp and score at least as many successes as the fleeing ship did. If it does, it catches up, and the fleeing crew decides what to do next.",
@@ -618,7 +636,7 @@
    ]
   },
   "npc-ships": {
-   "base": "ad9000b618",
+   "base": "2cb80b2c19",
    "summary": "An NPC ship uses one Crew Quality for every roll and takes as many turns as its Scale.",
    "explain": "Its crew always counts as having a focus.",
    "details": [
@@ -629,46 +647,104 @@
    ]
   },
   "standard-ship-actions": {
-   "base": "76674d1d14",
+   "base": "fe156d2c21",
    "explain": "You can take these wherever you are sitting.",
    "cells": [
     [
-     "Whatever else you allow.",
-     "Whatever else the GM allows."
+     "Move to another station or elsewhere on the ship. The character takes an empty station at once, or an occupied one when its officer leaves. Elsewhere on the ship, they arrive at the start of their next turn.",
+     "Move to another station or elsewhere on the ship. An empty station is yours at once, an occupied one when its officer leaves. Elsewhere on the ship, you arrive at the start of your next turn."
+    ],
+    [
+     "Help the next task of one ally the character can communicate with. A character who hasn't acted yet can do this out of turn, by giving up their turn this round.",
+     "Help the next task of one ally you can communicate with. If you haven't acted yet, you can do this out of turn, by giving up your turn this round."
+    ],
+    [
+     "Hold a major action for a trigger. It is lost if the trigger hasn't happened by the character's next turn.",
+     "Hold a major action for a trigger. It is lost if the trigger hasn't happened by your next turn."
+    ],
+    [
+     "Anything else you allow.",
+     "Anything else the GM allows."
     ]
    ]
   },
   "command-actions": {
-   "base": "f374509683",
-   "explain": "Command makes the other stations more effective. An executive officer in a second command seat can use these too, but can't contradict the commanding officer."
+   "base": "3fedce20dc",
+   "explain": "Command makes the other stations more effective. An executive officer in a second command seat can use these too, but can't contradict the commanding officer.",
+   "cells": [
+    [
+     "An ally on the bridge takes a major action at once, and the officer who gave the order assists with 1d20 on Control + Command.",
+     "An ally on the bridge takes a major action at once, and you assist with 1d20 on Control + Command."
+    ]
+   ]
   },
   "comms-actions": {
-   "base": "eea3a8ac0e",
+   "base": "106780ac66",
    "explain": "Opening a channel, answering a hail, or speaking to the ship takes no action. Do it at any time. Jamming is a trait. For other work, such as encryption, interception or coordinating teams, use Create Trait or a Difficulty 0 task for Momentum."
   },
   "helm-actions": {
-   "base": "fb7a7d4d6a",
-   "explain": "Moving is a minor action, so you can still use your major action to evade, attack or maneuver."
+   "base": "2ffcb7c48b",
+   "explain": "Moving is a minor action, so you can still use your major action to evade, attack or maneuver.",
+   "cells": [
+    [
+     "Until the helm's next turn, they can assist each attack the ship makes with Control + Conn, but attacks against the ship are 1 Difficulty easier.",
+     "Until your next turn, you can assist each attack your ship makes with Control + Conn, but attacks against your ship are 1 Difficulty easier."
+    ],
+    [
+     "Until the helm's next turn, attacks on the ship are opposed by their Daring + Conn, assisted by Structure + Conn. If they win, they can move the ship 1 zone. The ship's own attacks are +1 Difficulty.",
+     "Until your next turn, attacks on your ship are opposed by your Daring + Conn, assisted by Structure + Conn. If you win, you can move the ship 1 zone. Your ship's own attacks are +1 Difficulty."
+    ],
+    [
+     "Target within Close range. Daring + Conn, Difficulty 2, assisted by Engines + Conn. The target takes the ship's collision damage, Devastating, Intense and Piercing. The ship takes the target's, Devastating and Piercing (p. 309).",
+     "Target within Close range. Daring + Conn, Difficulty 2, assisted by Engines + Conn. The target takes your ship's collision damage, Devastating, Intense and Piercing. Your ship takes the target's, Devastating and Piercing (p. 309)."
+    ]
+   ]
   },
   "ops-actions": {
-   "base": "34175ce75d",
+   "base": "83fe8de81c",
    "summary": "Operations manages Reserve Power, shield regeneration, damage control and transporters. The navigator supports the helm.",
-   "explain": "Take these from the operations station or from main engineering. A navigator has no actions of their own: assist the helm, or create traits such as a plotted course."
+   "explain": "Take these as major actions, from the operations station or from main engineering. A navigator has no actions of their own: assist the helm, or create traits such as a plotted course.",
+   "cells": [
+    [
+     "Restore shields equal to the character's Engineering, plus 2 per Momentum spent (Repeatable).",
+     "Restore shields equal to your Engineering, plus 2 per Momentum spent (Repeatable)."
+    ]
+   ]
   },
   "sensor-actions": {
-   "base": "cc2fdc7047",
-   "explain": "All sensor tasks are +1 Difficulty per range band beyond Close, and interference traits apply. Launch a probe to measure range from somewhere else."
+   "base": "b2212123d1",
+   "explain": "All sensor tasks are +1 Difficulty per range band beyond Close, and interference traits apply. Launch a probe to measure range from somewhere else.",
+   "cells": [
+    [
+     "On the officer's next sensor action, they ignore one trait or re-roll one d20.",
+     "On your next sensor action, ignore one trait or re-roll one d20."
+    ],
+    [
+     "Reason + Science, Difficulty 3, assisted by Sensors + Science. Finds the zone of one hidden ship within Long range, at random if there are several. Until it moves, the ship can attack it at +2 Difficulty.",
+     "Reason + Science, Difficulty 3, assisted by Sensors + Science. Finds the zone of one hidden ship within Long range, at random if there are several. Until it moves, your ship can attack it at +2 Difficulty."
+    ]
+   ]
   },
   "tactical-actions": {
-   "base": "7d64e4d046",
+   "base": "0ee4ad2a12",
    "explain": "Arm your weapons before you fire, and raise shields to make them count. Both use the Prepare minor action. Other ships can detect armed weapons.",
    "details": [
     "Defensive Fire and Evasive Action can't protect the ship at the same time.",
     "As a ship fight starts, before anyone acts, the captain, or the next highest-ranking character present, can declare an alert without using these actions. Yellow raises shields. Red also arms weapons (Game Toolkit p. 29)."
+   ],
+   "cells": [
+    [
+     "Choose an energy weapon. Until the officer's next turn, attacks on the ship are opposed by their Daring + Security, assisted by Weapons + Security. If they win, they can spend 2 Momentum to hit back with that weapon.",
+     "Choose an energy weapon. Until your next turn, attacks on your ship are opposed by your Daring + Security, assisted by Weapons + Security. If you win, you can spend 2 Momentum to hit back with that weapon."
+    ],
+    [
+     "Not at 0 shields. +2 Resistance until the officer's next turn.",
+     "Not at 0 shields. +2 Resistance until your next turn."
+    ]
    ]
   },
   "ship-attack": {
-   "base": "dfa470ca5b",
+   "base": "fd942ad178",
    "summary": "Control + Security, assisted by the ship. Difficulty 2 for energy weapons, 3 for torpedoes. Then roll for the system hit.",
    "explain": "A hit deals the weapon's damage and strikes one system. Which system matters once the shields begin to fail.",
    "steps": [
@@ -681,7 +757,7 @@
    ]
   },
   "ship-damage": {
-   "base": "afebab05d6",
+   "base": "0d7c9194f5",
    "summary": "Resistance reduces damage, and the rest comes off shields. Falling below half, a quarter, and to zero shakes or breaches the ship.",
    "explain": "Maximum shields equal the ship's Structure + Scale + Security. They reset at the start of each scene.",
    "details": [
@@ -690,21 +766,22 @@
    ]
   },
   "ship-momentum": {
-   "base": "d65d4115e4",
+   "base": "824fc2eb6d",
    "summary": "Extra spends for ship combat, on top of the usual list.",
    "explain": "All the standard and personal combat spends still apply, including keeping the initiative and buying dice."
   },
   "ship-cover": {
-   "base": "846a4a2830",
+   "base": "bf69a180be",
    "summary": "Some zones make ships harder to hit or harder to find.",
    "explain": "Cover makes attacks harder, and concealment makes finding and targeting a ship harder, or impossible. Both are traits on a zone. To beat cover, change your angle of attack or clear it away. To beat concealment, find another way to detect the target."
   },
   "collision": {
-   "base": "256c91f3fc",
-   "explain": "A collision can be an accident, such as a complication while docking, or the helm's Ram action. Collision damage has the Devastating and Piercing qualities. A ship that rams on purpose also gains Intense."
+   "base": "861613bca7",
+   "explain": "A collision can be an accident, such as a complication while docking, or the helm's Ram action. Collision damage has the Devastating and Piercing qualities. A ship that rams on purpose also gains Intense.",
+   "summary": "Each ship takes the other's collision damage: its Scale plus half the zones moved before the collision (round up)."
   },
   "breaches": {
-   "base": "47361ec504",
+   "base": "6951b2f544",
    "summary": "A breach is serious damage to one system. Enough of them destroy the system, cripple the ship, and finally destroy it.",
    "explain": "A breach is a trait, such as a hull breach on a deck or phasers offline. It makes tasks with that system harder, or impossible. The GM may combine several breaches into one trait with Potency.",
    "details": [
@@ -713,33 +790,28 @@
    ]
   },
   "abandon-ship": {
-   "base": "e6769b13bc",
+   "base": "3467b0a834",
    "summary": "Reach an escape pod with a minor action and an easy task. The rest of the crew gets off over two rounds.",
-   "explain": "The commanding officer can give the order when the ship is crippled or doomed. To board and launch a pod, take the Change Position minor action, then a Daring + Conn task at Difficulty 0. A pod is built for four and holds six at a push. At least half the remaining crew gets off during the round the order is given, and the rest in the round after."
+   "explain": "The commanding officer can give the order when the ship is crippled or doomed. To board and launch a pod, take the Change Position minor action, then a Daring + Conn task at Difficulty 0. A pod is built for four and holds six at a push. Shuttles work too, and so do transporters if a planet or an allied ship is near enough.\nAt least half the remaining crew gets off during the round the order is given, and the rest in the round after."
   },
   "repairs": {
-   "base": "96a789d524",
+   "base": "ddd227ac1a",
    "summary": "In battle, patch a breach to remove its penalties. Repairing it fully takes about six hours.",
    "explain": "A patch works around the damage and doesn't fix it. If a patched system takes a new breach, all its patched breaches return.",
    "details": [
     "The ship can have as many full repairs under way at once as its Engineering rating.",
     "Docked at a suitable station: Difficulty is 2 lower and the work takes half the time.",
     "For a breach with potency, the GM either multiplies the repair time by the potency or makes it an extended task."
-   ],
-   "cells": [
-    [
-     "Not during combat or an adventure: days or more, usually between adventures (p. 312). The sidebar's guide: about 6 hours per breach.",
-     "Not during combat or an adventure: days or more, usually between adventures. About 6 hours per breach (p. 312)."
-    ]
    ]
   },
   "ship-weapons": {
-   "base": "78ad02dac1",
-   "explain": "An energy weapon's damage depends on how it is mounted, plus the bonus from the ship's Weapons rating. You can't fire beyond a weapon's listed range. Torpedoes are Difficulty 3 and add 1 Threat (damage: p. 229).",
+   "base": "1e72f21ad8",
+   "explain": "An energy weapon's damage depends on how it is mounted and the ship's Scale. A torpedo's is fixed by its type (p. 229). Both add the bonus from the ship's Weapons rating. You can't fire beyond a weapon's listed range. Torpedoes are Difficulty 3 and add 1 Threat.",
    "details": [
     "Common pairings: phasers are Versatile 2, disruptors Intense, phased polaron beams Intense and Piercing.",
     "Mines are a third weapon type, with their own rules (Technical Manual p. 17)."
-   ]
+   ],
+   "summary": "A ship weapon has a type, a range, a damage rating and qualities."
   },
   "obtaining-gear": {
    "base": "36cb099d64",
@@ -792,15 +864,19 @@
    "explain": "Tricorders, communicators and PADDs are standard issue and free. A medkit is standard for medical staff and Opportunity 1 for others. An engineering toolkit is standard for engineers and Opportunity 1 for others."
   },
   "mines": {
-   "base": "4b836e6f7e",
+   "base": "1e207f44be",
    "details": [
     "Mines deal only their listed damage: no ship or station bonus.",
-    "Cumbersome mine: one mine, 1 less to avoid, and the field is gone once it goes off. Depleting or Intense mine: +1 damage for each success short, and Depleting stops the target being Shaken. Hidden X: only an active scan finds the field, and avoiding it is X harder.",
+    "Cumbersome mine: the ship lays only one, it is 1 easier to avoid, and the field is gone once it goes off.",
+    "Depleting or Intense mine: +1 damage for each success short, instead of every 2. A Depleting mine can't shake the ship.",
+    "Hidden X mine: only an active scan finds the field, and avoiding it is X harder.",
     "The Minelayer talent adds one mine type. Expanded Munitions adds more (TM p. 16)."
-   ]
+   ],
+   "summary": "Mines left in a zone go off when a ship comes within Close range.",
+   "explain": "Laying a minefield: Control + Conn, Difficulty 0, assisted by Computers + Security. It can't be done during combat. The successes earn no Momentum: they set the Difficulty for any ship that enters. Setting mines adds 2 Threat.\nAvoiding them: the helm rolls Control + Conn, assisted by Sensors + Security, when the ship moves within Close range, and again at the end of each round it stays there.\nIf that fails, a mine goes off. It deals its damage, +1 for every 2 successes short, and the Difficulty drops by 1. At 0 the field is gone. Routine scans usually show a minefield."
   },
   "stations": {
-   "base": "138d17d46f"
+   "base": "051a5772dc"
   },
   "reactor-breach": {
    "base": "7e9d5782e5"
