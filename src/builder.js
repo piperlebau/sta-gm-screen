@@ -235,6 +235,10 @@ const txt = (key, label, val, ph, hint) =>
     ${hint ? html`<p class="sub">${hint}</p>` : ""}`;
 const sugg = (key, list) =>
   html`<div class="sugg">${list.map(f => html`<button type="button" data-sugg="${raw(key)}" data-val="${f}">${f}</button>`)}</div>`;
+// real examples from the books, never our own (the owner, 01-01): plain lines under the box with their page, so they don't read
+// as a list to pick from. data/lifepath.json examples; tools/suggest_test.py checks each against its page
+const egs = (list, page) => html`<div class="egs"><p class="sub">Examples from Core ${pg(page)}</p>${list.map(x => html`<p>${x}</p>`)}</div>`;
+const egVal = k => egs(LP.examples.values[k], LP.examples.values.page);
 const issues = st => {
   const r = derive();
   return r.issues[st] || [];
@@ -374,7 +378,7 @@ const VIEWS = {
       h += html`<p>Attribute +1:</p><div class="row">
         ${ao.length ? ao.map(a => pick("env.attr", a, d.env.attr === a)) : html`<span class="sub">${e.attr.special === "speciesAttr" ? "Pick your species first." : "Pick a species above first."}</span>`}</div>`;
       h += html`<p>Department +1:</p><div class="row">${e.dept.map(x => pick("env.dept", x, d.env.dept === x))}</div>`;
-      h += txt("env.value", "Value (you can leave this for later)", d.env.value, "", e.valueHint);
+      h += txt("env.value", "Value (you can leave this for later)", d.env.value, "", "It reflects the place and culture you grew up in.") + egVal("env");
     }
     return h;
   },
@@ -417,7 +421,7 @@ const VIEWS = {
       const ap = d.car.attrs || {},
         used = Object.values(ap).reduce((s, n) => s + n, 0);
       h += html`<h3>${c.name} ${pg(c.page, c.book)}</h3>
-        ${txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote)}${txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint)}
+        ${txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote)}${txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint)}${egVal("car")}
         <p>Attribute points: ${raw(3 - used)} left. Either +1 to three attributes, or +2 to one and +1 to another.${c.attrNeed ? raw(" At least one must be " + c.attrNeed.map(cap).join(" or ") + ".") : ""}
         </p><div class="grid6 pts">
         ${A.map(a => html`<span><span>${cap(a)} ${ap[a] ? raw("+" + ap[a]) : ""}</span><span><button type="button" class="pick" data-cap="${raw(a)}" data-n="-1" aria-label="Less ${raw(a)}"${ap[a] ? "" : " disabled"}>−</button> <button type="button" class="pick" data-cap="${raw(a)}" data-n="1" aria-label="More ${raw(a)}"${used >= 3 || (ap[a] || 0) >= 2 ? " disabled" : ""}>+</button></span></span>`)}
@@ -446,7 +450,7 @@ const VIEWS = {
     if (e) {
       const t = LP.experienceTalents.find(x => x.id === e.talent);
       h += html`<h3>${e.name} ${pg(e.page)}</h3>
-        ${txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value)}${t ? abilityHtml({name: t.name}, {kind: "pc"}) : html`<p class="sub">Talent: any one you qualify for, picked in Step 7.</p>`}${e.id === "novice" ? html`<p>Untapped Potential attribute:</p><div class="row">${A.map(a => pick("exp.untapped", a, d.exp.untapped === a))}</div>` : ""}`;
+        ${txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value)}${egVal("exp")}${t ? abilityHtml({name: t.name}, {kind: "pc"}) : html`<p class="sub">Talent: any one you qualify for, picked in Step 7.</p>`}${e.id === "novice" ? html`<p>Untapped Potential attribute:</p><div class="row">${A.map(a => pick("exp.untapped", a, d.exp.untapped === a))}</div>` : ""}`;
     }
     return h;
   },
@@ -518,8 +522,8 @@ const VIEWS = {
     let h = html`<h2>Step 7a: Limits</h2>
       <p>A final value, numbers brought within the limits, then +1 to two attributes and two departments. Talents and personal details come next. ${pg(132)}</p>`;
     h +=
-      txt("fin.value", "Final value", d.fin.value, "", "Something about your past, or a bond with someone or something.") +
-      sugg("fin.value", LP.sampleValues);
+      txt("fin.value", "Final value", d.fin.value, "", "It can come from a career event, or be a bond with someone in the crew, an organization or a culture.") +
+      egVal("fin");
     const emptyV = r.values.filter(v => !v).length - (d.fin.value ? 0 : 1);
     if (emptyV > 0)
       h += html`<p class="sub">
@@ -577,7 +581,7 @@ const VIEWS = {
     const r = derive();
     let h = html`<h2>Step 7c: Personal details</h2>
       <p>Who your character is. Role and rank are often decided with the rest of the group. ${pg(132)}</p>`;
-    h += html`${txt("fin.name", "Name", d.fin.name, "")}${txt("fin.pronouns", "Pronouns", d.fin.pronouns, "")}${txt("fin.age", "Age (optional)", d.fin.age, "", camp && camp.year ? "In " + camp.year + ", your GM's campaign year." : "")}${txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "A hobby or passion off duty.")}${sugg("fin.pastime", LP.samplePastimes)}
+    h += html`${txt("fin.name", "Name", d.fin.name, "")}${txt("fin.pronouns", "Pronouns", d.fin.pronouns, "")}${txt("fin.age", "Age (optional)", d.fin.age, "", camp && camp.year ? "In " + camp.year + ", your GM's campaign year." : "")}${txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "")}${egs(LP.examples.pastimes.list, LP.examples.pastimes.page)}
       <label for="role">Role (often decided with the group)</label><select id="role" data-sel="fin.role">
       <option value="">Decide at the table</option>${["Service", "Other"].map(
         g =>
@@ -611,7 +615,7 @@ const VIEWS = {
       ${txt("aao.name", "Name", c.name, "Ensign T'Lara")}${txt("aao.pronouns", "Pronouns (optional)", c.pronouns, "")}
       ${sec(1, "Role and trait", c.role && str(c.trait), html`<label for="aRole">Role</label><select id="aRole" data-sel="aao.role"><option value="">Choose</option>
         ${groups.map(g => html`<optgroup label="${g}">${LP.roles.filter(x => x.group === g).map(x => html`<option value="${x.id}"${x.id === c.role ? " selected" : ""}>${x.name}</option>`)}</optgroup>`)}</select>
-        ${role ? html`<p class="sub">${role.benefit} ${pg(role.page)}</p>` : ""}${txt("aao.trait", "A trait for their career", c.trait, "Starfleet Officer")}${sugg("aao.trait", ["Starfleet Officer", "Diplomat", "Civilian Scientist", "Merchant", "Starfleet Enlisted"])}`)}
+        ${role ? html`<p class="sub">${role.benefit} ${pg(role.page)}</p>` : ""}${txt("aao.trait", "A trait for their career", c.trait, "Starfleet Officer")}${sugg("aao.trait", [...new Set(LP.careers.map(x => x.trait).filter(Boolean))])}`)}
       ${sec(2, "Attributes", r.placed, html`<p class="aNext">${aaoSel() === null ? "All six ratings placed." : html`Next to place: <b>${raw(CIP.attrs[aaoSel()])}</b>. Tap an attribute to give it this rating, or tap another rating first. Tap an attribute again to take its rating back.`}</p>
         <div class="row rates" role="group" aria-label="Ratings">${CIP.attrs.map((v, i) => html`<button type="button" class="pick rate" data-rate="${raw(i)}" aria-pressed="${String(aaoSel() === i)}"${used(i) ? " disabled" : ""}>${raw(v)}</button>`)}</div>
         <div class="aAttrs">${A.map(a => html`<button type="button" class="aAt${has(a) ? " set" : ""}" data-aat="${raw(a)}"><span>${cap(a)}</span><b>${has(a) ? raw(CIP.attrs[c.attr[a]]) : "–"}${r.spAt.includes(a) ? html`<small> +1</small>` : ""}</b></button>`)}</div>
@@ -625,7 +629,7 @@ const VIEWS = {
         <p>${c.split === "44" ? "One at 4:" : "At 5:"}</p><div class="row">${D.map(k => pick("aao.d1", k, c.d1 === k))}</div>
         <p>${c.split === "44" ? "The other at 4:" : "At 3:"}</p><div class="row">${D.filter(k => k !== c.d1).map(k => pick("aao.d2", k, c.d2 === k))}</div>
         <p class="sub">A Starfleet officer's first one usually matches their division, such as Medicine for a doctor. The other four stay blank until they come up in play.</p>`)}
-      ${sec(5, "One value", str(c.value), html`${txt("aao.value", "Value", c.value, "", "A belief that sums up who they are.")}${sugg("aao.value", LP.sampleValues.slice(0, 6))}`)}
+      ${sec(5, "One value", str(c.value), html`${txt("aao.value", "Value", c.value, "", "")}${egVal("fin")}`)}
       ${sec(6, "The rest", false, html`<div class="ways">
         <button type="button" class="opt" data-act="fillLater" aria-pressed="${String(!c.fill)}"><b>Leave the rest for play</b><span class="sub">Still open: ${cipOpenText({values: 3, focuses: 6, talents: 4, depts: CIP.later})}. Each one gets named when it first matters.</span></button>
         <button type="button" class="opt" data-act="fillNow" aria-pressed="${String(!!c.fill)}"><b>Fill in everything now</b><span class="sub">Three more values, six focuses, four talents and the other departments. Anything you skip stays open.</span></button></div>

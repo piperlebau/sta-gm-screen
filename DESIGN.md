@@ -162,6 +162,28 @@ Keep: costs, limits, who decides when nothing else shows it, why a choice is off
 On the GM screen, say "you" and "your call", not "the GM". Text the phones share keeps "the GM".
 To list a file's on-screen words, use tools/screen_text.js; it parses the code, so nothing is skipped.
 
+## AI fingerprints (the owner, 2027-01-01)
+
+She glanced at the builder and saw them at once; the lead and four reviewers had looked at the same screens and passed them. The
+lead writes this way by default, so look for each of these on purpose. Before and after, from the builder:
+
+- **Three in a row, for the rhythm.** "Frontier folk are tough, stubborn and ready for trouble." became "A colony on the edge of
+  uncharted space, or on the border with another civilization." Say the one thing the page says. Three is fine when the rule has three.
+- **Fragment, colon, list.** "Academy graduate trained to lead: decisions under pressure, diplomacy, protocol and flying the ship."
+- **Every item the same shape and length.** If six descriptions in a list all scan alike, rewrite them. Some need one short line.
+- **Narrating.** "The events that shaped you." "A few things still need choosing." Say what to do, or nothing.
+- **Saying it twice.** "Choose an environment" in a box beside the list of environments.
+- **Greeting-card lines.** "Duty first, myself second." We don't write values, mottos or backstory. Use the book's, labelled as examples.
+- **One box for everything.** Outlined navy cards with a bold line and a grey line under it. Each screen gets the layout its job needs.
+- **LCARS as a border.** A frame around a web form isn't LCARS. Solid blocks, real numbers in the frame, black between.
+- **Hiding what matters.** A card that describes a choice but not what it gives.
+
+**Examples** (values, pastimes, anything a player writes): only from a book, labelled "Examples from Core p. 96", plain lines and not
+buttons, a few at a time, each under 15 words, with the full list a tap away in the reader's PDF. tools/suggest_test.py checks each
+against its page. tools/habits_test.py counts the habits a pattern can find and fails when a count goes up; it can't judge the rest.
+
+**A new look starts as a mockup she has seen.** Nothing is built from it until she says yes.
+
 ## Rows of facts line up (the owner, 2026-12-28)
 
 A stack of label and value chips uses columns: every label one width, every value one width, the notes starting at the same

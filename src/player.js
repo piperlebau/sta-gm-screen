@@ -583,8 +583,8 @@ function defineDlg(what, pre) {
     o = c.open || {},
     tal = DATA.filter(e => e.section === "talents").map(e => e.title).sort();
   const body = {
-    value: html`<label for="defText">The value</label><input id="defText" maxlength="160" placeholder="I never leave anyone behind">
-      <p class="sub">A belief that fits what your character is doing right now. You gain 1 Determination, and can use it with this value straight away. Core p. 143.</p>`,
+    value: html`<label for="defText">The value</label><input id="defText" maxlength="160">
+      <p class="sub">A belief that fits what your character is doing right now. You gain 1 Determination, and can use it with this value straight away. Core pp. 96 (examples) and 143.</p>`,
     focus: html`<label for="defText">The focus</label><input id="defText" maxlength="60" placeholder="Astrophysics">
       <p class="sub">A specialty that fits the task in front of you; the task then uses it. Core p. 143.</p>`,
     talent: html`<label for="defText">The talent</label><input id="defText" list="defTal" maxlength="60"><datalist id="defTal">${tal.map(t => html`<option value="${t}">`)}</datalist>

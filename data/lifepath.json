@@ -36,8 +36,7 @@
     "medicine",
     "science",
     "security"
-   ],
-   "valueHint": "Something from the culture that raised you, or how you see your own people from the outside."
+   ]
   },
   {
    "id": "busy-colony",
@@ -56,8 +55,7 @@
     "command",
     "security",
     "science"
-   ],
-   "valueHint": "Pride, independence, or how you relate to the homeworld you never lived on."
+   ]
   },
   {
    "id": "frontier-colony",
@@ -76,8 +74,7 @@
     "conn",
     "security",
     "medicine"
-   ],
-   "valueHint": "Self-reliance, toughness, or what the frontier taught you."
+   ]
   },
   {
    "id": "homeworld",
@@ -95,8 +92,7 @@
     "command",
     "security",
     "science"
-   ],
-   "valueHint": "Your culture's traditions, and whether you embrace or question them."
+   ]
   },
   {
    "id": "isolated-colony",
@@ -115,8 +111,7 @@
     "engineering",
     "science",
     "medicine"
-   ],
-   "valueHint": "Learning, solitude, or seeing the wider galaxy for the first time."
+   ]
   },
   {
    "id": "starship-starbase",
@@ -135,8 +130,7 @@
     "command",
     "conn",
     "engineering"
-   ],
-   "valueHint": "Life between the stars, the crew as family, or never having had a planet to call home."
+   ]
   }
  ],
  "upbringings": [
@@ -1216,28 +1210,41 @@
   "focuses": 6,
   "stress": "Fitness; your species, talents and other factors can change it (Core p. 277)"
  },
- "sampleValues": [
-  "I never leave anyone behind",
-  "Every problem has a solution if you look hard enough",
-  "My word is my bond",
-  "The unknown is worth the risk",
-  "Duty first, myself second",
-  "I trust people until they give me a reason not to",
-  "Rules exist for good reasons, until they don't",
-  "I owe the crew everything"
- ],
- "samplePastimes": [
-  "Music",
-  "Cooking",
-  "Holonovels",
-  "Sports",
-  "Painting",
-  "Gardening",
-  "Games of strategy",
-  "Poetry",
-  "Archaeology",
-  "Astronomy"
- ],
+ "examples": {
+  "values": {
+   "page": 96,
+   "env": [
+    "We are all connected despite being worlds apart",
+    "Seeking to find myself far from home",
+    "Always up for an adventure"
+   ],
+   "car": [
+    "The mission comes first",
+    "I fix what is broken",
+    "Our best defense is knowledge"
+   ],
+   "exp": [
+    "Experience will earn me that promotion",
+    "Good leaders get their hands dirty",
+    "Everyone deserves a second chance"
+   ],
+   "fin": [
+    "The crew is my family",
+    "Act with confidence, even if you don't feel confident",
+    "Every puzzle has a solution"
+   ]
+  },
+  "pastimes": {
+   "page": 133,
+   "list": [
+    "Vulcan poetry",
+    "Klingon opera",
+    "Kal-toh",
+    "Holo-programming",
+    "Horseback riding"
+   ]
+  }
+ },
  "notes": [
   "Upbringing talents may wait until the end (p. 117); any talent not yet picked is chosen in Finishing Touches (p. 132).",
   "Career Path: departments may not go above 4 at this stage for Starfleet, Intelligence and Diplomatic careers.",

@@ -1,0 +1,44 @@
+{
+ "builder": {
+  "three in a row": 13,
+  "fragment, colon, list": 12,
+  "stock phrase": 8,
+  "not this but that": 0
+ },
+ "species": {
+  "three in a row": 28,
+  "fragment, colon, list": 7,
+  "stock phrase": 0,
+  "not this but that": 0
+ },
+ "NPCs and ships": {
+  "three in a row": 11,
+  "fragment, colon, list": 5,
+  "stock phrase": 0,
+  "not this but that": 0
+ },
+ "rules": {
+  "three in a row": 25,
+  "fragment, colon, list": 41,
+  "stock phrase": 0,
+  "not this but that": 1
+ },
+ "player rules": {
+  "three in a row": 9,
+  "fragment, colon, list": 9,
+  "stock phrase": 0,
+  "not this but that": 0
+ },
+ "phone": {
+  "three in a row": 0,
+  "fragment, colon, list": 4,
+  "stock phrase": 0,
+  "not this but that": 0
+ },
+ "GM windows": {
+  "three in a row": 7,
+  "fragment, colon, list": 47,
+  "stock phrase": 0,
+  "not this but that": 0
+ }
+}

@@ -24,6 +24,12 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 - Work mode (12-25): finish the work in progress, report briefly, then wait. Ask before anything big.
 - She likes a mockup before a build. "The council" means the three fresh-agent seats (designer, GM, player).
 - Say "updated" about an artifact, not "published": she reads "published" as shared.
+- **A new rule from her goes over every page, the same day** (01-01). Check all of them against it and write what was checked, and what
+  wasn't, in docs/page-status.md. The "no invented content" rule of 12-24 never reached the builder, and the "AI feeling" one of 12-28
+  only reached the GM screen.
+- **A finding that breaks one of her rules is a failure, whatever size it looks** (01-01). The builder's made-up values were found
+  twice and filed as "minor".
+- **docs/page-status.md says what each page has been through.** Read it before saying a page is done, and keep it current.
 - **No filler in on-screen text (12-28: she called a mockup line "silly and AI feeling").** Mockups too, on the first
   draft. The test and examples are in DESIGN.md, "On-screen text". Look out for it in every screen you touch, and
   read every new line once more before you show her.

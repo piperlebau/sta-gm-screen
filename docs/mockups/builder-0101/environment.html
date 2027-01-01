@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Environment step mockup</title>
+<style>/*FONTS*/
+:root{--org:#FF9E3D;--tan:#E8B27A;--brick:#C9604A;--pch:#FFC59A;--lav:#B9A3E6;--pale:#EFE6FF;--ink:#F3EDE4;--dim:#B9AFA5;--disp:Antonio,"Antonio Variable","Arial Narrow",sans-serif;--body:Lexend,"Public Sans",system-ui,sans-serif}
+*{box-sizing:border-box}html{background:#000}body{margin:0;background:#000;color:var(--ink);font:16px/1.4 var(--body);padding:8px 0 0 8px;-webkit-text-size-adjust:100%}
+button,input{font:inherit}button{cursor:pointer;border:0;color:#000;text-transform:inherit;letter-spacing:inherit}
+.d{font-family:var(--disp);text-transform:uppercase;letter-spacing:.02em}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* two frames turned away from each other, a broken pair of bars between */
+.top{display:grid;grid-template-columns:var(--rail) 1fr;background:var(--brick);border-radius:0 0 0 44px;padding-bottom:12px;overflow:hidden}
+.top>.r{display:flex;flex-direction:column;gap:4px;background:#000}.top>.r>*{background:var(--brick);color:#000;display:flex;align-items:flex-end;justify-content:flex-end;padding:4px 6px;font-size:14px;line-height:1.1}
+.top>.r>.a{min-height:48px;background:var(--pch);border-radius:22px 0 0 0}.top>.r>.b{flex:1}
+.top>.c{background:#000;border-radius:0 0 0 24px;padding:0 10px 12px 14px}
+h1{font:500 40px/1 var(--disp);text-transform:uppercase;text-align:right;color:var(--org);margin:2px 0 10px;letter-spacing:.01em}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 14px;font:400 15px/1.3 var(--disp);text-transform:uppercase;color:var(--tan);letter-spacing:.03em}
+.nums span{display:flex;justify-content:space-between}.nums b{font-weight:500;color:var(--ink)}.nums .up,.nums .up b{color:#fff}.nums .up b{background:var(--org);color:#000;padding:0 5px;border-radius:2px}
+.bars{display:grid;grid-template-columns:var(--rail) 30% 8px 1fr 40px;gap:4px;height:8px;margin:5px 0}.bars i{background:var(--brick)}.bars i:nth-child(2){background:var(--pch)}.bars i:nth-child(3){background:var(--org)}.bars i:nth-child(5){background:var(--tan)}
+.low{display:grid;grid-template-columns:var(--rail) 1fr;background:var(--org);border-radius:44px 0 0 0;padding-top:12px;overflow:hidden}
+.low>.r{display:flex;flex-direction:column;gap:4px;background:linear-gradient(#000,#000) 0 60px/100% calc(100% - 60px) no-repeat}
+.low>.r>*{display:flex;align-items:flex-end;justify-content:flex-end;text-align:right;padding:5px 6px;font-size:14px;line-height:1.1;background:var(--org);color:#000;width:100%}
+.low>.r>.roll{min-height:86px;font-size:19px;background:var(--org)}.low>.r>.st{min-height:46px;background:var(--tan);font-size:22px;gap:8px;align-items:flex-end}.low>.r>.st b{font-weight:500}.low>.r>.st span{display:none}.low>.r>.now{background:var(--pale);min-height:58px}.low>.r>.fill{flex:1;background:var(--brick)}
+.low>.c{background:#000;border-radius:24px 0 0 0;padding:14px 10px 20px 14px;min-width:0}
+.say{margin:0 0 12px;color:var(--ink)}
+/* a choice: die range, name block, and on black what it gives */
+.ch{margin:0 0 12px}.ch>button{display:grid;grid-template-columns:56px 1fr 14px;gap:4px;width:100%;min-height:44px;background:none;padding:0;text-align:right}
+.ch .n{font:500 26px/44px var(--disp);color:var(--org);text-align:left}.ch .t{background:var(--lav);font:500 20px/1.05 var(--disp);text-transform:uppercase;padding:14px 10px 6px;letter-spacing:.02em}.ch .e{background:var(--lav);border-radius:0 22px 22px 0}
+.ch .g{display:grid;grid-template-columns:60px 1fr;row-gap:1px;font-size:14px;line-height:1.35;margin-top:4px}.ch .g dt{display:none}.ch .g dd{grid-column:2;margin:0;color:var(--ink)}.ch .g dd+dd{color:var(--dim)}
+.ch dl{margin:0}
+.ch.on .t,.ch.on .e{background:var(--pale)}.ch.on .n{color:#fff}
+.in{margin:8px 0 18px;padding:0 0 0 60px}.in p{margin:0 0 12px}
+.lab{display:flex;align-items:center;gap:6px;margin:14px 0 6px;font:500 16px/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--org)}.lab::after{content:"";flex:1;height:8px;background:var(--org);border-radius:0 4px 4px 0}
+.p3{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:5px}.p3 button{min-height:48px;background:var(--lav);font:500 17px/1 var(--disp);text-transform:uppercase;text-align:right;padding:0 8px 6px;display:flex;align-items:flex-end;justify-content:flex-end}.p3 button:last-child{border-radius:0 24px 24px 0;padding-right:16px}.p3 button[aria-pressed=true]{background:var(--pale);box-shadow:inset 7px 0 0 var(--org)}
+input{width:100%;min-height:48px;background:#221B17;color:#fff;border:0;border-left:8px solid var(--tan);padding:0 12px}input::placeholder{color:var(--dim)}
+.eg{margin:8px 0 0;font-size:14px;color:var(--dim)}.eg b{display:block;font-weight:400;color:var(--tan)}.eg i{display:block;font-style:normal;color:var(--ink);line-height:1.3;margin-top:7px}.eg button{background:none;color:#8CC8F0;text-decoration:underline;padding:0;min-height:44px}
+.more{display:flex;width:100%;min-height:44px;align-items:flex-end;justify-content:space-between;background:var(--brick);font:500 17px/1 var(--disp);text-transform:uppercase;padding:0 16px 8px 10px;border-radius:0 22px 22px 0}
+.foot{position:sticky;bottom:0;display:grid;grid-template-columns:var(--rail) 1fr 1.3fr;gap:4px;background:#000;padding-top:4px}.foot>*{min-height:54px;display:flex;align-items:flex-end;justify-content:flex-end;padding:6px 14px;font:500 20px/1 var(--disp);text-transform:uppercase}
+.foot .k{background:var(--brick);border-radius:0 0 0 30px}.foot .bk{background:var(--tan)}.foot .nx{background:var(--org)}.foot .nx[disabled]{background:#4A3526;color:#E9CDB2;font-size:16px;cursor:default}
+body{--rail:62px}
+@media (min-width:900px){body{--rail:150px;padding:12px 12px 0 12px}h1{font-size:54px}.nums{grid-template-columns:repeat(6,1fr);font-size:17px;gap:4px 22px}.list{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}.top>.c,.low>.c{padding-left:24px;padding-right:0}.low>.r>.roll{min-height:120px;font-size:24px}.low>.r>.st span{display:block;font-size:16px;order:-1;line-height:1.25}.low>.r>.st{justify-content:space-between;padding-left:12px}.low>.r>.st span{order:0}.top>.r>*{font-size:16px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:0 44px;align-items:start}.two .in{padding:0;margin:0}.list{display:block!important}.ch{margin-bottom:9px}#side:empty::before{content:""}#side h2{font:500 30px/1 var(--disp);text-transform:uppercase;color:var(--pale);margin:6px 0 10px;text-align:right}.ch .t{font-size:22px}}
+</style></head><body>
+<header class="top d"><div class="r"><div class="a">STA 2E</div><div class="b"></div></div><div class="c"><h1>Environment</h1><div class="nums" id="nums" aria-label="Your character's ratings"></div></div></header>
+<div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="low"><nav class="r d"><button class="roll" id="roll">Roll<br>D20</button><button class="st" aria-label="Step 1, Species"><b>1</b><span>Species</span></button><button class="st now" aria-label="Step 2, Environment" aria-current=step><b>2</b><span>Environment</span></button><button class="st" aria-label="Step 3, Upbringing"><b>3</b><span>Upbringing</span></button><button class="st" aria-label="Step 4, Career"><b>4</b><span>Career</span></button><button class="st" aria-label="Step 5, Experience"><b>5</b><span>Experience</span></button><button class="st" aria-label="Step 6, Events"><b>6</b><span>Events</span></button><button class="st" aria-label="Step 7, Finish"><b>7</b><span>Finish</span></button><div class="fill"></div></nav>
+<main class="c"><p class="say" id="say" aria-live="polite">Pick where you grew up, or roll.</p><div class="two"><div><div class="list" id="list"></div><button class="more"><span>24th Century worlds</span><span>4</span></button></div><div id="side"></div></div></main></div>
+<footer class="foot"><div class="k"></div><button class="bk">Back</button><button class="nx" id="nx" disabled></button></footer>
+<script>
+const A=["Control","Fitness","Presence","Daring","Insight","Reason"],D=["Command","Engineering","Medicine","Conn","Security","Science"];
+const base={Control:8,Fitness:7,Presence:8,Daring:8,Insight:7,Reason:7,Command:1,Engineering:1,Medicine:1,Conn:1,Security:1,Science:1};
+const E=[["1–3","Another Species' World",["attribute that species raises"],["any department"],"You grew up among another species."],
+["4–6","Busy Colony",["Daring","Presence"],["Command","Security","Science"],"One of your culture's oldest or richest colonies, such as Luna or Mars for Humans."],
+["7–9","Frontier Colony",["Control","Fitness"],["Conn","Security","Medicine"],"A colony on the edge of uncharted space, or on the border with another civilization."],
+["10–12","Homeworld",["Control","Daring","Presence"],["Command","Security","Science"],"The world where your civilization began."],
+["13–15","Isolated Colony",["Reason","Insight"],["Engineering","Science","Medicine"],"A colony cut off from galactic society, such as the Vulcan monastery on P'Jem."],
+["16–18","Starship or Starbase",["Control","Insight"],["Command","Conn","Engineering"],"A starbase, or a civilian ship such as a freighter."]];
+const or=l=>l.length<2?l[0]:l.slice(0,-1).join(", ")+" or "+l.at(-1);let s={e:-1,a:"",d:"",v:""};
+function draw(){
+ nums.innerHTML=(innerWidth>=900?[...A,...D]:[0,1,2,3,4,5].flatMap((_,i)=>i<2?A.slice(i*3,i*3+3):i<4?D.slice((i-2)*3,(i-2)*3+3):[])).map(k=>{const u=k===s.a||k===s.d;return `<span class="${u?"up":""}">${k}<b>${base[k]+(u?1:0)}</b></span>`}).join("");
+ const wide=innerWidth>=900,det=e=>`<div class="in">${wide?`<h2>${e[1]}</h2>`:""}<p>${e[4]}</p><div class="lab">+1 attribute</div><div class="p3" style="--k:${e[2].length}">${e[2].map(x=>`<button data-a="${x}" aria-pressed="${x===s.a}">${x}</button>`).join("")}</div><div class="lab">+1 department</div><div class="p3" style="--k:${e[3].length}">${e[3].map(x=>`<button data-d="${x}" aria-pressed="${x===s.d}">${x}</button>`).join("")}</div><div class="lab">A value</div><input id="v" aria-label="A value" placeholder="Write one now, or later" value="${s.v}"><div class="eg"><b>Examples from Core p. 96</b><i>We are all connected despite being worlds apart</i><i>Seeking to find myself far from home</i><i>Always up for an adventure</i><button>Open the full list in your PDF</button></div></div>`;
+ list.innerHTML=E.map((e,i)=>`<section class="ch ${i===s.e?"on":""}"><button data-e="${i}" aria-expanded="${i===s.e}"><span class="n">${e[0]}</span><span class="t">${e[1]}</span><span class="e"></span></button>${i===s.e&&!wide?det(e):`<div class="g"><dd>+1 ${or(e[2])}</dd><dd>+1 ${or(e[3])}</dd></div>`}</section>`).join("");
+ side.innerHTML=wide&&s.e>=0?det(E[s.e]):"";
+ const need=s.e<0?"Pick an environment":!s.a?"Pick an attribute":!s.d?"Pick a department":"";nx.disabled=!!need;nx.textContent=need||"Next: Upbringing"}
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;if(b.dataset.e!==undefined){s=+b.dataset.e===s.e?{...s,e:-1,a:"",d:""}:{...s,e:+b.dataset.e,a:"",d:""};draw()}else if(b.dataset.a){s.a=b.dataset.a;draw()}else if(b.dataset.d){s.d=b.dataset.d;draw()}else if(b.id==="roll"){const r=1+Math.floor(Math.random()*20);if(r>18){say.textContent="You rolled "+r+". Roll again, or pick.";s.e=-1}else{s={e:Math.ceil(r/3)-1,a:"",d:"",v:s.v};say.textContent="You rolled "+r+"."}draw();document.querySelector(".ch.on")?.scrollIntoView({block:"center"})}});
+document.addEventListener("input",ev=>{if(ev.target.id==="v")s.v=ev.target.value});draw();
+</script></body></html>

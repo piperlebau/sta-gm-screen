@@ -8,6 +8,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SUITES = {
     "rules": ["node", "tools/rules_test.js"],
     "books": ["python3", "tools/books_test.py"],
+    "suggest": ["python3", "tools/suggest_test.py"],
+    "habits": ["python3", "tools/habits_test.py"],
     "layout": ["python3", "-I", "tools/layout_audit.py"],
     "ip": ["node", "tools/ip_test.js"],
     "smoke": ["python3", "tools/smoke.py"],
@@ -17,7 +19,7 @@ SUITES = {
     "gm": ["python3", "tools/gm_test.py"],
     "phone": ["python3", "tools/phone_test.py"],
 }
-QUICK = ["rules", "books", "layout", "ip", "smoke", "privacy", "design"]
+QUICK = ["rules", "books", "suggest", "habits", "layout", "ip", "smoke", "privacy", "design"]
 TIERS = {"quick": QUICK, "full": QUICK + ["builder", "gm", "phone"]}
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 names = [n for a in (args or ["quick"]) for n in TIERS.get(a, [a])]
