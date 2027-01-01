@@ -1841,6 +1841,7 @@ function atkDlg() {
       (st.why.length ? " (" + tg.name + " " + st.why.join("; ") + ")" : "") +
       "." +
       (reachDiff(c, m) ? " You are within Reach of an enemy: the roll adds 1." : "") +
+      cumbNote(w) +
       ($("#pI").value === "Deadly" ? " Choosing Deadly adds 1 Threat." : "");
   };
   $("#dlgBody").oninput = upd;

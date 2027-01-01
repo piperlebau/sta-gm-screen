@@ -1841,6 +1841,9 @@ const gearEsc = cost => {
   return m ? +m[1] : 0;
 };
 // a two-handed weapon used in one hand: Difficulty +1 (p. 241)
+// a hand weapon or an improvised one with Cumbersome can't attack without Prepare the same turn (Core pp. 241 and 242); a ship's is
+// another rule (p. 227, terms.js). Minor actions aren't tracked, so the attack windows say it
+const cumbNote = w => (hasQ(wQual(w), "Cumbersome") ? " Cumbersome: this attack needs the Prepare minor action this turn." : "");
 const oneHandDiff = (w, oneHand) => (oneHand && /^2H$/i.test(String((w && w.size) || "").trim()) ? 1 : 0);
 // personal forcefield (p. 245): Protection 3 while it works. Sacrificing it is the owner's call between two readings
 // (batch 6 ruling, flagged): instead of avoiding, the Injury becomes Stun and the field burns out

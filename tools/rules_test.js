@@ -891,6 +891,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   const two = R.talentRows({special: [{name: "Computer Expertise"}, {name: "Applied Research"}]}, ctx({}));
   eq("talents: two first-die-free talents still free one die", R.talentMods(two, {computerexpertise: {on: true}, appliedresearch: {on: true}}, 1).free, 1);
   const nm = sp => R.talentRows({special: sp}, ctx({})).map(r => r.name);
+  eq("a Cumbersome hand weapon says it needs Prepare; others say nothing (Core p. 241)", [R.cumbNote({qualities: "Cumbersome, Intense"}), R.cumbNote({qualities: "Charge"}), R.cumbNote({})], [" Cumbersome: this attack needs the Prepare minor action this turn.", "", ""]);
   eq("talents: Edosian Multi-Tasking isn't the Core Override talent; Empath and Deltan Pheromones show (Species pp. 39, 41)",
     [nm([{name: "Multi-Tasking", text: "You may perform one additional minor action per turn for free."}]).length, nm([{name: "Multi-Tasking", text: "When you attempt the Override major action"}]).length, nm([{name: "Empath"}]), nm([{name: "Deltan Pheromones"}])],
     [0, 1, ["Empath"], ["Deltan Pheromones"]]);

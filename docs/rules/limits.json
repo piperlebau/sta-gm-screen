@@ -1,0 +1,665 @@
+{
+ "note": "Every rule in docs/core-coverage.md whose row says something isn't enforced, checked, tracked or automated, and what was decided (tools/limits_test.py: a row with no decision fails). now: built, the app does it (note: where). said, the app shows the rule where it's met and the table does it. yours, it takes the GM's judgement. ask, a question for the owner, kept until she answers. Gone through 2027-01-01 against the code, since most rows had been built after they were written.",
+ "rules": [
+  {
+   "rule": "Values: several, at least one helpful and one troublesome, can change and conflict",
+   "page": "87 to 88",
+   "now": "yours",
+   "note": "Whether a value helps or troubles is a judgement. "
+  },
+  {
+   "rule": "Attribute + department = target number; focus doubles successes at or below department; no focus only 1s",
+   "page": "90",
+   "now": "built",
+   "note": "rules.js scoreDie."
+  },
+  {
+   "rule": "Talents: bonuses with requirements; species abilities and role benefits are not selectable talents",
+   "page": "95",
+   "now": "built",
+   "note": "builder.js talCheck: a talent that doesn't fit is locked."
+  },
+  {
+   "rule": "Species Protection, Stress maximum, weapons applied from species",
+   "page": "108 to 113",
+   "now": "built",
+   "note": "rules.js SPECIES_PROT, stressMaxOf."
+  },
+  {
+   "rule": "One focus, related to the Upbringing",
+   "page": "117",
+   "now": "yours",
+   "note": "Whether a focus is related is a judgement."
+  },
+  {
+   "rule": "One talent, choosable now or at the end",
+   "page": "117",
+   "now": "built",
+   "note": "All talents are picked on one step; the book lets each wait until the end."
+  },
+  {
+   "rule": "At least one focus should relate to the career or department raised",
+   "page": "121 to 126",
+   "now": "yours",
+   "note": "The builder says it; whether a focus fits is a judgement."
+  },
+  {
+   "rule": "Veteran: on spending Determination roll d20, at or under Control gets it back",
+   "page": "128",
+   "now": "built",
+   "note": "incoming.js detOfferItems: the d20 is offered when a Veteran spends Determination."
+  },
+  {
+   "rule": "Officer ranks Ensign to Fleet Admiral (12) and enlisted Crewman to Master Chief (9)",
+   "page": "140",
+   "now": "built",
+   "note": "Cadet is offered (builder.js rankOpts)."
+  },
+  {
+   "rule": "Two departments: 5 and 3, or 4 and 4; other four blank; one should match division (Starfleet)",
+   "page": "143",
+   "now": "yours",
+   "note": "The step says it; the book says usually, so nothing stops another choice."
+  },
+  {
+   "rule": "Define a talent during play, requirements met, no retroactive benefit",
+   "page": "143",
+   "now": "built",
+   "note": "castlib.js talReqOf checks it; the GM may still allow it."
+  },
+  {
+   "rule": "Step 5: equipment, name, rank no higher than lieutenant",
+   "page": "147",
+   "now": "built",
+   "note": "gear.js gives the starting equipment."
+  },
+  {
+   "rule": "Improvement when re-introduced: +1 focus (3x), value (4x), talent (4x), attribute +1 (once), department +1 (once)",
+   "page": "146",
+   "now": "built",
+   "note": "castlib.js talReqOf."
+  },
+  {
+   "rule": "2. Ship's Doctor role (p. 137) and Expert role (p. 138): the extra two medical focuses and the extra value are",
+   "page": "",
+   "now": "built",
+   "note": "rules.js ROLE_FOCUSES, charcode.js (Expert's value), cast.js (no medical Crew Support with a Ship's Doctor)."
+  },
+  {
+   "rule": "10. Creation in Play: pastime cannot be defined in the quick path (p. 143), and a defined talent's requirement",
+   "page": "",
+   "now": "built",
+   "note": "castlib.js talReqOf; the pastime is on the sheet and can be written at any time."
+  },
+  {
+   "rule": "Talent requirements (rating, species, trait, role) must be met",
+   "page": "148",
+   "now": "built",
+   "note": "builder.js talCheck and rules.js talentReq: a talent that doesn't fit is locked, or stays with the reason if something changed later. tools/robot_test.py plays it."
+  },
+  {
+   "rule": "Extra Effort (Fitness 9+): Difficulty -1 (min 0), then Stress equal to the original Difficulty",
+   "page": "149",
+   "now": "said",
+   "note": "The Stress is said after the roll; the player taps it on."
+  },
+  {
+   "rule": "Tough: Stress +2",
+   "page": "150",
+   "now": "built",
+   "note": "roster.js and develop.js work it out again when a talent is gained."
+  },
+  {
+   "rule": "Orb Experience (Bajoran): one extra value, doubled benefit once a session",
+   "page": "151",
+   "now": "said",
+   "note": "The extra value is built (builder.js, charcode.js). Using the doubled benefit once a session is on the talent."
+  },
+  {
+   "rule": "Pheromones (Orion): +2 Momentum persuading males of affected species; complication range +1 for females",
+   "page": "153",
+   "now": "said",
+   "note": "The line beside the roll says both halves."
+  },
+  {
+   "rule": "Former Initiate (Trill): re-roll the pool after Determination sets a die to 1 (Control or Reason)",
+   "page": "154",
+   "now": "built",
+   "note": "rules.js TAL_EXCLUDES."
+  },
+  {
+   "rule": "Augmented Ability: one automatic success on the chosen attribute, complication range +2",
+   "page": "155",
+   "now": "built",
+   "note": "rules.js TAL_AGAIN."
+  },
+  {
+   "rule": "Spacewalk: ignore low-gravity Difficulty increase; an impossible task becomes +1 Difficulty",
+   "page": "159",
+   "now": "built",
+   "note": "talentfx.js says both halves."
+  },
+  {
+   "rule": "Jury-Rig: -2 Difficulty on repairs; lasts one scene; repeat repairs +1",
+   "page": "159",
+   "now": "said",
+   "note": "The talent says one scene, 1 Momentum for each scene more. Nothing counts scenes."
+  },
+  {
+   "rule": "Expedition Expert: 2 Momentum prep; team re-rolls up to your Science",
+   "page": "163",
+   "now": "said",
+   "note": "The re-roll line says how many the team has."
+  },
+  {
+   "rule": "Testing a Theory: first bought d20 free after a related success; re-roll with a hypothesis trait",
+   "page": "163",
+   "now": "built",
+   "note": "talentfx.js: two lines, one for the re-roll."
+  },
+  {
+   "rule": "Brak'lul (Klingon, p. 108): whoever treats them with First Aid may re-roll a d20",
+   "page": "108",
+   "now": "built",
+   "note": "sheetview.js brakNote, aid.js."
+  },
+  {
+   "rule": "Adjustment: replace a focus or a talent",
+   "page": "167",
+   "now": "built",
+   "note": "castlib.js talReqOf."
+  },
+  {
+   "rule": "Call back once an adventure, when using a value, to an earlier log entry with the same value (or its rewrite): gain Determination, max 3; each entry once",
+   "page": "167",
+   "now": "yours",
+   "note": "Whether a call back fits is the GM's."
+  },
+  {
+   "rule": "Milestone change: gain a focus or a talent",
+   "page": "167",
+   "now": "built",
+   "note": "castlib.js talReqOf."
+  },
+  {
+   "rule": "Milestone change: train a supporting character (attribute or department +1, extra focus or talent; max 6 focuses, 4 talents)",
+   "page": "167",
+   "now": "built",
+   "note": "The owner's ruling: 12 and 5."
+  },
+  {
+   "rule": "Arc change: a ship system +1 (each once)",
+   "page": "169",
+   "now": "built",
+   "note": "The book gives no other limit."
+  },
+  {
+   "rule": "Buy an award (cost, condition)",
+   "page": "172",
+   "now": "yours",
+   "note": "Whether an officer earned an award is the GM's; the condition is shown beside it."
+  },
+  {
+   "rule": "Award benefits (once per mission each)",
+   "page": "173",
+   "now": "ask",
+   "note": "Cochrane and Karagite are offered when they apply. The other nine awards are only written on the sheet. Should the roller offer them too?"
+  },
+  {
+   "rule": "Gain Favor: 1, +1 not Starfleet, +1 commands a ship, +2 admiral or ambassador",
+   "page": "172",
+   "now": "said",
+   "note": "The player types the price, 1 to 5; what raises it is listed beside it."
+  },
+  {
+   "rule": "Court martial 5, Demotion 3, Detention 2",
+   "page": "175",
+   "now": "said",
+   "note": "Logged, and the line says the character sits out the next mission."
+  },
+  {
+   "rule": "7. Bold, Cautious, Augmented Ability and Personal Effects can be taken only once in the builder, and Bold/Caut",
+   "page": "",
+   "now": "built",
+   "note": "rules.js TAL_AGAIN, TAL_EXCLUDES, builder.js talCopies."
+  },
+  {
+   "rule": "9. Brak'lul's First Aid re-roll, Mental Discipline and Kolinahr's Stress cost, and Superior Metabolism are tex",
+   "page": "",
+   "now": "built",
+   "note": "aid.js, play.js (buttons on the card and phone)."
+  },
+  {
+   "rule": "Only one other character may assist beside the ship, unless the GM allows more",
+   "page": "178",
+   "now": "built",
+   "note": "rules.js extraAssists: each assistant after the first costs 1."
+  },
+  {
+   "rule": "Regenerate Shields and Warp need Reserve Power; Reroute Power too",
+   "page": "185",
+   "now": "built",
+   "note": "stations.js rerouteOn."
+  },
+  {
+   "rule": "Crew Support equals Scale, modified by talents",
+   "page": "186",
+   "now": "said",
+   "note": "The ship's figure is copied once; the field can be changed."
+  },
+  {
+   "rule": "Federation ships get \"U.S.S.\" prefix; registry NCC or NX",
+   "page": "194",
+   "now": "said",
+   "note": "Other prefixes are typed."
+  },
+  {
+   "rule": "T'Liss (2260)",
+   "page": "208",
+   "now": "built",
+   "note": "rules.js cloakProto."
+  },
+  {
+   "rule": "Special rule: Abundant Personnel (Crew Support doubled, department pools doubled, extra improvement on introduction)",
+   "page": "196",
+   "now": "built",
+   "note": "cast.js: 1 more Crew Support for one more improvement."
+  },
+  {
+   "rule": "Special rule: Compact Vessel (Scale 2, not a small craft, no small craft)",
+   "page": "196",
+   "now": "built",
+   "note": "rules.js frameShip."
+  },
+  {
+   "rule": "Special rule: Polarized Hull Plating (shields = Structure, don't block transporters)",
+   "page": "196",
+   "now": "said",
+   "note": "The rule is on the ship; the app has no transporter action to stop."
+  },
+  {
+   "rule": "Service record: Prototype, Experimental Vessel (+2 refits, assist die complication range 18 to 20)",
+   "page": "216",
+   "now": "built",
+   "note": "rules.js protoAssist."
+  },
+  {
+   "rule": "Adaptive Shield Modulator",
+   "page": "218",
+   "now": "said",
+   "note": "The talent says it; the app has no silent running."
+  },
+  {
+   "rule": "Advanced Medical Ward or Sickbay",
+   "page": "219",
+   "now": "said",
+   "note": "The talent says it: a trait in play."
+  },
+  {
+   "rule": "Expansive Department",
+   "page": "222",
+   "now": "said",
+   "note": "The talent says it."
+  },
+  {
+   "rule": "Extensive Automation",
+   "page": "222",
+   "now": "ask",
+   "note": "The ship acting by itself (1 Threat, its own system and department) is only written on the talent. Should the ship's card have a button for it?"
+  },
+  {
+   "rule": "Extensive Shuttlebays",
+   "page": "223",
+   "now": "said",
+   "note": "The talent says it; the app doesn't count the craft aboard."
+  },
+  {
+   "rule": "High-Intensity Energy Weapons",
+   "page": "223",
+   "now": "said",
+   "note": "A tick in the Fire window; Reroute Power is kept on the ship (c.rerouted)."
+  },
+  {
+   "rule": "Advanced Shields / Transporters etc. needing Reserve Power rerouted",
+   "page": "219 to 223",
+   "now": "built",
+   "note": "roller.js, stations.js rerouteOn."
+  },
+  {
+   "rule": "Dampening (target loses Reserve Power)",
+   "page": "227",
+   "now": "built",
+   "note": "NPC ships keep their own count (powerLeft)."
+  },
+  {
+   "rule": "Area: on a hit, 1 Momentum per extra target in the same zone (Repeatable); may Succeed at Cost",
+   "page": "241",
+   "now": "ask",
+   "note": "After a miss with an Area hand weapon, Succeed at Cost isn't offered (p. 241 allows it). Should the Attack window offer it?"
+  },
+  {
+   "rule": "Cumbersome: cannot attack unless Prepare was taken this turn",
+   "page": "241",
+   "now": "built",
+   "note": "rules.js cumbNote, in the Attack window and on the phone: it needs Prepare this turn. Minor actions aren't counted, so it's said, not stopped."
+  },
+  {
+   "rule": "Intense: extra severity costs 1 Momentum instead of 2 (Repeatable)",
+   "page": "242",
+   "now": "built",
+   "note": "p. 290 gives the +2 limit."
+  },
+  {
+   "rule": "All 17 weapon rows with type, injury, severity, size, qualities, cost",
+   "page": "243",
+   "now": "built",
+   "note": "All 17 match."
+  },
+  {
+   "rule": "Armour gives Protection; reduces the cost of avoiding injuries; one suit at a time",
+   "page": "244",
+   "now": "built",
+   "note": "gear.js and gearpanel.js: one suit or armor worn at a time."
+  },
+  {
+   "rule": "Medical devices: in sickbay, reduce Opportunity by 1 (minimum 0)",
+   "page": "246",
+   "now": "built",
+   "note": "gearpanel.js: In sickbay, medical devices cost 1 less."
+  },
+  {
+   "rule": "Determination: Moment of Inspiration (re-roll any number after rolling)",
+   "page": "255, 262",
+   "now": "said",
+   "note": "The point is spent in the Values window, which the re-roll names."
+  },
+  {
+   "rule": "Opposed tasks: reactive rolls first and sets the Difficulty; active rolls against it",
+   "page": "256",
+   "now": "built",
+   "note": "opposed.js."
+  },
+  {
+   "rule": "Opposed: if the active character fails, the reactive character gains 1 Momentum per success short",
+   "page": "256",
+   "now": "built",
+   "note": "opposed.js, rules.js oppGain."
+  },
+  {
+   "rule": "Complication range 1 to 5 (20, 19-20, ... 16-20)",
+   "page": "258-259",
+   "now": "built",
+   "note": "rules.js MAX_RANGE."
+  },
+  {
+   "rule": "Immediate spends may be paid by adding Threat one for one",
+   "page": "260",
+   "now": "built",
+   "note": "Each Immediate spend with a button takes Threat; the rest use the pool buttons."
+  },
+  {
+   "rule": "Moment of Inspiration, Perfect Opportunity, Special Technique",
+   "page": "262",
+   "now": "built",
+   "note": "play.js stGrant: the talent for the scene."
+  },
+  {
+   "rule": "Gain Determination: challenge a value (cross out, +1 when done, rewrite at mission end)",
+   "page": "263",
+   "now": "said",
+   "note": "The point comes at once; the window says to act against the value."
+  },
+  {
+   "rule": "Immediate Momentum spends can be paid in Threat (1 per Momentum); not other spends",
+   "page": "264",
+   "now": "said",
+   "note": "The owner's rulings name which spends are Immediate; the others take Momentum only."
+  },
+  {
+   "rule": "A complication may reduce Impact by 1 each",
+   "page": "271",
+   "now": "said",
+   "note": "The book sets no floor."
+  },
+  {
+   "rule": "Fatigued: pick one attribute that is shut down; tasks using it fail automatically",
+   "page": "278",
+   "now": "built",
+   "note": "rules.js shutAttr."
+  },
+  {
+   "rule": "Recover Stress with Momentum: 2 Momentum per Stress after a success, to self or ally who can hear, at most 3 per task",
+   "page": "278",
+   "now": "built",
+   "note": "positions.js playerRecover, boot.js: offered after a roll, at most 3."
+  },
+  {
+   "rule": "Cover: a zone or a feature (within Reach) gives Cover, a location trait; ranged attacks against you become opposed",
+   "page": "287",
+   "now": "said",
+   "note": "The Attack window's Opposed tick names cover. Where people stand is the GM's."
+  },
+  {
+   "rule": "Aim: re-roll one d20 on the next Attack this turn",
+   "page": "288",
+   "now": "built",
+   "note": "positions.js: the Aimed tag."
+  },
+  {
+   "rule": "One major action per turn; a second costs 2 Momentum with +1 Difficulty on its task; at most two per round",
+   "page": "289",
+   "now": "built",
+   "note": "roller.js extraMajor, player.js rXMaj, direct.js: once a round."
+  },
+  {
+   "rule": "Assist: a character who has not acted can assist at the moment the other rolls, giving up their later turn",
+   "page": "289, 291",
+   "now": "said",
+   "note": "Their turn is marked with a tap."
+  },
+  {
+   "rule": "First Aid: revive a Defeated character in Reach (Daring + Medicine, Difficulty 2), or treat an Injury (Difficulty equals severity)",
+   "page": "289, 292",
+   "now": "built",
+   "note": "aid.js: revive, treat, heal."
+  },
+  {
+   "rule": "Guard: Insight + Security, Difficulty 0; success adds 1 Difficulty to attacks against you until your next turn; for an ally in Reach Difficulty 1",
+   "page": "289",
+   "now": "built",
+   "note": "positions.js, attack.js attackStance."
+  },
+  {
+   "rule": "Melee: any target within Reach; Ranged: any target you can see",
+   "page": "290",
+   "now": "said",
+   "note": "The Attack window says it. Where people stand is the GM's."
+  },
+  {
+   "rule": "Ranged roll: Control + Security, Difficulty 2; opposed by Control + Security if the target has Cover",
+   "page": "290",
+   "now": "said",
+   "note": "Cover is a tick. Where people stand is the GM's."
+  },
+  {
+   "rule": "Opposed attack won by the target: step out of Reach (melee) or spend 2 Momentum to Counterattack",
+   "page": "290",
+   "now": "built",
+   "note": "attack.js oppWinBox; stepping away is said."
+  },
+  {
+   "rule": "Defeated with a Deadly Injury is Dying: dies at end of scene without medical attention",
+   "page": "292",
+   "now": "yours",
+   "note": "The scene's end names who is Dying; whether they die is the GM's."
+  },
+  {
+   "rule": "Protection reduces Injury severity, to a minimum of 1",
+   "page": "292",
+   "now": "built",
+   "note": "roster.js hitSev."
+  },
+  {
+   "rule": "Disarm: target drops a weapon in Reach; 1 Momentum one-handed, 2 two-handed",
+   "page": "293",
+   "now": "said",
+   "note": "Pick-up is a tap; minor actions aren't counted."
+  },
+  {
+   "rule": "Needs Reserve Power rerouted to engines and the Prepare minor action in combat",
+   "page": "295",
+   "now": "said",
+   "note": "The Warp row says it needs Prepare first. Minor actions aren't counted."
+  },
+  {
+   "rule": "Maneuver major action (Control + Conn, Difficulty 0) generates Momentum for terrain",
+   "page": "297",
+   "now": "said",
+   "note": "The Momentum goes to the pool; crossing the terrain is the GM's."
+  },
+  {
+   "rule": "Attack Pattern: helm may Assist each attack with Control + Conn until next turn; attacks against the ship are 1 easier",
+   "page": "302",
+   "now": "built",
+   "note": "roster.js: ends at the helm's next turn."
+  },
+  {
+   "rule": "Evasive Action: attacks on the ship are opposed by Daring + Conn, assisted by Structure + Conn; winner may move 1 zone; own attacks +1 Difficulty; not with Defensive Fire",
+   "page": "302",
+   "now": "built",
+   "note": "The same; the zone moved is the GM's."
+  },
+  {
+   "rule": "Ram: Attack, Daring + Conn, Difficulty 2, assisted by Engines + Conn; target within Close range; inflicts the ship's collision damage with Intense and suffers the target's",
+   "page": "302",
+   "now": "built",
+   "note": "The owner's ruling."
+  },
+  {
+   "rule": "Reveal: Reason + Science, assisted by Sensors + Science, Difficulty 3; reveals one hidden vessel in Long range; attacks against it +2 Difficulty until it moves",
+   "page": "304",
+   "now": "built",
+   "note": "rules.js canTarget: +2 after a Reveal."
+  },
+  {
+   "rule": "Calibrate Weapons (minor): +1 damage on the next attack",
+   "page": "305",
+   "now": "said",
+   "note": "A tick in the Fire window. Minor actions aren't counted."
+  },
+  {
+   "rule": "Defensive Fire: choose an energy weapon; attacks on the ship are opposed by Daring + Security assisted by Weapons + Security; win and spend 2 Momentum to counterattack; not with Evasive Action",
+   "page": "305",
+   "now": "built",
+   "note": "roster.js: ends at the officer's next turn."
+  },
+  {
+   "rule": "Modulate Shields: not at 0 shields; +2 Resistance until next turn",
+   "page": "305",
+   "now": "built",
+   "note": "stations.js: off at 0 shields; rules.js: ends at the taker's next turn."
+  },
+  {
+   "rule": "Tractor Beam: Control + Security, assisted by Structure + Security, Difficulty 2, target in Close range; target immobilised until it breaks free at Difficulty equal to the beam strength",
+   "page": "305",
+   "now": "built",
+   "note": "stations.js: three ways to break free."
+  },
+  {
+   "rule": "Brace for Impact (1-6): no major action on the next turn of anyone aboard",
+   "page": "308",
+   "now": "said",
+   "note": "Shown on the ship, the phones and the Fire window until that turn is done. Nothing stops another major action."
+  },
+  {
+   "rule": "Shields below half: shaken",
+   "page": "309",
+   "now": "built",
+   "note": "rules.js shipHit."
+  },
+  {
+   "rule": "Collision damage: Scale + half the zones moved first; Devastating and Piercing; the ramming ship also has Intense; each ship takes the other's collision damage",
+   "page": "309",
+   "now": "built",
+   "note": "shipfire.js: rounded up."
+  },
+  {
+   "rule": "A breach is a trait tied to the system hit; it raises Difficulty of tasks or makes some impossible",
+   "page": "310",
+   "now": "yours",
+   "note": "How much a breach matters is the GM's; +1 each is the start."
+  },
+  {
+   "rule": "A system with breaches equal to or above half the ship's Scale is destroyed; tasks it assists fail",
+   "page": "311",
+   "now": "built",
+   "note": "rules.js shipHit, rounded up."
+  },
+  {
+   "rule": "6. Reference only, p. 305: shields raised or lowered and weapons armed (Tactical Prepare) are not tracked, so ",
+   "page": "",
+   "now": "built",
+   "note": "ships.js shieldsDown, cloakLow; Prepare at Tactical (state.js)."
+  },
+  {
+   "rule": "Adversary unspent Momentum adds 1 Threat each",
+   "page": "325",
+   "now": "built",
+   "note": "roller.js momLeft: every NPC roll."
+  },
+  {
+   "rule": "Adversary Threat costs: NPC doing what costs a player Threat pays the same",
+   "page": "326",
+   "now": "said",
+   "note": "The Threat is asked for where a window does the action; the rest is the GM's."
+  },
+  {
+   "rule": "Reinforcements: Minor NPC 1, Notable NPC 2, starship = Scale; arrive at start of a round",
+   "page": "326",
+   "now": "said",
+   "note": "An NPC added from the library costs nothing; the Reinforcement row charges."
+  },
+  {
+   "rule": "Timed challenge: count intervals (about 2 to 3 per key task); each attempt takes 2 intervals; Momentum reduces to 1, complications add intervals; prep also costs time",
+   "page": "333",
+   "now": "built",
+   "note": "tracker.js: the buttons take the Momentum or Threat."
+  },
+  {
+   "rule": "8. Threat-to-Difficulty ordering (raise before bought dice) is not enforced or prompted (p. 320).",
+   "page": "",
+   "now": "said",
+   "note": "A GM page entry. What was agreed out loud first can't be seen by the app."
+  },
+  {
+   "rule": "NPCs have no Determination",
+   "page": "346",
+   "now": "built",
+   "note": "NPC cards have none."
+  },
+  {
+   "rule": "Energy Based",
+   "page": "350",
+   "now": "said",
+   "note": "On the NPC's rule. The +2 is against one kind of energy, which the GM knows."
+  },
+  {
+   "rule": "Immune to X (cold, disease, fear, heat, pain, poison, vacuum)",
+   "page": "351",
+   "now": "built",
+   "note": "roster.js hit window: No effect for Immune to Pain and Jem'Hadar. Immune to Disease is in data/abilities.json."
+  },
+  {
+   "rule": "Initiative X",
+   "page": "351",
+   "now": "built",
+   "note": "roster.js: X turns a round."
+  },
+  {
+   "rule": "D7 Battlecruiser",
+   "page": "364",
+   "now": "built",
+   "note": "rules.js and stations.js: Cloaking Device."
+  }
+ ]
+}

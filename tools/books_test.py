@@ -106,6 +106,27 @@ if r.returncode: fails.append("player text: " + (r.stdout.strip() or r.stderr.st
 r = subprocess.run(["python3", "-I", "tools/recheck/stamps.py", "changed"], cwd=ROOT, capture_output=True, text=True)
 for l in r.stdout.splitlines():
     if "changed since" in l and not re.search(r"\b0 changed since", l): warns.append("since the last book check: " + l.strip())
+# a rule noted as not enforced, checked, tracked or automated needs a decision (docs/rules/limits.json), so none is left in a file unseen:
+# the builder's locks on talents sat in docs/core-coverage.md for a month (2027-01). Fix it, or ask the owner; don't only write it down
+LIM = J("docs/rules/limits.json")["rules"]; have = {(x["rule"], x["page"]) for x in LIM}; seen = set()
+NOT_DONE = re.compile(r"not enforced|not checked|isn't enforced|isn't checked|not tracked|not automated|nothing checks|see notes|no check", re.I)
+for n, l in enumerate(open(os.path.join(ROOT, "docs/core-coverage.md"), encoding="utf8"), 1):
+    l = l.rstrip("\n")
+    if n <= 60 or not NOT_DONE.search(l) or not (l.startswith("|") or re.match(r"\d+\. ", l)): continue
+    c = [x.strip() for x in l.strip("|").split("|")] if l.startswith("|") else [re.sub(r"\s+", " ", l)[:110], ""]
+    k = (c[0], c[1] if len(c) > 1 else ""); seen.add(k)
+    if k not in have: fails.append(f"docs/core-coverage.md:{n}: no decision in docs/rules/limits.json for: {k[0][:90]}")
+for k in have - seen: fails.append("limits.json: no such row in docs/core-coverage.md: " + k[0][:90])
+SRC_ALL = "".join(open(os.path.join(ROOT, "src", f), encoding="utf8").read() for f in os.listdir(os.path.join(ROOT, "src")) if f.endswith(".js"))
+for x in LIM:
+    if x["now"] not in ("built", "said", "yours", "ask") or not x["note"]: fails.append("limits.json: no decision for " + x["rule"][:90])
+    if x["now"] == "ask" and "?" not in x["note"]: fails.append("limits.json: an ask needs the question: " + x["rule"][:90])
+    for f in re.findall(r"\b([a-z]+\.js)\b", x["note"]):
+        if not os.path.exists(os.path.join(ROOT, "src", f)): fails.append(f"limits.json: {f} doesn't exist ({x['rule'][:60]})")
+    for w in re.findall(r"\b(?:[a-z]+[A-Z]\w*|[A-Z]+_[A-Z]+)\b", x["note"]):
+        if w not in SRC_ALL: fails.append(f"limits.json: '{w}' is not in src ({x['rule'][:60]})")
+ask = [x for x in LIM if x["now"] == "ask"]
+if ask: warns.append(f"{len(ask)} rules wait for the owner's answer: " + "; ".join(x["rule"][:50] for x in ask))
 for w in warns: print("  warn:", w)
 for f in fails: print("  FAIL:", f)
 print(f"BOOKS {'OK' if not fails else 'FAILED'}: {len(R)} rulings, {len(I)} book issues, {len(fails)} failures, {len(warns)} warnings")
