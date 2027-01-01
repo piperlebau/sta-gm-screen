@@ -18,6 +18,8 @@ const STEPS = [
   ["per", "7c Personal"],
   ["done", "Done"]
 ];
+// a step's name without its number
+const stepName = k => STEPS.find(s => s[0] === k)[1].replace(/^\d+\w?\s/, "");
 const KEY = "sta.lifepath.draft";
 let d = load(),
   step = d.step || "start";
@@ -105,7 +107,7 @@ const EV_GROUPS = [
   ["After the TNG era, 2384 to 2387 (ask your GM)", x => x.book === "c24" && x.era === "after"]
 ];
 const fromBook = (list, book) => list.filter(x => (x.book || "core") === book);
-const bookHead = '<h3 class="eraHead">From the 24th Century Campaign Guide <span class="sub">(choose instead of rolling)</span></h3>';
+const bookHead = '<h3 class="eraHead">From the 24th Century Campaign Guide: pick, never rolled</h3>';
 function idb(mode, fn) {
   return new Promise((res, rej) => {
     const o = indexedDB.open("sta-builder-books", 1);
@@ -206,9 +208,11 @@ const pg = (p, book) =>
 const spBook = s => (s && s.book === "core" ? "core" : "species");
 // grouped by the era each species is first seen on screen (data/species_era.json, from Memory Alpha; ruling R155). With a
 // campaign era, species not yet seen by then stay hidden unless asked for, searched for, or already chosen.
-const ERAS = CAMP_ERAS.map(e => [e.id, "First seen: " + e.name + " (" + e.detail + ")"]).concat([["", "Not seen on screen"]]);
+const ERAS = CAMP_ERAS.map(e => [e.id, e.id === "ent" ? "First seen in the 22nd century (Enterprise)" : "First seen in the " + e.name.replace("Late", "late") + " (" + e.detail + ")"]).concat([["", "Not seen on screen"]]);
 const spEra = () => campEra(camp);
 const spVisible = (s, q, all) =>
+  (s.id === d.species.id || !d.species.up || spBonus(s).fixed.concat(spBonus(s).from).includes(d.species.up)) && spShown(s, q, all);
+const spShown = (s, q, all) =>
   camp && camp.species
     ? (spAllowed(s) || s.id === d.species.id) && (!q || s.name.toLowerCase().includes(q))
     : q
@@ -226,11 +230,20 @@ const pick = (key, val, on, label, dis) =>
   html`<button type="button" class="pick" data-set="${raw(key)}" data-val="${val}" aria-pressed="${String(!!on)}"${dis ? " disabled" : ""}>
     ${label || cap(val)}</button>`;
 const opt = (key, o, on, extra) =>
-  html`<button type="button" class="opt" data-set="${raw(key)}" data-val="${o.id}" aria-pressed="${String(!!on)}"><b>
-    ${o.name}${o.roll ? html` <span class="sub" style="display:inline">${Array.isArray(o.roll) ? raw(o.roll.join("–")) : raw(o.roll)}</span>` : ""}
-    </b><span class="sub">${o.summary || ""}</span>${raw(extra || "")}</button>`;
+  html`<button type="button" class="opt${o.roll ? " die" : ""}" data-set="${raw(key)}" data-val="${o.id}" aria-pressed="${String(!!on)}">${o.roll ? html`<span class="num">${Array.isArray(o.roll) ? raw(o.roll.join("–")) : raw(o.roll)}</span>` : ""}<b>${o.name}</b><span class="sub">${o.summary || ""}</span>${raw(extra || "")}</button>`;
+// what a pick gives, in words: "+1 Control, Daring and Presence"
+const words = (l, and) => l.map(cap).join(", ").replace(/, ([^,]*)$/, " " + and + " $1");
+const gain = t => html`<span class="gain">${t}</span>`;
+const spGain = s => {
+  const b = spBonus(s);
+  return b.choose === 3 ? "+1 to any three attributes" : "+1 " + (b.choose ? words(b.fixed, "and") + ", and " + words(b.from, "or") : words(b.fixed, "and"));
+};
+const envGain = (e, sp) => {
+  const a = e.attr.special === "otherSpecies" ? "+1 to an attribute that species raises" : e.attr.special ? (sp && envAttrOpts(e, sp).length ? "+1 " + words(envAttrOpts(e, sp), "or") : "+1 to an attribute your species raises") : "+1 " + words(e.attr, "or");
+  return [a, e.dept.length === 6 ? "+1 to any department" : "+1 " + words(e.dept, "or")];
+};
 // the last row of a d20 table that ends in "Roll Again or Choose"
-const again = (roll, what) => html`<p class="optLast"><b>${raw(roll)}</b> ${what || ""}Roll again or choose</p>`;
+const again = (roll, what) => html`<p class="optLast die"><span class="num">${raw(roll)}</span>${what || ""}Roll again or choose</p>`;
 const txt = (key, label, val, ph, hint) =>
   html`<label for="t-${raw(key)}">${label}</label>
     <input type="text" id="t-${raw(key)}" data-text="${raw(key)}" value="${val || ""}" placeholder="${ph || ""}" maxlength="120">
@@ -270,21 +283,22 @@ const MEAN = {
   science: "Research, sensors and scientific knowledge.",
   security: "Combat, tactics, investigation and protection."
 };
-const MEANINGS = html`<details class="sheet"><summary>What the attributes and departments mean</summary>
+const MEANINGS = html`<details><summary>What the attributes and departments mean</summary>
   <p class="sub">Every roll uses one attribute (how you act) plus one department (what you know). Both are added together into the number you roll under.</p>
   <p><b>Attributes</b></p>${A.map(a => html`<p class="sub"><b>${cap(a)}:</b> ${raw(MEAN[a])}</p>`)}<p><b>Departments</b></p>
   ${D.map(x => html`<p class="sub"><b>${cap(x)}:</b> ${raw(MEAN[x])}</p>`)}</details>`;
 // ---- the steps
 function sheetBox(r) {
+  return html`<details class="sheet" open><summary>Your character</summary>${sheetIn(r)}</details>`;
+}
+function sheetIn(r) {
   const cell = (k, v, base, bad) =>
     html`<span class="${bad ? "bad" : v > base ? "up" : ""}" title="${(r.src[base === 7 ? "at" : "dp"][k] || []).join(", ")}"><span>
       ${cap(k)}</span><b>${raw(v)}</b></span>`;
-  return html`<details class="sheet"${innerWidth > 700 ? " open" : ""}><summary>Your character so far</summary>
-    <p class="sub">Attributes start at 7 and departments at 1. Raised ones are highlighted.</p><div class="grid6">
+  return html`<p class="sub">Attributes start at 7 and departments at 1. The marked ones have gone up.</p><div class="grid6">
     ${A.map(a => cell(a, r.at[a], 7, r.at[a] > r.aMax))}</div><div class="grid6">${D.map(x => cell(x, r.dp[x], 1, r.dp[x] > r.dMax))}</div>
     <p class="sub">Attributes total ${raw(r.totA)} of ${raw(F.attrTotal)}, departments ${raw(r.totD)} of ${raw(F.deptTotal)}. Stress ${raw(r.stress)}${r.stressFrom !== "fitness" ? raw(" (from " + cap(r.stressFrom) + ")") : ""}.</p>
-    ${r.traits.filter(Boolean).length ? html`<p class="sub">Traits: ${r.traits.filter(Boolean).join(", ")}</p>` : ""}${r.focuses.filter(Boolean).length ? html`<p class="sub">Focuses: ${r.focuses.filter(Boolean).join(", ")}</p>` : ""}${r.values.filter(Boolean).length ? html`<p class="sub">Values: ${r.values.filter(Boolean).join("; ")}</p>` : ""}
-    </details>`;
+    ${r.traits.filter(Boolean).length ? html`<p class="sub">Traits: ${r.traits.filter(Boolean).join(", ")}</p>` : ""}${r.focuses.filter(Boolean).length ? html`<p class="sub">Focuses: ${r.focuses.filter(Boolean).join(", ")}</p>` : ""}${r.values.filter(Boolean).length ? html`<p class="sub">Values: ${r.values.filter(Boolean).join("; ")}</p>` : ""}`;
 }
 function rollBtn(what, label) {
   return html`<button type="button" class="btn" data-roll="${raw(what)}">${label || "Roll a d20"}</button>`;
@@ -313,13 +327,12 @@ const VIEWS = {
       sp = r.species,
       b = spBonus(sp),
       q = (d.species.q || "").toLowerCase(),
-      all = !!d.species.all;
+      all = !!d.species.all,
+      got = spAttrs(sp, d.species.pick);
     const panel = sp
-      ? html`<div class="sheet" id="spPanel"><b>${sp.name}</b> ${pg(sp.page, spBook(sp))}
-        <p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}.</p>
-        ${sp.ability ? abilityHtml({name: sp.ability.name, ability: true}, {kind: "pc", species: sp.name}) : ""}${grantsHtml("species.tele", sp, d.species.tele)}${implantsHtml("species", sp)}${mixHtml("species.mix", sp, d.species.mix)}${sp.seen && sp.seen.length ? html`<p class="sub">On screen in: ${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""} (Memory Alpha)</p>` : ""}${
+      ? html`<div id="spPanel"><dl class="facts"><dt>Trait</dt><dd>${sp.trait || sp.name}</dd><dt>Attributes</dt><dd>${got.length ? got.map(a => cap(a) + " " + r.at[a]).join(", ") : "Choose three below"}</dd></dl>${
           b.choose
-            ? html`<p><b>Choose ${raw(b.choose)}:</b></p><div class="row">${b.from.map(a =>
+            ? html`<p>Choose ${raw(b.choose === 3 ? "three" : "one")} to raise by 1:</p><div class="row">${b.from.map(a =>
                 pick(
                   "species.pick",
                   a,
@@ -329,20 +342,17 @@ const VIEWS = {
                 )
               )}</div>`
             : ""
-        }</div>`
+        }${sp.ability ? abilityHtml({name: sp.ability.name, ability: true}, {kind: "pc", species: sp.name}) : ""}${grantsHtml("species.tele", sp, d.species.tele)}${implantsHtml("species", sp)}${mixHtml("species.mix", sp, d.species.mix)}<dl class="facts">${
+          sp.seen && sp.seen.length ? html`<dt>On screen</dt><dd><details><summary>${raw(sp.seen.length)} series and films</summary>${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""}</details></dd>` : ""
+        }<dt>Book</dt><dd>${BOOKS[spBook(sp)]} ${pg(sp.page, spBook(sp))}</dd></dl></div>`
       : "";
     const item = s => {
       const hide = !spVisible(s, q, all);
       return (
-        String(
-          opt(
-            "species.id",
-            {id: s.id, name: s.name, summary: s.summary},
-            s.id === d.species.id,
-            html`<span class="sub">${s.attributes}, ${s.book === "core" ? "Core" : "Species Sourcebook"}</span>
-            ${s.seen && s.seen.length ? html`<span class="sub eraTag">Seen in ${s.seen.join(", ")}</span>` : ""}`
-          )
-        ).replace("<button ", html`<button data-era="${raw(s.eraFrom)}"${hide ? " hidden" : ""} `) + (s.id === d.species.id ? panel : "")
+        String(opt("species.id", {id: s.id, name: s.name, summary: s.summary}, s.id === d.species.id, gain(spGain(s)))).replace(
+          "<button ",
+          html`<button data-era="${raw(s.eraFrom)}"${hide ? " hidden" : ""} `
+        ) + (s.id === d.species.id ? panel : "")
       );
     };
     const list = ERAS.map(([era, label]) => {
@@ -350,48 +360,48 @@ const VIEWS = {
       return html`<h3 class="eraHead" data-erah="${raw(era)}"${L.some(s => spVisible(s, q, all)) ? "" : " hidden"}>${raw(label)}</h3>
         ${raw(L.map(item).join(""))}`;
     }).join("");
-    return html`<h2>Step 1: Species</h2>
-      <p>Start at 7 in every attribute and 1 in every department. Your species gives a trait, +1 to three attributes, and a Species Ability. ${pg(99)}
-      </p>${raw(MEANINGS)}<p class="sub">Species are grouped by the era they are first seen on screen; one seen earlier can appear in any later era. The Species Sourcebook says any species can appear in any era if your group agrees ${pg(4, "species")}.</p>
+    return html`<h2>Species</h2>
+      <p>Pick one. It gives you a trait, an ability and +1 to three attributes. ${pg(99)}</p>
+      <div class="find"><div><label for="t-spq">Find a species</label><input type="text" id="t-spq" data-text="species.q" value="${d.species.q || ""}" placeholder="Name"></div>
+      <div><label for="s-up">Attribute it raises</label><select id="s-up" data-sel="species.up"><option value="">Any</option>${A.map(a => html`<option value="${raw(a)}"${a === d.species.up ? " selected" : ""}>${cap(a)}</option>`)}</select></div></div>
       ${camp && camp.species ? html`<p class="ok">Your GM's campaign allows ${raw(SPECIES.filter(spAllowed).length)} species.</p>` : spEra() ? html`<label class="chk"><input type="checkbox" data-spall="1"${all ? " checked" : ""}> Show species first seen after ${raw(eraName(spEra()))} (ask your GM)</label>` : ""}
-      <label for="t-spq">Find a species</label>
-      <input type="text" id="t-spq" data-text="species.q" value="${d.species.q || ""}" placeholder="Type a name (searches every era)">
-      <div class="opts" id="spList">${raw(list)}</div>`;
+      <div class="opts" id="spList">${raw(list)}</div><p id="spNone"${SPECIES.some(s => spVisible(s, q, all)) ? " hidden" : ""}>No species match.</p>
+      <div class="helps">${raw(MEANINGS)}<details><summary>About the eras</summary><p>Species are listed by the era they are first seen in on screen (from Memory Alpha). Any species can appear in any era if your group agrees ${pg(4, "species")}.</p></details></div>`;
   },
   env() {
     const r = derive(),
       e = LP.environments.find(x => x.id === d.env.id),
       sp = r.species;
-    let h = html`<h2>Step 2: Environment</h2><p>Where you grew up. You gain a value, +1 to an attribute and +1 to a department. ${pg(115)}
-      </p><div class="row">${rollBtn("env")}<span id="rollOut" class="sub" aria-live="polite">${d.env.rolled || ""}</span></div>
-      <div class="opts">${fromBook(LP.environments, "core").map(x => opt("env.id", x, x.id === d.env.id))}${again("19–20")}</div>${
+    let h = html`<h2>Environment</h2><p>Pick where you grew up, or roll. It gives you a value, +1 to an attribute and +1 to a department. ${pg(115)}
+      </p><div class="row">${rollBtn("env")}<span id="rollOut" aria-live="polite">${d.env.rolled || ""}</span></div>
+      <div class="opts">${fromBook(LP.environments, "core").map(x => opt("env.id", x, x.id === d.env.id, envGain(x, sp).map(gain).join("")))}${again("19–20")}</div>${
         fromBook(LP.environments, "c24").filter(x => envAllowed(x) || x.id === d.env.id).length
           ? html`${raw(bookHead)}<p class="sub">Specific worlds, open to any species. ${pg(8, "c24")}</p><div class="opts">${fromBook(
               LP.environments,
               "c24"
             )
               .filter(x => envAllowed(x) || x.id === d.env.id)
-              .map(x => opt("env.id", x, x.id === d.env.id))}</div>`
+              .map(x => opt("env.id", x, x.id === d.env.id, envGain(x, sp).map(gain).join("")))}</div>`
           : ""
       }`;
     if (e) {
-      h += html`<h3>${e.name} ${pg(e.page, e.book)}</h3>`;
+      h += html`<h3 class="sr">${e.name}</h3>`;
       if (e.attr.special === "otherSpecies")
         h += html`<label for="envOther">The species that raised you</label><select id="envOther" data-sel="env.other">
           <option value="">Choose</option>
           ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => (s.eraFrom || "") === era && (!sp || s.id !== sp.id)).map(s => html`<option value="${raw(s.id)}"${s.id === d.env.other ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}
           </select>`;
       const ao = envAttrOpts(e, sp);
-      h += html`<p>Attribute +1:</p><div class="row">
+      h += html`<p>+1 to an attribute:</p><div class="row">
         ${ao.length ? ao.map(a => pick("env.attr", a, d.env.attr === a)) : html`<span class="sub">${e.attr.special === "speciesAttr" ? "Pick your species first." : "Pick a species above first."}</span>`}</div>`;
-      h += html`<p>Department +1:</p><div class="row">${e.dept.map(x => pick("env.dept", x, d.env.dept === x))}</div>`;
-      h += txt("env.value", "Value (you can leave this for later)", d.env.value, "", "It reflects the place and culture you grew up in.") + egVal("env");
+      h += html`<p>+1 to a department:</p><div class="row">${e.dept.map(x => pick("env.dept", x, d.env.dept === x))}</div>`;
+      h += txt("env.value", "Value (you can leave this for later)", d.env.value, "", "It should reflect the place and culture you grew up in.") + egVal("env") + html`<dl class="facts"><dt>Book</dt><dd>${BOOKS[e.book || "core"]} ${pg(e.page, e.book)}</dd></dl>`;
     }
     return h;
   },
   upb() {
     const u = LP.upbringings.find(x => x.id === d.upb.id);
-    let h = html`<h2>Step 3: Upbringing</h2>
+    let h = html`<h2>Upbringing</h2>
       <p>Your family, education and early influences, and whether you accepted them or rebelled. 3 attribute points, +1 department, a focus and a talent. ${pg(117)}
       </p><div class="row">${rollBtn("upb")}<span id="rollOut" class="sub" aria-live="polite">${d.upb.rolled || ""}</span></div>
       <div class="opts">${LP.upbringings.map(x => opt("upb.id", x, x.id === d.upb.id))}${again("19–20")}</div>`;
@@ -407,14 +417,14 @@ const VIEWS = {
         <b>Rebelled: ${raw(bon(u.rebel))}</b><span class="sub">${u.rebelText}</span></button></div><p>Department +1:</p><div class="row">
         ${u.dept.map(x => pick("upb.dept", x, d.upb.dept === x))}</div>
         ${txt("upb.focus", "Focus", d.upb.focus, "Something related to how you grew up")}${sugg("upb.focus", u.focuses)}
-        <p class="sub">You also gain a talent. You pick all your talents in Step 7, once your numbers are final.</p>`;
+        <p class="sub">You also gain a talent. You pick all your talents in the Talents step, at the end, once your numbers are final.</p>`;
     }
     return h;
   },
   car() {
     const c = LP.careers.find(x => x.id === d.car.id),
       r = derive();
-    let h = html`<h2>Step 4: Career Path</h2>
+    let h = html`<h2>Career Path</h2>
       <p>Your training and profession: a trait, a value, 3 attribute points, +2 to a major department and +1 to two others, three focuses and a talent. ${pg(120)}
       </p><div class="row">${rollBtn("car", d.car.trackDue ? "Roll the track" : "")}<span id="rollOut" class="sub" aria-live="polite">${d.car.rolled || ""}</span></div>
       <div class="opts">${fromBook(LP.careers, "core").map(x => opt("car.id", x, x.id === d.car.id, trackOf(x)))}${again("19–20", "on the track roll: ")}</div>${
@@ -445,24 +455,24 @@ const VIEWS = {
         )}</div>${c.cap4 ? html`<p class="sub">No department may go above 4 at this step.</p>` : ""}${c.swap ? html`<details${d.car.swapFrom ? " open" : ""}><summary class="sub" style="cursor:pointer;min-height:32px">Optional: move a point between departments</summary><p class="sub">Lower one department you didn't raise in this step by 1, and add it to one you didn't raise either.</p><p>Take 1 from:</p><div class="row">${D.filter(x => x !== d.car.major && !(d.car.minors || []).includes(x)).map(x => pick("car.swapFrom", x, d.car.swapFrom === x))}</div><p>Give it to:</p><div class="row">${D.filter(x => x !== d.car.major && !(d.car.minors || []).includes(x) && x !== d.car.swapFrom).map(x => pick("car.swapTo", x, d.car.swapTo === x))}</div></details>` : ""}
         <h3>Three focuses</h3><p class="sub">At least one should fit this career.</p>
         ${[0, 1, 2].map(i => txt("car.focuses." + i, "Focus " + (i + 1), (d.car.focuses || [])[i], ""))}${sugg("car.focuses", c.focuses)}
-        <p class="sub">You also gain a talent, picked in Step 7.</p>`;
+        <p class="sub">You also gain a talent, picked in the Talents step, at the end.</p>`;
     }
     return h;
   },
   exp() {
     const e = LP.experience.find(x => x.id === d.exp.id);
-    let h = html`<h2>Step 5: Experience</h2>
+    let h = html`<h2>Experience</h2>
       <p>How far along your career you are. You gain a value and a talent. Choose this rather than rolling. ${pg(127)}</p><div class="opts">
       ${LP.experience.map(x => opt("exp.id", x, x.id === d.exp.id))}</div>`;
     if (e) {
       const t = LP.experienceTalents.find(x => x.id === e.talent);
       h += html`<h3>${e.name} ${pg(e.page)}</h3>
-        ${txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value)}${egVal("exp")}${t ? abilityHtml({name: t.name}, {kind: "pc"}) : html`<p class="sub">Talent: any one you qualify for, picked in Step 7.</p>`}${e.id === "novice" ? html`<p>Untapped Potential attribute:</p><div class="row">${A.map(a => pick("exp.untapped", a, d.exp.untapped === a))}</div>` : ""}`;
+        ${txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value)}${egVal("exp")}${t ? abilityHtml({name: t.name}, {kind: "pc"}) : html`<p class="sub">Talent: any one you qualify for, picked in the Talents step, at the end.</p>`}${e.id === "novice" ? html`<p>Untapped Potential attribute:</p><div class="row">${A.map(a => pick("exp.untapped", a, d.exp.untapped === a))}</div>` : ""}`;
     }
     return h;
   },
   ev() {
-    let h = html`<h2>Step 6: Career Events</h2>
+    let h = html`<h2>Career Events</h2>
       <p>Two turning points in your career. Each gives +1 to an attribute, +1 to a department and a focus, and sometimes an optional trait. ${pg(128)}
       </p>${camp && camp.history === false ? "" : html`<p class="sub">You can also pick a real moment in 24th-century history instead (24th Century Campaign Guide ${pg(13, "c24")}). Those are chosen, never rolled.</p>`}${
         camp && camp.year && camp.history !== false
@@ -526,7 +536,7 @@ const VIEWS = {
     const r = derive(),
       fa = r.fixA,
       fd = r.fixD;
-    let h = html`<h2>Step 7a: Limits</h2>
+    let h = html`<h2>Limits</h2>
       <p>A final value, numbers brought within the limits, then +1 to two attributes and two departments. Talents and personal details come next. ${pg(132)}</p>`;
     h +=
       txt("fin.value", "Final value", d.fin.value, "", "It can come from a career event, or be a bond with someone in the crew, an organization or a culture.") +
@@ -574,19 +584,18 @@ const VIEWS = {
   },
   tal() {
     const r = derive();
-    let h = html`<h2>Step 7b: Talents and focuses</h2><p>A finished character has six focuses and four talents. ${pg(132)}</p>`;
+    let h = html`<h2>Talents</h2><p>You finish with six focuses and four talents. ${pg(132)}</p>`;
     const nf = r.focuses.filter(Boolean).length - (d.fin.focuses || []).filter(Boolean).length;
     if (nf < r.focusNeed)
       h += html`<h3>Focuses</h3><p>You need ${raw(r.focusNeed - nf)} more${r.focusNeed > F.focuses ? html` (six, plus ${raw(r.focusNeed - F.focuses)} from your species, talents or role, p. 132)` : ""}:</p>
         ${raw(Array.from({length: r.focusNeed - nf}, (_, i) => txt("fin.focuses." + i, "Focus " + (nf + i + 1), (d.fin.focuses || [])[i], "")).join(""))}`;
-    h += html`<h3>Talents</h3>
-      ${r.talentsAuto.length ? html`<p class="sub">From Experience: ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(", ")}.</p>` : ""}
-      <p>Choose ${raw(r.talentNeed)} (${raw((d.fin.talents || []).length)} chosen). Ones you qualify for come first.</p>${talentList(r)}`;
+    h += html`${nf < r.focusNeed ? html`<h3>Talents</h3>` : ""}
+      <p>Pick ${raw(r.talentNeed)}. You have ${raw((d.fin.talents || []).length)} of ${raw(r.talentNeed)}.${r.talentsAuto.length ? html` You also have ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(" and ")}, from your Experience step.` : ""}</p>${(d.fin.talents || []).length >= r.talentNeed ? html`<p class="ok">You have them all. Untick one to take a different one.</p>` : ""}${talentList(r)}`;
     return h;
   },
   per() {
     const r = derive();
-    let h = html`<h2>Step 7c: Personal details</h2>
+    let h = html`<h2>Personal details</h2>
       <p>Who your character is. Role and rank are often decided with the rest of the group. ${pg(132)}</p>`;
     h += html`${txt("fin.name", "Name", d.fin.name, "")}${txt("fin.pronouns", "Pronouns", d.fin.pronouns, "")}${txt("fin.age", "Age (optional)", d.fin.age, "", camp && camp.year ? "In " + camp.year + ", your GM's campaign year." : "")}${txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "")}${egs(LP.examples.pastimes.list, LP.examples.pastimes.page)}
       <label for="role">Role (often decided with the group)</label><select id="role" data-sel="fin.role">
@@ -745,24 +754,29 @@ function talCopies(scope, t, chosen, need, focuses) {
     n => html`<div class="tal"><label><input type="checkbox" ${raw(attr)}="${n}" checked><span><b>${t.name}</b>, again</span></label>${raw(talChoiceHtml(scope, n, focuses))}</div>`
   )}${chosen.length < need ? html`<p><button type="button" class="btn" data-act="talAgain" data-scope="${scope}" data-n="${t.name}">Take ${talBase(t.name).replace(/\s*\(X\)$/, "")} again</button></p>` : ""}`;
 }
+const talCat = t => (/^Species \(/.test(t.category || "") ? t.category.slice(9, -1) : t.category || "General");
+// what a talent does, and what it needs
+const tells = (t, why) => html`${abBody(abilityOf({name: t.name}))}${t.requirement || why ? html`<span class="alert">${t.requirement ? "Needs " + t.requirement + ". " : ""}${why}</span>` : ""}`;
 function talentList(r) {
   const chosen = d.fin.talents || [],
-    pool = talentPool(r).map(t => Object.assign(t, {chk: talCheck(t, chosen, r)}));
-  pool.sort(
-    (a, b) =>
-      chosen.includes(b.name) - chosen.includes(a.name) ||
-      b.chk.ok - a.chk.ok ||
-      String(a.category).localeCompare(b.category) ||
-      a.name.localeCompare(b.name)
-  );
-  const tq = (d.fin.tq || "").toLowerCase();
-  return html`<label for="t-tq">Find a talent</label>
-    <input type="text" id="t-tq" data-text="fin.tq" value="${d.fin.tq || ""}" placeholder="Name, department or a word in it"><div id="talList">${pool
-      .filter(t => !tq || chosen.includes(t.name) || (t.name + " " + t.category + " " + (t.text || "")).toLowerCase().includes(tq))
-      .map(t => {
-        const on = chosen.includes(t.name);
-        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= r.talentNeed || t.chk.excl) ? " disabled" : ""}><span><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}${t.requirement ? html` <span class="sub">Needs ${t.requirement}</span>` : ""}</span>${abBody(abilityOf({name: t.name}))}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}</span>`}</span></label>${on ? raw(talChoiceHtml("fin", t.name, r.focuses)) : ""}</div>${talCopies("fin", t, chosen, r.talentNeed, r.focuses)}`;
-      })}</div>`;
+    pool = talentPool(r).map(t => Object.assign(t, {chk: talCheck(t, chosen, r)})),
+    tq = (d.fin.tq || "").toLowerCase(),
+    cats = [...new Set(pool.map(talCat))].sort((a, b) => (b === "General") - (a === "General") || D.includes(b.toLowerCase()) - D.includes(a.toLowerCase()) || a.localeCompare(b)),
+    cat = cats.includes(d.fin.tcat) ? d.fin.tcat : "";
+  const row = t => {
+    const on = chosen.includes(t.name);
+    const why = t.chk.ok ? "" : t.chk.excl ? "You can't take it with " + t.chk.excl + "." : t.chk.gm ? "Ask your GM first." : "";
+    return html`<div class="tal${on ? " got" : ""}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= r.talentNeed || t.chk.excl) ? " disabled" : ""}><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}</span>${on ? "" : tells(t, why)}</span></label>${on ? html`${raw(talChoiceHtml("fin", t.name, r.focuses))}<details><summary>What it does</summary>${tells(t, why)}</details>` : ""}</div>${talCopies("fin", t, chosen, r.talentNeed, r.focuses)}`;
+  };
+  const has = pool.filter(t => chosen.includes(t.name)),
+    rest = pool.filter(t => !chosen.includes(t.name) && (!cat || talCat(t) === cat) && (!tq || (t.name + " " + t.category + " " + (t.text || "")).toLowerCase().includes(tq))),
+    can = rest.filter(t => t.chk.ok || t.chk.gm),
+    not = rest.filter(t => !t.chk.ok && !t.chk.gm),
+    group = L => cats.map(c => [c, L.filter(t => talCat(t) === c).sort((a, b) => a.name.localeCompare(b.name))]).filter(x => x[1].length).map(([c, l]) => html`<h3 class="eraHead">${c}</h3>${l.map(row)}`);
+  return html`<div id="talGot">${has.map(row)}</div><div class="find"><div><label for="t-tq">Find a talent</label>
+    <input type="text" id="t-tq" data-text="fin.tq" value="${d.fin.tq || ""}" placeholder="Name or word"></div>
+    <div><label for="s-tcat">Kind</label><select id="s-tcat" data-sel="fin.tcat"><option value="">All of them</option>${cats.map(c => html`<option${c === cat ? " selected" : ""}>${c}</option>`)}</select></div></div>
+    <div id="talList">${group(can)}${can.length ? "" : html`<p>None you can take match.</p>`}${not.length ? html`<details class="cant"${tq && !can.length ? " open" : ""}><summary>${raw(not.length)} you can't take yet</summary>${group(not)}</details>` : ""}</div>`;
 }
 // starting gear (Core p. 141; gear.js): from the role, rank, career and its major department, plus talents
     // and species abilities that make an item standard issue
@@ -1031,6 +1045,7 @@ function refresh() {
       end.innerHTML = want;
       end.dataset.was = want;
     }
+    $("#mine").hidden = true;
     $("#back").disabled = false;
     return save();
   }
@@ -1040,15 +1055,17 @@ function refresh() {
   // each step the player has reached says how much is left on it
   $("#steps").innerHTML = STEPS.map(([k, n], j) => {
     const left = j > 0 && j < STEPS.length - 1 && j <= i && r.issues[k] ? r.issues[k].length : 0;
-    return html`<button type="button" role="tab" data-go="${k}" aria-selected="${String(k === step)}" class="${k === step ? "on" : j < i || (j > 0 && j < STEPS.length - 1 && !r.issues[k]) ? "done" : ""}">
-        ${n}${left ? html`<span class="todo">${raw(left)} to do</span>` : ""}</button>`;
+    return html`<button type="button" role="tab" data-go="${k}" aria-selected="${String(k === step)}" class="${k === step ? "on" : j > 0 && j < STEPS.length - 1 && !r.issues[k] ? "done" : ""}">
+        <span>${n.replace(/^\d+\w?\s/, "")}</span>${left ? html`<span class="todo">${raw(left)} to do</span>` : ""}</button>`;
   }).join("");
   $("#status").innerHTML = ["start", "done"].includes(step)
     ? ""
-    : html`${r.issues[step] ? html`<div class="alert">${r.issues[step].join(" ")}</div>` : html`<div class="ok">This step is complete.</div>`}${sheetBox(r)}`;
+    : html`${r.issues[step] ? html`<div class="alert">Left on this step: ${r.issues[step].join(" ")}</div>` : html`<div class="ok">This step is done.</div>`}${sheetBox(r)}`;
   if (open !== null && $("#status details.sheet")) $("#status details.sheet").open = open;
+  $("#mine").hidden = ["start", "done"].includes(step);
+  $("#mine .in").innerHTML = sheetIn(r);
   $("#back").disabled = i === 0;
-  $("#next").textContent = step === "per" ? "Review" : step === "done" ? (atTable ? "Player page" : "Back to start") : "Next";
+  $("#next").textContent = step === "per" ? "Review" : step === "done" ? (atTable ? "Player page" : "Back to start") : step === "start" ? "Next: Species" : "Next: " + stepName(STEPS[i + 1][0]);
   save();
 }
 function go(k) {
@@ -1303,7 +1320,7 @@ document.addEventListener("click", ev => {
       setPath(k, l.includes(v) ? l.filter(x => x !== v) : l.concat(v));
     } else if (k === "species.id") {
       if (d.species.id !== v) {
-        d.species = {id: v, q: d.species.q, all: d.species.all};
+        d.species = {id: v, q: d.species.q, all: d.species.all, up: d.species.up};
         render();
         const pn = $("#spPanel");
         if (pn) pn.scrollIntoView({block: "center"});
@@ -1341,6 +1358,7 @@ document.addEventListener("input", ev => {
       $$("#spList .eraHead").forEach(h => {
         h.hidden = !$$('#spList .opt[data-era="' + h.dataset.erah + '"]').some(b => !b.hidden);
       });
+      $("#spNone").hidden = $$("#spList .opt").some(b => !b.hidden);
     }
     if (t.dataset.text === "aao.tq") {
       const box = document.createElement("div");

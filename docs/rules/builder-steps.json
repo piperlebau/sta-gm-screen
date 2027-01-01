@@ -662,6 +662,11 @@
     "id": "every-pagelinks",
     "must": "A page link opens that page of the player's own PDF, or says how to add it",
     "from": "builder (found by the checklist review, 2027-01-01)"
+   },
+   {
+    "id": "every-firstscreen",
+    "must": "On a phone, the first thing to pick shows without scrolling",
+    "from": "review of the first mockups, 2027-01-01"
    }
   ]
  },

@@ -25,7 +25,7 @@
     3
    ],
    "page": 115,
-   "summary": "Raised among a different species, perhaps in a small enclave of your own people or after being taken in by others.",
+   "summary": "You grew up among another species. It may have been in a small community of your own people, or with the aliens who took you in after a disaster.",
    "attr": {
     "special": "otherSpecies"
    },
@@ -46,7 +46,7 @@
     6
    ],
    "page": 115,
-   "summary": "One of your people's oldest, most successful colonies: proud, independent, used to managing on its own.",
+   "summary": "One of your people's oldest or richest colonies, such as Luna or Mars for Humans. Colonists there are proud of it and like to run their own affairs.",
    "attr": [
     "daring",
     "presence"
@@ -65,7 +65,7 @@
     9
    ],
    "page": 115,
-   "summary": "A colony at the edge of known space or on a tense border. Frontier folk are tough, stubborn and ready for trouble.",
+   "summary": "A colony on the edge of uncharted space, or on the border with another civilization. People there are ready for danger and hard to scare off.",
    "attr": [
     "control",
     "fitness"
@@ -84,7 +84,7 @@
     12
    ],
    "page": 116,
-   "summary": "The world your civilization began on, steeped in its oldest traditions and at the heart of its politics.",
+   "summary": "The world your species comes from. Its oldest traditions are here, and so is its government.",
    "attr": {
     "special": "speciesAttr"
    },
@@ -102,7 +102,7 @@
     15
    ],
    "page": 116,
-   "summary": "A remote settlement cut off from galactic society, often devoted to study, research or contemplation.",
+   "summary": "A colony far away from everybody else, for the quiet or for research. The Vulcan monastery on P'Jem is one.",
    "attr": [
     "reason",
     "insight"
@@ -121,7 +121,7 @@
     18
    ],
    "page": 116,
-   "summary": "You grew up in space, aboard a civilian ship or a station, learning shipboard life as a child.",
+   "summary": "You grew up in space: on a starbase, or on a civilian ship such as a freighter. You knew your way around a ship as a child.",
    "attr": [
     "control",
     "insight"

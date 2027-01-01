@@ -3,7 +3,7 @@
   "id": "android",
   "name": "Android",
   "page": 10,
-  "summary": "Artificial beings made by many cultures; the best known are the positronic Soong-type androids and those of Coppelius. Highly resistant to many hazards, yet often met with suspicion over their personhood.",
+  "summary": "A person who was built. The Human scientist Noonien Soong made some with positronic brains, such as Data. The newer ones from Coppelius can pass for Human.",
   "trait": "Android",
   "attributes": "+1 Control, +1 Fitness, +1 Reason",
   "ability": {
@@ -38,7 +38,7 @@
   "id": "aurelian",
   "name": "Aurelian",
   "page": 12,
-  "summary": "Winged, bird-like people who love open skies, known for studying history and for their work with the Federation Science Council. The few in Starfleet are mostly science officers.",
+  "summary": "They have wings and can fly. Many study history. Most get uneasy in small spaces, so the few in Starfleet often ask to work on a planet.",
   "trait": "Aurelian",
   "attributes": "+1 Daring, +1 Fitness, +1 Insight",
   "ability": {
@@ -72,7 +72,7 @@
   "id": "barzan",
   "name": "Barzan",
   "page": 14,
-  "summary": "Duty-minded people from a resource-poor world who need breather implants off-planet and prize sacrifice for the community.",
+  "summary": "Their world has few resources, and they survived it by working together. They can't breathe ordinary air, so away from home they wear implants.",
   "trait": "Barzan",
   "attributes": "+1 Daring, +1 Fitness, +1 Presence",
   "ability": {
@@ -105,7 +105,7 @@
   "id": "benzite",
   "name": "Benzite",
   "page": 16,
-  "summary": "Meticulous, blue-green skinned people from Benzar, prized for exploration and investigation and often reliant on a breathing apparatus.",
+  "summary": "They have blue-green skin and no hair, and two Benzites from the same place can look identical. Many need a breathing device. They are careful, exact officers.",
   "trait": "Benzite",
   "attributes": "+1 Control, +1 Insight, +1 Reason",
   "ability": {
@@ -139,7 +139,7 @@
   "id": "betelgeusian",
   "name": "Betelgeusian",
   "page": 18,
-  "summary": "Disciplined, honorable warriors with mineral-laced bones, famed as mercenaries who keep contracts to the letter and avoid cruelty.",
+  "summary": "Many hire out as mercenaries. They keep a contract to the letter, but won't be cruel. Minerals in their bones help them survive energy weapons.",
   "trait": "Betelgeusian",
   "attributes": "+1 Control, +1 Fitness, +1 Presence",
   "ability": {
@@ -172,7 +172,7 @@
   "id": "bolian",
   "name": "Bolian",
   "page": 20,
-  "summary": "Friendly, talkative people from Bolarus IX who thrive in public-facing work and trade, and whose bodily fluids are toxic to other species.",
+  "summary": "Good company and hard to keep quiet. They like jobs where they meet all kinds of people. Their bodily fluids are poisonous to other species.",
   "trait": "Bolian",
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
@@ -204,7 +204,7 @@
   "id": "breen",
   "name": "Breen",
   "page": 22,
-  "summary": "Secretive, militaristic people with gelatinous bodies who wear refrigeration suits and whose minds cannot be sensed by telepaths.",
+  "summary": "Hardly anybody has seen one without its refrigeration suit. Under it they are half gel. They live apart, and even Romulans don't trust them.",
   "trait": "Breen",
   "attributes": "+1 Control, +1 Fitness, +1 Insight",
   "ability": {
@@ -236,7 +236,7 @@
   "id": "brikar",
   "name": "Brikar",
   "page": 24,
-  "summary": "Huge, rock-skinned people from the Beta Quadrant who look intimidating but are thoughtful, curious and strongly attached to fairness.",
+  "summary": "They are huge, and their skin looks like rock. They scare people who don't know them, but most are curious and don't look for a fight.",
   "trait": "Brikar",
   "attributes": "+1 Fitness, +1 Insight, +1 Presence",
   "ability": {
@@ -267,7 +267,7 @@
   "id": "bynar",
   "name": "Bynar",
   "page": 26,
-  "summary": "Cybernetically enhanced people linked to their homeworld's computer, who live and work in inseparable pairs and communicate in binary bursts.",
+  "summary": "At birth, part of a Bynar's brain is replaced with a processor linked to their world's computer. They live and work in pairs that share their thoughts.",
   "trait": "Bynar",
   "attributes": "+1 Control, +1 Insight, +1 Reason",
   "ability": {
@@ -300,7 +300,7 @@
   "id": "caitian",
   "name": "Caitian",
   "page": 28,
-  "summary": "Agile, cat-like people from Cait with a proud martial past and a deep love of art, philosophy and family.",
+  "summary": "They look like cats, tail included, and are smaller and more agile than most humanoids. Their history is military, and they love art and philosophy.",
   "trait": "Caitian",
   "attributes": "+1 Daring, +1 Fitness, +1 Insight",
   "ability": {
@@ -333,7 +333,7 @@
   "id": "cetacean",
   "name": "Cetacean",
   "page": 30,
-  "summary": "Intelligent whales, dolphins and porpoises from Earth, who navigate by echolocation and serve in specialist roles aboard larger ships.",
+  "summary": "Whales, dolphins and porpoises from Earth. They breathe air but live in water. Some of the larger starships have a department for them.",
   "trait": "Cetacean",
   "attributes": "+1 Daring, +1 Insight, +1 Reason",
   "ability": {
@@ -366,7 +366,7 @@
   "id": "chameloid",
   "name": "Chameloid",
   "page": 32,
-  "summary": "Secretive shapeshifters able to copy other species or specific individuals, often viewed with suspicion and drawn to covert work.",
+  "summary": "They can turn into other people, clothes and all. Meetings with them are so rare that many people think they are a myth.",
   "trait": "Chameloid",
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
@@ -399,7 +399,7 @@
   "id": "changeling",
   "name": "Changeling",
   "page": 34,
-  "summary": "Liquid shapeshifters, founders of the Dominion, who distrust solid beings and are nearly impossible to detect without special sensors.",
+  "summary": "Their natural form is liquid, and with practice they can copy almost anything. They founded the Dominion because they feared other species, the \"solids\".",
   "trait": "Changeling",
   "attributes": "+1 Control, +1 Fitness, +1 Presence",
   "ability": {
@@ -434,7 +434,7 @@
   "id": "child-of-tama",
   "name": "Child of Tama",
   "page": 36,
-  "summary": "Tamarians speak through allegory and mythic metaphor, drawing wisdom from ancestral stories and rituals.",
+  "summary": "Also called Tamarians. They talk in references to their myths and history, which a translator can't make sense of. They carry objects for their rituals.",
   "trait": "Tamarian",
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
@@ -466,7 +466,7 @@
   "id": "deltan",
   "name": "Deltan",
   "page": 38,
-  "summary": "Beautiful, empathic and telepathic humanoids whose strong pheromones lead most Starfleet Deltans to take suppressants and oaths of celibacy.",
+  "summary": "They look Human, with almost no hair, and they sense thoughts and feelings. Their pheromones are so strong that Deltans in Starfleet swear to celibacy.",
   "trait": "Deltan",
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
@@ -499,7 +499,7 @@
   "id": "edosian",
   "name": "Edosian",
   "page": 40,
-  "summary": "Long-lived, three-armed, three-legged people devoted to contemplation and genealogy, who can multitask with each arm working independently.",
+  "summary": "They have three arms and three legs, and can learn to do a different job with each hand. They outlive Vulcans and can trace their families back thousands of years.",
   "trait": "Edosian",
   "attributes": "+1 Fitness, +1 Insight, +1 Reason",
   "ability": {
@@ -531,7 +531,7 @@
   "id": "efrosian",
   "name": "Efrosian",
   "page": 42,
-  "summary": "Musical, oral-tradition historians from Efros Delta, also prized as navigators, translators and communications experts.",
+  "summary": "They teach their history aloud, in a language that is music. Most have poor eyesight but a fine sense of smell, and ships want them as navigators.",
   "trait": "Efrosian",
   "attributes": "+1 Fitness, +1 Presence, +1 Reason",
   "ability": {
@@ -563,7 +563,7 @@
   "id": "el-aurian",
   "name": "El-Aurian",
   "page": 44,
-  "summary": "Human-like, very long-lived wanderers and listeners with an unusual awareness that reaches beyond ordinary space and time.",
+  "summary": "They look Human, live for centuries, and are known as listeners. They sense things outside normal space and time. The Borg conquered their homeworld.",
   "trait": "El-Aurian",
   "attributes": "+1 Insight, +1 Reason, +1 Presence",
   "ability": {
@@ -597,7 +597,7 @@
   "id": "exocomp",
   "name": "Exocomp",
   "page": 46,
-  "summary": "Sapient, adaptable repair machines that can fabricate their own tools and excel at fine, delicate work.",
+  "summary": "Small repair machines that became self-aware. They hover for short trips, make their own tools, and have no hands for anybody else's.",
   "trait": "Exocomp",
   "attributes": "+1 Control, +1 Daring, +1 Reason",
   "ability": {
@@ -629,7 +629,7 @@
   "id": "grazerite",
   "name": "Grazerite",
   "page": 48,
-  "summary": "Peaceful, goat-like people from a mountainous world who avoid conflict, seek agreement and rarely serve in tactical roles.",
+  "summary": "They look a little like goats and come from a world of high mountains. They avoid conflict, and they cover their horns and hands out of politeness.",
   "trait": "Grazerite",
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
@@ -661,7 +661,7 @@
   "id": "hologram",
   "name": "Hologram",
   "page": 50,
-  "summary": "Light-and-force-field beings projected from holo-emitters, some of whom become truly sapient and champion photonic rights.",
+  "summary": "Made of light and force fields, and only able to go where there are emitters. Few ever become self-aware. Those who do often fight for their rights.",
   "trait": "Hologram",
   "attributes": "+1 to any three",
   "ability": {
@@ -692,7 +692,7 @@
   "id": "horta",
   "name": "Horta",
   "page": 52,
-  "summary": "Slow-moving, silicon-based rock creatures that tunnel with acid, communicate by scent and vibration, and live for tens of thousands of years.",
+  "summary": "A living heap of rock that tunnels through stone with acid. They live for thousands of years. They can't speak, but are clever and kind.",
   "trait": "Horta",
   "attributes": "+1 Fitness, +1 Insight, +1 Reason",
   "ability": {
@@ -725,7 +725,7 @@
   "id": "human-augment",
   "name": "Human Augment",
   "page": 54,
-  "summary": "Genetically engineered Humans with enhanced abilities, who are barred from Starfleet in principle and often hide what they are.",
+  "summary": "Their genes were altered to make them better than other Humans. Officially they can't join Starfleet, so the ones who do often hide it.",
   "trait": "Augment",
   "attributes": "+1 to any three",
   "ability": {
@@ -758,7 +758,7 @@
   "id": "illyrian",
   "name": "Illyrian",
   "page": 56,
-  "summary": "Genetically engineered colonists who adapt their bodies to hostile worlds, and who are often marginalized under Federation bans on augmentation.",
+  "summary": "They change their own bodies to suit each world they settle. Federation law bans that, so many hide what they are or live at the edges of society.",
   "trait": "Illyrian",
   "attributes": "+1 Control, +1 Reason, +1 Presence",
   "ability": {
@@ -793,7 +793,7 @@
   "id": "jem-hadar",
   "name": "Jem'Hadar",
   "page": 58,
-  "summary": "Engineered reptilian soldiers of the Dominion, bred for obedience and war and dependent on ketracel-white to survive.",
+  "summary": "Soldiers bred for the Dominion, a power in the Gamma Quadrant. They are grown in three days, never sleep, and need a drug called ketracel-white to live.",
   "trait": "Jem'Hadar",
   "attributes": "+1 Daring, +1 Fitness, +1 Insight",
   "ability": {
@@ -825,7 +825,7 @@
   "id": "kellerun",
   "name": "Kellerun",
   "page": 60,
-  "summary": "Intense, pragmatic people hardened by centuries of war, who value decisive action against threats and are slow to trust.",
+  "summary": "They look Human except for ridged, pointed ears. They fought the T'Lani for centuries. They are slow to trust, and deal with threats early.",
   "trait": "Kellerun",
   "attributes": "+1 Daring, +1 Control, +1 Presence",
   "ability": {
@@ -859,7 +859,7 @@
   "id": "kelpien",
   "name": "Kelpien",
   "page": 62,
-  "summary": "Fast, keen-sensed people from Kaminar, who are either wary prey-minded or hunter-minded depending on whether they have undergone Vahar'ai.",
+  "summary": "Fast runners from Kaminar. The Ba'ul, who share their world, taught them that some had to die to keep the peace. A change called Vahar'ai makes them hunters.",
   "trait": "Kelpien",
   "attributes": "+1 Control, +1 Fitness, +1 Insight",
   "ability": {
@@ -898,7 +898,7 @@
   "id": "klingon-quchha",
   "name": "Klingon QuchHa'",
   "page": 64,
-  "summary": "Ridgeless Klingons altered by a plague, driven to prove their worth through ruthless cunning despite being regarded as dishonorable.",
+  "summary": "A plague in 2154, and its cure, took their forehead ridges and their children's. Other Klingons look down on them, so many join the military to prove their worth.",
   "trait": "QuchHa'",
   "attributes": "+1 Control, +1 Fitness, +1 Presence",
   "ability": {
@@ -932,7 +932,7 @@
   "id": "klowahkan",
   "name": "Klowahkan",
   "page": 66,
-  "summary": "Colorful, bird-like humanoids with refined senses of taste and smell, whose culture prizes fine food and the culinary arts.",
+  "summary": "Bird-like people with bright feathers that puff up when they feel threatened. Food is everything to them, and replicated food is an insult.",
   "trait": "Klowahkan",
   "attributes": "+1 Control, +1 Reason, +1 Insight",
   "ability": {
