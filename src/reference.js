@@ -18,7 +18,7 @@ const REF_SHEETS = ["task", "hit", "round", "pools", "extended", "social", "det"
       group: "In the order it happens",
       title: PGUIDES[s.id].title,
       page: String(s.page),
-      summary: PGUIDES[s.id].steps[0],
+      summary: "", // the steps are the entry; step 1 was printed twice (fingerprint review, 01-01)
       explain: "Core " + s.pages + ".",
       steps: PGUIDES[s.id].steps.map(x => (x.opt ? "If your GM uses " + SHEET_OPT[x.opt][0] + ": " + x.t : x)),
       details: also.length ? ["See also: " + also.join("; ") + "."] : []

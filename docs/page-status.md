@@ -12,4 +12,7 @@ wrote it down, so treat it as not done. Update this when a pass happens. Started
 | Talent notes in the roll window | searched for filler only | no record | no | no: older one-line wording | December mockups | no |
 | Player Reference | 12-29 | no record | no | 12-31 | shares the phone's | 12-31, in part |
 | Phones | no | made-up value example removed 01-01; rest no record | no | 12-31 | December mockups | 12-31, player and designer |
-| Character builder | **no** | suggestions 01-01: 289 of 289 on their page; descriptions not checked | **no** | 12-31 (talents) | **no**; Environment mockup sent 01-01 | 12-31, small faults only |
+| Character builder | **no** (in progress with the new look, 01-01) | suggestions 01-01: 289 of 289 on their page; descriptions not checked | **no** | 12-31 (talents) | Environment mockup approved 01-01; Species and Talents to show her next | 12-31, small faults only |
+
+AI fingerprint review of every page, 2027-01-01: docs/check/fingerprints-0101.md (its list of what it did not open is at the end). Fixed from it so
+far: notes printing over names on a narrow screen, and step 1 of each guide printed twice.

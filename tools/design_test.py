@@ -274,6 +274,11 @@ async def builder(b):
     await pg.click('[data-go="aao"]'); await pg.wait_for_timeout(300)
     await audit(pg, surf, "All at once", "body", [1, 2, 7])
 
+# a long note at the right of a row (a species' +1s, a talent's requirement) never prints over the name (01-01)
+OVERPRINT = """sec => { const out = [], rects = el => { const R = document.createRange(); R.selectNodeContents(el); return [...R.getClientRects()]; };
+  document.querySelectorAll('#cols .row[data-id]').forEach(x => { const a = x.querySelector('b'), c = x.querySelector('.cost');
+    if (a && c && rects(a).some(p => rects(c).some(q => p.right > q.left + 1 && q.right > p.left + 1 && p.bottom > q.top + 4 && q.bottom > p.top + 4))) out.push(sec + ': the note prints over ' + a.textContent); });
+  return out.slice(0, 5); }"""
 async def reference(b):
     """The player reference (dist/reference.html) scrolls like the phone page, so it gets the phone's page rules (not the
     GM frame's fit check), at all three sizes: the rules, a guide open, the character form and a loaded sheet."""
@@ -292,7 +297,7 @@ async def reference(b):
         await audit(pg, surf, f"my character {w}x{h}", "body", [1, 2, 7])
         rag = await pg.evaluate("root => (" + RAGGED + ")(document.body)", None); await pg.click('[data-ptab="rules"]')  # rows of facts line up, on the sheet and in every section
         for s in ["turn", "guides", "tasks", "conflict", "starships", "gear", "species", "talents", "words"]:
-            await pg.evaluate("s => { location.hash = s; }", s); await pg.wait_for_timeout(120); rag += await pg.evaluate("() => (" + RAGGED + ")(document.body)")
+            await pg.evaluate("s => { location.hash = s; }", s); await pg.wait_for_timeout(120); rag += await pg.evaluate("() => (" + RAGGED + ")(document.body)"); rag += await pg.evaluate(OVERPRINT, s)
         todo.setdefault(surf, []).extend(f"{w}x{h}: " + x for x in rag)
         await pg.context.close()
 
