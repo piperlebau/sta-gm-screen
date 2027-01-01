@@ -87,7 +87,7 @@
     "requirement": "Barzan, or gamemaster's permission",
     "book": "species",
     "when": "Salvaging resources, materials or parts from existing items",
-    "effect": "Re-roll one d20. Once a session, an item {they} obtain has 1 lower Opportunity cost, to a minimum of 0."
+    "effect": "Re-roll one d20. Also, once a session, when {they} obtain any equipment with an Opportunity cost, that cost is 1 lower, to a minimum of 0."
    },
    {
     "name": "Strive and Sacrifice",
@@ -715,7 +715,7 @@
     "requirement": "Horta",
     "book": "species",
     "when": "Finding hidden or unclear details underground",
-    "effect": "Re-roll one d20."
+    "effect": "Re-roll one d20. {They} can also notice, by smell and vibration, fine details that others need advanced scanners to find."
    }
   ],
   "notes": "Old as Dirt needs Veteran at lifepath step five (replaces the Veteran talent) or GM permission.",
@@ -841,7 +841,7 @@
     "requirement": "Kellerun, or gamemaster's permission",
     "book": "species",
     "when": "Once a mission, when {they} take an action that would add Threat for escalation, such as a Deadly attack",
-    "effect": "Declare that the action is necessary. If it succeeds, ignore the escalation. Also, re-roll one d20 on any task to scare an enemy into backing down from a fight."
+    "effect": "Declare that the action is necessary. If it succeeds, ignore the escalation. Also, at any time, re-roll one d20 on a task to scare an enemy into backing down from a fight."
    },
    {
     "name": "Pragmatic Professional",

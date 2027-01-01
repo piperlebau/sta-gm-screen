@@ -90,7 +90,7 @@
   "requirement": "Fitness 9+",
   "page": 149,
   "when": "Attempting any task",
-  "effect": "The task is 1 Difficulty easier, to a minimum of 0. Once it is done, {they} suffer Stress equal to its original Difficulty."
+  "effect": "{They} can make it 1 Difficulty easier, to a minimum of 0. If {they} do, {they} suffer Stress equal to its original Difficulty once it is done."
  },
  {
   "id": "indefatigable",
@@ -171,8 +171,8 @@
   "category": "General",
   "requirement": "",
   "page": 150,
-  "when": "At the start of {their} turn, while Defeated",
-  "effect": "{They} are no longer Defeated, and {they} recover Stress, up to half {their} maximum Stress. The usual rules for spending Determination still apply.",
+  "when": "At the start of {their} turn",
+  "effect": "If {they} are Defeated, {they} no longer are. {They} also recover Stress, up to half {their} maximum Stress. The usual rules for spending Determination still apply.",
   "cost": "1 Determination"
  },
  {
@@ -303,7 +303,7 @@
   "requirement": "Betazoid, or gamemaster's permission",
   "page": 152,
   "when": "Attempting a task in a social conflict",
-  "effect": "Increase the complication range by 1, 2 or 3. If {they} succeed, gain that much bonus Momentum. It can't be saved."
+  "effect": "{They} can increase the complication range by 1, 2 or 3. If {they} then succeed, gain that much bonus Momentum. It can't be saved."
  },
  {
   "id": "regimented-mind",
@@ -514,7 +514,7 @@
   "requirement": "Augment trait",
   "page": 155,
   "when": "Attempting a {X:chosen attribute} task",
-  "effect": "Gain 1 automatic success, and the complication range increases by 2. {C:Choose the attribute when {they} take this talent. {They} can take it again for a different one.}"
+  "effect": "Gain 1 automatic success. When {they} use this, the task's complication range increases by 2. {C:Choose the attribute when {they} take this talent. {They} can take it again for a different one.}"
  },
  {
   "id": "durability",
@@ -730,8 +730,8 @@
   "category": "Command",
   "requirement": "Command 3+",
   "page": 157,
-  "when": "An ally attempts a task that benefits from a trait {they} created for {their} advice or guidance",
-  "effect": "They can re-roll one d20. This works on one task for each trait."
+  "when": "An ally attempts a task that benefits from a trait {they} created for them, for {their} advice or guidance",
+  "effect": "That ally can re-roll one d20. This works on one task for each trait."
  },
  {
   "id": "attack-run",
@@ -814,7 +814,7 @@
   "requirement": "Conn 4+",
   "page": 158,
   "when": "Plotting a course through unknown territory",
-  "effect": "Make the task 1, 2 or 3 Difficulty easier, to a minimum of 1. The complication range increases by the same amount."
+  "effect": "{They} can make the task 1, 2 or 3 Difficulty easier, to a minimum of 1. The complication range then increases by the same amount."
  },
  {
   "id": "precise-evasion",
@@ -895,8 +895,8 @@
   "category": "Conn",
   "requirement": "Conn 3+ and Security 3+",
   "page": 159,
-  "when": "Attacking in zero gravity or microgravity",
-  "effect": "Use {their} Conn or Security, whichever is higher, and ignore Difficulty increases from the lack of gravity. Attacks against {them} by enemies without similar training are +1 Difficulty."
+  "when": "In combat in zero gravity or microgravity",
+  "effect": "When {they} attack, use {their} Conn or Security, whichever is higher, and ignore Difficulty increases from the lack of gravity. Attacks against {them} by enemies without similar training are +1 Difficulty."
  },
  {
   "id": "i-know-my-ship",
@@ -933,7 +933,7 @@
   "requirement": "Engineering 4+",
   "page": 159,
   "when": "Making repairs with Engineering",
-  "effect": "Make the task 2 Difficulty easier, to a minimum of 0. The repair then lasts only one scene, plus one more for each Momentum {they} spend (Repeatable). It can only be done once to the same thing, and repairing that properly is +1 Difficulty."
+  "effect": "{They} can make the task 2 Difficulty easier, to a minimum of 0. If {they} do, the repair lasts only one scene, plus one more for each Momentum {they} spend (Repeatable). It can only be done once to the same thing, and repairing that properly is +1 Difficulty."
  },
  {
   "id": "maintenance-specialist",
@@ -951,7 +951,7 @@
   "requirement": "Engineering 3+ and Control 10+",
   "page": 160,
   "when": "In a timed challenge or an extended task, before rolling",
-  "effect": "Count one die as a rolled 1. The task takes 1 more interval."
+  "effect": "{They} can count one die as a rolled 1. If {they} do, the task takes 1 more interval."
  },
  {
   "id": "miracle-worker",
@@ -979,7 +979,7 @@
   "requirement": "Engineering 4+ and Daring 9+",
   "page": 160,
   "when": "Using advanced technology, including any task the ship assists",
-  "effect": "Increase the complication range by 1, 2 or 3. If {they} succeed, gain that much bonus Momentum. It can't be saved."
+  "effect": "{They} can increase the complication range by 1, 2 or 3. If {they} then succeed, gain that much bonus Momentum. It can't be saved."
  },
  {
   "id": "percussive-maintenance",
@@ -998,7 +998,7 @@
   "requirement": "Engineering 3+ and Conn 2+",
   "page": 160,
   "when": "Attempting an Engineering task, before rolling",
-  "effect": "Take one d20 out of {their} dice pool to gain 1 automatic success."
+  "effect": "{They} can take one d20 out of {their} dice pool to gain 1 automatic success."
  },
  {
   "id": "repair-team-leader",
@@ -1309,8 +1309,8 @@
   "category": "Science",
   "requirement": "Science 2+",
   "page": 163,
-  "when": "Attempting an Engineering or Science task, if {they} succeeded at one in the same field earlier this adventure",
-  "effect": "The first d20 bought is free. If {they} created a trait for a hypothesis about something unknown, also re-roll one d20 on tasks related to it."
+  "when": "Attempting an Engineering or Science task, or any task related to {their} hypothesis",
+  "effect": "If {they} succeeded at a task in the same field earlier this adventure, the first d20 bought on an Engineering or Science task is free. If {they} created a trait for a hypothesis about something unknown, re-roll one d20 on tasks related to it."
  },
  {
   "id": "theory-into-practice",
@@ -1466,7 +1466,7 @@
   "requirement": "Medicine 3+ and a psychology-related focus",
   "page": 165,
   "when": "Using Medicine in a social conflict",
-  "effect": "Increase the complication range by 1, 2 or 3, and ask that many questions, as if with Obtain Information. Any complication means they are offended or upset at being analyzed."
+  "effect": "{They} can increase the complication range by 1, 2 or 3, and ask that many questions, as if with Obtain Information. Any complication means they are offended or upset at being analyzed."
  },
  {
   "id": "quick-study",

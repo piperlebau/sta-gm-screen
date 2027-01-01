@@ -285,7 +285,7 @@
     ]
    },
    "when": "Someone with a body sees {them} without a protective visor",
-   "effect": "They suffer a Deadly 5 Injury, Debilitating and Piercing (severity 3 for a telepathic species). {They} have no body. {They} have the Telepathy and Telepathic Projection talents. {They} travel in a containment pod that others carry."
+   "effect": "They suffer a Deadly 5 Injury, Debilitating and Piercing (severity 3 for a telepathic species). If {they} show yourself on purpose to do harm, add 1 Threat for each creature it would affect. {They} have no body. {They} have the Telepathy and Telepathic Projection talents. {They} travel in a containment pod that others carry."
   },
   "talents": [
    {
@@ -490,7 +490,7 @@
     "requirement": "Pakled, or gamemaster's permission",
     "book": "species",
     "when": "Attempting an Engineering task",
-    "effect": "Make the task 1, 2 or 3 Difficulty easier. The complication range increases by the same amount."
+    "effect": "{They} can make the task 1, 2 or 3 Difficulty easier. The complication range then increases by the same amount."
    },
    {
     "name": "Too Stubborn to Die",
@@ -787,7 +787,14 @@
     "page": 111,
     "requirement": "Vau N'Akat, or gamemaster's permission",
     "book": "species",
-    "effect": "{They} have an heirloom device as standard issue, and know how to use it. If it is out of reach but in the scene, suffer 1 Stress to change it or move it from a distance. If it is damaged, suffer 6 Stress to make it re-form."
+    "effect": "{They} have an heirloom device as standard issue, and know how to use it. If it is out of reach but in the scene, suffer 1 Stress to change it or move it from a distance. If it is damaged, suffer 6 Stress to make it re-form. To change its form while touching it, use the Prepare minor action, or spend 1 Momentum (Immediate) outside {their} turn. Its forms:",
+    "more": [
+     "Blade: melee, Deadly 3.",
+     "Heavy blade: melee, Deadly 3, Intense. Add 1 Threat.",
+     "Shield: it counts as Cover, and gives 1 automatic success on an opposed task to defend against an attack.",
+     "Simple metal tool, with no moving parts or circuits: an equipment trait.",
+     "Restraints: an equipment trait that hinders someone else."
+    ]
    },
    {
     "name": "Share Strength",
@@ -887,7 +894,7 @@
     "requirement": "Xindi-Aquatic, or gamemaster's permission",
     "book": "species",
     "when": "Attempting a task outside combat, before rolling",
-    "effect": "Double the time the task takes. In return, choose one: it is 2 Difficulty easier, or {they} gain 2 bonus Momentum if {they} succeed. That Momentum can't be saved."
+    "effect": "{They} can double the time the task takes. In return, choose one: it is 2 Difficulty easier, or {they} gain 2 bonus Momentum if {they} succeed. That Momentum can't be saved."
    },
    {
     "name": "Seek Consensus",
@@ -1040,7 +1047,7 @@
   "ability": {
    "name": "Eidetic Memory",
    "when": "Remembering an event {they} witnessed",
-   "effect": "Roll Insight + Science, Difficulty 0. The Momentum {they} spent buys one question about the memory, as if with Obtain Information. In combat, this takes a major action. Any Momentum from the roll can buy more questions.",
+   "effect": "The Momentum buys one question about the memory, as if with Obtain Information. In combat, this takes a major action. {They} roll only if the GM asks: Insight + Science, Difficulty 0. Momentum from that roll can buy more questions.",
    "cost": "1 Momentum"
   },
   "talents": [
