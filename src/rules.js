@@ -700,7 +700,7 @@ function talentReq(req, who) {
         .filter(c => c && !/^at character creation$/i.test(c))
         .map(c => or(c.split(/ or /i).map(alt => and(alt.split(/ and (?!at least)/i).map(one)))))
     );
-  if (res) return wait.length ? {ok: true, role: wait[0].replace(/ role$/, ""), why: q} : {ok: true};
+  if (res) return wait.length ? {ok: true, role: [...new Set(wait.map(x => x.replace(/ (role|only)$/, "")))].join(" or "), why: q} : {ok: true};
   return res === false && (!allow || hard) ? {ok: false, why: q} : {ok: false, gm: true, why: q};
 }
 // ---- saucer separation (Core p. 196). "Saucer Separation and Reconnection" (the Galaxy): the sections keep the systems,

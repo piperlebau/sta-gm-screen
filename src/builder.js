@@ -1573,7 +1573,8 @@ document.addEventListener("click", ev => {
     if (k === "car.focuses") {
       const f = (d.car.focuses = d.car.focuses || []);
       const i = [0, 1, 2].find(i => !f[i]);
-      if (i === undefined || f.includes(v)) return;
+      if (f.includes(v)) return notice("You have " + v + " already.");
+      if (i === undefined) return notice("You have three focuses. Clear one to take " + v + ".");
       f[i] = v;
     } else setPath(k, v);
     return render();

@@ -56,7 +56,7 @@ def one(c, ch):
     if low == "telepathy": return "Telepathy" in ch["have"]
     if low.startswith("veteran"): return ch["veteran"]
     if low.startswith("ship's counselor role"): return ch["role"] == "Ship's Counselor"
-    if low in ("commanding officer", "executive officer only"): return ch["role"] in ("Commanding Officer", "Executive Officer")
+    if low in ("commanding officer", "executive officer only", "commanding officer or executive officer only"): return ch["role"] in ("Commanding Officer", "Executive Officer")
     if low == "not the commanding officer": return ch["role"] != "Commanding Officer"
     if "focus" in low: return None is None  # only people can judge whether a focus is about psychology
     if low == "orion female": return False  # the builder doesn't ask: the GM's word
@@ -85,7 +85,11 @@ def legal(sheet, draft, data):
         if n not in have: bad.append(f"{n} missing: the species ability gives it")
     chosen = list((draft.get("fin") or {}).get("talents") or [])
     need = 4 - (1 if nov or vet else 0)
-    if len(chosen) != need: bad.append(f"{len(chosen)} talents chosen, not {need} (pp. 127, 128 and 132)")
+    # a Human Augment may take one or two Augment talents besides (Species p. 55); the second extra comes with a flaw
+    aug = sum(1 for n in chosen for t, _ in best(data["talents"], base(n), chosen, sp) if re.match(r"Augment( or Cyborg)? trait$", t.get("requirement") or "", re.I))
+    more = min(2, aug) if sp[:1] == ["Human Augment"] else 0
+    if more == 2 and len(chosen) == need + 2 and not str((draft.get("fin") or {}).get("flaw") or "").strip(): bad.append("two extra Augment talents and no flaw (Species p. 55)")
+    if not need <= len(chosen) <= need + more: bad.append(f"{len(chosen)} talents chosen, not {need} (pp. 127, 128 and 132)")
     got = [base(n) for n in chosen]
     for n in set(got):
         if got.count(n) > 1 and n not in AGAIN: bad.append(f"{n} taken twice (p. 148)")
