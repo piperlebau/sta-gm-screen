@@ -202,8 +202,8 @@
   {
    "rule": "Award benefits (once per mission each)",
    "page": "173",
-   "now": "ask",
-   "note": "Cochrane and Karagite are offered when they apply. The other nine awards are only written on the sheet. Should the roller offer them too?"
+   "now": "built",
+   "note": "awards.js awardAfter, awardRows; play.js playerAward. Her yes, 2027-01-01. Not offered: the Palm Leaf in the Request window (that roll has no Difficulty until the other side answers), and the Citation for a station's extra minor action (the sheet has Roll 1d20)."
   },
   {
    "rule": "Gain Favor: 1, +1 not Starfleet, +1 commands a ship, +2 admiral or ambassador",
@@ -335,7 +335,7 @@
    "rule": "Area: on a hit, 1 Momentum per extra target in the same zone (Repeatable); may Succeed at Cost",
    "page": "241",
    "now": "ask",
-   "note": "After a miss with an Area hand weapon, Succeed at Cost isn't offered (p. 241 allows it). Should the Attack window offer it?"
+   "note": "The GM screen offers it (roller.js canCost, since 2026-12-30; this note said it didn't). A phone only says Miss. Should a phone's Area miss offer it to the GM too?"
   },
   {
    "rule": "Cumbersome: cannot attack unless Prepare was taken this turn",
