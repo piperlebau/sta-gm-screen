@@ -1,0 +1,47 @@
+"""The GM screen has everything it must have (docs/rules/gm-windows.json), and nothing it had is missing (docs/rules/gm-inventory.json).
+  python3 tools/gm_checklist_test.py [page.html]       check dist/index.html, or a mockup
+  python3 tools/gm_checklist_test.py --record          write gm-inventory.json again from dist/index.html (only after an agreed change)
+A button or field counts as there when one control has all its words, in any order, letter case or layout."""
+import asyncio, json, re, sys
+from playwright.async_api import async_playwright
+from testkit import ROOT, launch, check, finish
+import gm_tour as G
+LIST, INV = ROOT / "docs/rules/gm-windows.json", ROOT / "docs/rules/gm-inventory.json"
+LOOK = r"""() => { document.querySelectorAll('details').forEach(d => (d.open = true));
+  const T = s => String(s || '').replace(/\s+/g, ' ').trim(), vis = e => e.getClientRects().length && !e.closest('[hidden]'), u = a => [...new Set(a)].filter(Boolean);
+  const d = document.querySelector('#dlg[open]') || document.querySelector('#detail.open') || [...document.querySelectorAll('.view, #content')].find(x => !x.hidden) || document.body, win = d.id === 'dlg' || d.id === 'detail';
+  const more = win ? [] : ['#top', '#side', '#rail', '#frameTop', '#popCard'].map(s => document.querySelector(s)).filter(Boolean);
+  const name = e => T([e.labels && e.labels[0] ? e.labels[0].textContent : '', e.getAttribute('aria-label'), e.placeholder].filter(Boolean).join(' '));
+  const all = s => [d, ...more].flatMap(x => [...x.querySelectorAll(s)]);
+  const B = u(all('button, a[href], summary').filter(vis).map(b => T(b.innerText) || b.getAttribute('aria-label'))), F = u(all('input, select, textarea').filter(e => vis(e) || (e.tagName === 'SELECT' && !e.closest('[hidden]'))).map(name));
+  return {b: B, f: F, t: [d, ...more].map(x => T(x.innerText)).join(' ') + ' ' + F.join(' ') + ' ' + all('button[aria-label]').map(b => b.getAttribute('aria-label')).join(' ')}; }"""
+words = lambda s: set(re.findall(r"[a-z0-9+']+", s.lower()))
+# what changes by itself from one run to the next isn't part of the list
+SKIP = re.compile(r"^[\d\s−+×›‹]*$")
+
+async def main():
+    a = sys.argv[1:]; rec = "--record" in a; page = next((x for x in a if not x.startswith("--")), "dist/index.html")
+    want = json.loads(LIST.read_text()); agreed = want["_agreed"]; inv = {} if rec else json.loads(INV.read_text()); n = m = 0; opened = {}
+    async with async_playwright() as p:
+        b = await launch(p); pg, errs = await G.start(b, page)
+        for name, js in G.TOUR:
+            try: await G.go(pg, js); opened[name] = await pg.evaluate(LOOK)
+            except Exception as e: check(name + " opens", False, str(e).split("\n")[0][:160])
+        check("no page errors", not errs, errs[:3])
+        await b.close()
+    if rec:
+        INV.write_text(json.dumps({k: {"b": [x for x in v["b"] if not SKIP.match(x)], "f": v["f"]} for k, v in opened.items()}, indent=0, ensure_ascii=False)); return print("recorded", sum(len(v["b"]) + len(v["f"]) for v in opened.values()), "buttons and fields in", len(opened), "windows")
+    for name, w in want["windows"].items():
+        if name not in opened: check(name + " is in tools/gm_tour.py", False); continue
+        for it in w["items"]:
+            n += 1; gone = [x for x in it["see"] if not re.search(x, opened[name]["t"], re.I)]
+            if gone: check(it["id"] + ": " + it["must"], False, "not found: " + ", ".join(gone))
+    for name, old in inv.items():
+        if name not in opened: check("window still there: " + name, name in agreed); continue
+        have = [words(x) for x in opened[name]["b"] + opened[name]["f"]]; ok = agreed.get(name, {})
+        for x in old["b"] + old["f"]:
+            m += 1
+            if x in ok or any(words(x) <= h for h in have): continue
+            check(name + " still has: " + x[:90], False)
+    print("  %d windows opened, %d checklist items, %d buttons and fields looked for" % (len(opened), n, m)); finish("GMLIST")
+if __name__ == "__main__": asyncio.run(main())

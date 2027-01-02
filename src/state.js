@@ -359,9 +359,10 @@ function openDlg(title, body, okLabel, onOk, onInput) {
   PARTS.forEach(p => d.classList.toggle("k-part-" + p, p === part));
   $("#dlgTitle").textContent = title;
   $("#dlgForm > .trkBtns").hidden = false;
-  // the Close button may have been lent to the last dialog's own bar: put it back before that bar goes
+  // the Close button may have been lent to the last dialog's own bar: put it back before that bar goes, after
+  // the main button, where the page has it: the row is drawn from the right, so Close stays at the left
   const foot = $("#dlgForm > .trkBtns");
-  if ($("#dlgCancel").parentNode !== foot) foot.prepend($("#dlgCancel"));
+  if ($("#dlgCancel").parentNode !== foot) foot.append($("#dlgCancel"));
   $("#dlgBody").innerHTML = body;
   $("#dlgOk").textContent = okLabel;
   $("#dlgOk").hidden = !onOk;

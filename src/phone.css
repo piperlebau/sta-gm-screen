@@ -197,3 +197,6 @@ body.player #me input[type=file]{display:block;border:0;padding:0}
 /* Our ship: two ruled columns, the number at the end of its line, like the character's own ratings */
 body.player .pShipN{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
 body.player .pShipN span{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:6px 0}
+
+/* a message shows wherever the player has scrolled to: it used to land above the visible page (2027-01-01) */
+body.player #pNoteBar:not([hidden]){position:sticky;top:72px;z-index:4}

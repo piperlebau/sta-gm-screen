@@ -6,7 +6,7 @@
 // Scene admin sits behind the Scene button; notes fill their room and open in full in the action panel.
 
 // the colour of a character's side, as in the scene list: crew lilac, NPCs coral, ships blue
-const focusColour = c => (isShip(c) && crewSide(c) ? "var(--k-action)" : isCrew(c) ? "var(--k-frame)" : "var(--k-side-gm)");
+const focusColour = c => (isShip(c) && sideOf(c) === "crew" ? "var(--k-action)" : isCrew(c) ? "var(--k-frame)" : "var(--k-side-gm)");
 const canAct = c => !c.defeated && takesTurns(c);
 const turnSide = c => (sideOf(c) === "crew" ? "crew" : "npc");
 function nextTurnSide() {

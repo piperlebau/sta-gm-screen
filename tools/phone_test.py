@@ -1248,6 +1248,15 @@ async def direct1231(b):
         check("no page errors (direct1231)", not errs, errs[:3])
 
 
+async def recheck0101(b):
+    """2027-01-01: a message on the phone shows where the player has scrolled to (it used to land above the visible page)."""
+    with Server(8880 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await pl.evaluate("window.scrollTo(0, 700)"); await pl.evaluate("noteBar('Test message')"); await pl.wait_for_timeout(100)
+        v = await pl.evaluate("(() => { const n = $('#pNoteBar'), r = n.getBoundingClientRect(), e = document.elementFromPoint(r.left + 30, r.top + r.height / 2); return [scrollY > 300, r.top >= 0 && r.bottom <= innerHeight, n.contains(e)]; })()")
+        check("phone: a message is in view after scrolling down", v == [True, True, True], v); check("no page errors (phone recheck0101)", not errs, errs[:3])
+
+
 async def autoship0102(b):
     """2027-01-02, the players' ship with Extensive Automation (Core p. 223) is in the phones' turn list; any other ship of theirs isn't."""
     with Server(8879 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
