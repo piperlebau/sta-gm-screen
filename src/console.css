@@ -7,7 +7,7 @@ body.con{--org:#FF9E3D;--pch:#FFC59A;--brick:#C9604A;--lav:#B39BE8;--pale:#F3ECF
  --bg:#000;--panel:#221B17;--ink:#F3EDE4;--dim:#CFC4B9;--lilac:#FFC59A;--sky:#8FB4F5;--apricot:#FF9E3D;--coral:#E98BA6;--line:#4A3E36}
 body.con #app{display:none}
 #con{position:fixed;inset:0;display:grid;gap:4px;padding:6px 8px;background:#000;color:#F3EDE4;grid-template:102px 8px minmax(0,1fr) 112px 48px/204px minmax(0,1fr) 204px;font:15px/1.4 var(--k-font-body)}
-#con button{font-family:var(--k-font-display);text-transform:uppercase;border:0;color:#000;cursor:pointer}
+:is(#con,#cGuideBig) button{font-family:var(--k-font-display);text-transform:uppercase;border:0;color:#000;cursor:pointer}
 #con [hidden]{display:none!important}
 #con :focus-visible{outline:3px solid #fff;outline-offset:1px}
 /* ---- top frame */
@@ -63,8 +63,21 @@ body.con[data-face=talk] #cNow{color:var(--tan)}
 .cNotes textarea{flex:1;min-height:0;width:100%;resize:none;border:0;border-left:4px solid var(--brick);background:#14100D;color:#F3EDE4;padding:8px 12px;font:16px/1.5 var(--k-font-body);border-radius:0}
 #con .cNotes label button{background:none;color:var(--blue);font:15px var(--k-font-body)!important;text-transform:none!important;text-decoration:underline;min-height:24px;padding:0}
 .cCard>*{flex:none}.cCard .cActs{margin-top:auto}.cCard{flex:1.3;min-width:0;display:flex;flex-direction:column;gap:7px;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--brick) transparent}
+/* the guide: what to do now, from the step by step sheets, beside the thing it is about */
+.cHd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:14px;margin-bottom:6px;font:500 18px/1.2 var(--k-font-display);text-transform:uppercase;color:var(--org)}.cHd>span{display:flex;gap:14px;white-space:nowrap}#con .cHd button{background:none;color:var(--blue);font:15px var(--k-font-body)!important;text-transform:none!important;text-decoration:underline;min-height:26px;padding:0;border-radius:0}
+.cGuide{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.cG{flex:1;min-height:0;display:flex;flex-direction:column;border-left:4px solid var(--blue);padding:0 0 0 12px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--blue) transparent}
+.cG h3{margin:0;font:500 19px/1.15 var(--k-font-display);text-transform:uppercase;color:var(--blue)}
+.cG .now{margin:6px 0 0;font-size:17px;line-height:1.38;color:#fff;font-weight:600}.cG .note{margin:5px 0 0;font-size:15px;line-height:1.4;color:var(--ink2)}
+.cG .live{margin:5px 0 0;font-size:15px;line-height:1.35;color:var(--org)}
+.cG .then{margin:9px 0 0;padding-top:7px;border-top:2px solid #33281F;font-size:14.5px;line-height:1.35;color:#A89A8E}.cG .then b{font:500 15px var(--k-font-display);text-transform:uppercase;color:var(--tan);margin-right:6px}
+.cSteps{display:flex;gap:3px;margin:7px 0 0;flex:none}:is(#con,#cGuideBig) .cSteps button{flex:1;max-width:44px;height:30px;background:#3A2A22;color:#CFC4B9;font-size:16px;padding:0}:is(#con,#cGuideBig) .cSteps button.was{background:#6E6093;color:#000}:is(#con,#cGuideBig) .cSteps button.on{background:var(--pale);color:#000}
+.cG .do{display:flex;gap:4px;margin-top:8px}:is(#con,#cGuideBig) .cG .do button{height:38px;padding:0 13px 5px;background:var(--lav);font-size:16px;display:flex;align-items:flex-end}:is(#con,#cGuideBig) .cG .do button:last-child{border-radius:0 19px 19px 0}:is(#con,#cGuideBig) .cG .do .pg{background:var(--blue)}
+.cPicks{display:grid;gap:4px;margin-top:8px}:is(#con,#cGuideBig) .cPicks button{min-height:38px;background:var(--blue);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 10px 5px;font-size:16.5px;text-align:left}.cPicks small{font:500 13px var(--k-font-body);text-transform:none}
+.talkG .cPicks{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cCol{display:flex;flex-direction:column;gap:6px;width:100%;min-height:0}.cCol .cCard{flex:none}.cCol .cGuide{width:284px;padding-top:2px}
 .cNotes.flat textarea{white-space:pre;overflow-x:auto;font:14px/19px var(--k-font-mono)}.cNotes label>span+span{display:flex;gap:14px;white-space:nowrap}
-.cCard.wide{flex:1}body.con[data-face=fight] .cNotes:has(+.cCard){flex:.52}
+.cCard.wide{flex:1}body.con[data-face=fight] .cNotes:has(+.cCard){flex:.52}body.con[data-face=fight] .cGuide:has(+.cCard){flex:.66}
 .cName{display:flex;align-items:baseline;gap:12px;font:500 29px/1.05 var(--k-font-display);text-transform:uppercase;color:var(--pale)}.cSubL{display:flex;align-items:center;gap:4px 12px;font-size:15px;color:var(--ink2);margin-top:-3px;flex-wrap:wrap}.cSubL>span:first-child{margin-right:auto}.cName .r{margin-left:auto;display:flex;gap:4px;flex:none}
 .cNums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px 9px}.wide .cNums{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
 #con .cNums>button{display:flex;align-items:baseline;justify-content:space-between;background:none;padding:1px 0;min-height:30px;color:var(--tan);font-size:13px;border-bottom:2px solid #4A342B;gap:3px}.cNums b{font:500 21px/1 var(--k-font-display);color:#F3EDE4}
@@ -94,10 +107,14 @@ body.con[data-face=talk] #cNow{color:var(--tan)}
 #con .cMore{width:58px;background:var(--org);border-radius:0 20px 20px 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:0 10px 6px;font-size:15px;line-height:1.05}.cMore b{font-size:26px;font-weight:500}
 /* ---- the foot: where to look, and the next step */
 #cFoot{grid-row:5;grid-column:1/-1;display:flex;gap:4px;min-width:0}#cFoot>button,#cFoot>div{display:flex;align-items:flex-end;justify-content:flex-end;padding:0 11px 6px;font-size:18px}
-#cFoot .nav2{width:92px;background:var(--brick)}#cFoot .nav2:first-child{border-radius:0 0 0 30px;width:100px}#cFoot .nav2[aria-current=page]{background:var(--pale)}#cFoot .nav2.tb{background:var(--pch)}
+#cFoot .nav2{width:74px;background:var(--brick)}#cFoot .nav2:first-child{border-radius:0 0 0 30px;width:84px}#cFoot .nav2[aria-current=page]{background:var(--pale)}#cFoot .nav2.tb{background:var(--pch)}
 #cBack{min-width:130px;background:var(--tan)}
 #cAlso{background:var(--lav)}
-#cNext{flex:1;background:var(--org);font-size:24px!important;border-radius:0 0 30px 0}#cNext:disabled{background:var(--dark);color:#8F7E72;cursor:default;font-size:17px!important}
+/* the guide's line: what to do now, beside the button that does it */
+#con #cSay{flex:1;min-width:0;background:#10141F;border-left:6px solid var(--blue);display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 12px 0 10px;text-align:left;text-transform:none}
+#cSay i{flex:none;font:500 15px/1.05 var(--k-font-display);font-style:normal;text-transform:uppercase;color:var(--blue);text-align:right}#cSay i b{display:block;font-size:22px;font-weight:500}#cSay span{font:600 15.5px/1.27 var(--k-font-body);color:#F3EDE4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#cSay[aria-expanded=true]{background:#24304A}
+#cGuideBig{position:fixed;z-index:35;color:#F3EDE4;font:15px/1.4 var(--k-font-body);box-sizing:border-box;left:216px;bottom:58px;width:520px;max-height:420px;background:#000;border:3px solid var(--blue);padding:12px 14px;display:flex}#cGuideBig .cG{border:0;padding:0}#cGuideBig .cPicks{grid-template-columns:repeat(2,minmax(0,1fr))}.cGTop{display:flex;justify-content:flex-end;gap:14px;margin-bottom:-22px;position:relative}#cGuideBig .cGTop button{background:none;color:var(--blue);font:15px var(--k-font-body)!important;text-transform:none!important;text-decoration:underline;padding:0;height:24px}
+#cNext{flex:none;min-width:236px;background:var(--org);font-size:23px!important;border-radius:0 0 30px 0}#cNext:disabled{background:var(--dark);color:#8F7E72;cursor:default;font-size:17px!important}
 /* ---- windows open between the two sides, under the person's numbers */
 body.con:not(.player) #dlg.docked{padding:4px 14px 0 14px;border-radius:0;z-index:30!important}body.con:not(.player) #dlg.docked::before{display:none}
 body.con:not(.player) #dlg.docked #dlgTitle{font-size:22px;line-height:26px;margin:0 0 6px;padding:0 0 4px;border-bottom:2px solid var(--brick);text-transform:uppercase}

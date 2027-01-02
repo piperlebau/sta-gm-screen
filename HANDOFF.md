@@ -347,7 +347,12 @@ History is in CHANGELOG.md. This list holds only what is open.
    still does the work underneath). She said the character creator's layout shouldn't hold it back, so: the crew down the left edge, the other side down the right, what the
    GM is doing between them, in three faces (talking, a fight, two ships); one tray for what phones send; numbers on the card are the picks for a roll; the foot's
    orange block is the one next step. Not real yet: sending a station roll to a phone, who sits where, who has a phone, the last result (sample data), search
-   beside a window, Undo's label, tracks, narrow screens. gm_checklist_test.py hasn't been run on it. She has seen pictures; nothing is agreed yet.
+   beside a window, Undo's label, tracks, narrow screens. gm_checklist_test.py hasn't been run on it. 01-02: she said "that looks very good".
+   **01-02, the guide in the mockup.** She will use the guide heavily to run the game. The blue line in the foot always shows the current step of one of the ten checked
+   sheets (`cGuideNow()` in console.js picks the sheet and step from the open window, the turn, or who is dying); tapping it opens the guide in place of the notes, or above the
+   line when a window or a ship battle is on the stage. Text comes only from sheetdata.js (two notes reworded there, which named buttons of the old screen). While people talk it
+   offers the ten guides. Known: opened over a window it covers about half of it; the task guide says "the player" when an NPC rolls; practice ("try") lines still name the old
+   screen; the pinned guide and the practice scene aren't joined to it yet. "Start taking turns" is now "Start round 1", "Stop taking turns" is "End the rounds".
    Next (her yes 01-01; she doesn't mind relearning the layout): a mockup of the new look on the real GM screen, on its own branch: Scene page, a character's card,
    the roll window, an attack. Then build, a robot, the text, fresh reviews, then the phones the same way.
    Left: the small looks items, and her choices, one at a time: more actions on phones in a fight; which template next (weapons
