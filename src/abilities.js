@@ -30,10 +30,11 @@ function abSpecies(name, c, any) {
     hit = all.filter(s => s.a && s.a.text && talentKey(s.a.name) === k),
     s = hit.find(h => own.includes(h.n.toLowerCase())) || (any ? hit[0] : null);
   if (s) return Object.assign({effect: s.a.text}, abFields(s.a), {label: "Species ability", page: s.a.page || s.page, book: s.a.book || s.book});
-  for (const x of all) {
-    const t = list(x.t).find(t => talentKey(t.name) === k);
-    if (t) return Object.assign({effect: t.text}, abFields(t), {label: x.n + " talent", page: t.page || x.page, book: t.book || x.book});
-  }
+  for (const same of [t => t.name === name, t => talentKey(t.name) === k])
+    for (const x of all) {
+      const t = list(x.t).find(same);
+      if (t) return Object.assign({effect: t.text}, abFields(t), {label: x.n + " talent", page: t.page || x.page, book: t.book || x.book, own: t.name});
+    }
   return null;
 }
 // what the app knows about an ability named x.name on c: its record, or null
@@ -54,6 +55,12 @@ function abKnown(x, c) {
   const rule = !crew && typeof NPC_RULES !== "undefined" ? NPC_RULES.find(r => abRuleKey(r.name) === abRuleKey(name) || (/^extraordinary /i.test(name) && /^Extraordinary/.test(r.name))) : null;
   if (rule && c) return Object.assign({}, rule, {label: c.kind === "creature" ? "Creature rule" : "NPC rule"});
   const plain = name.replace(/\s*\((species|talent|species ability)\)$/i, "");
+  // two talents can differ by one capital letter (Conn's Multi-tasking, p. 158, and the Edosian Multi-Tasking, Species p. 41): the exact name wins
+  const named = !x.ability && plain === name && abSpecies(name, c, false),
+    exact = !x.ability && entry(e => e.ab && e.section === "talents" && e.title === name),
+    exactB = !x.ability && typeof DATA === "undefined" && typeof TALENTS !== "undefined" && TALENTS.find(t => t.name === name);
+  if (named && named.own !== name && exact) return exact;
+  if (named && named.own !== name && exactB) return Object.assign({effect: exactB.text}, exactB.ab, {page: exactB.page, book: exactB.book});
   return (
     abSpecies(plain, c, !!x.ability || plain !== name) ||
     entry(e => e.ab && e.section === "talents" && (e.title === name || talentKey(e.title) === k)) ||
