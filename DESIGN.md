@@ -45,6 +45,22 @@ step 3 puts the kit into the code.
 16. **Works offline.** Fonts and everything else load from the app's own files, never from the internet, so the table
     server runs without it. [checked: no request to another host when each page loads, and both typefaces load]
 
+## The new look (branches builder-look and gm-look; Piper, 2027-01-01 and 01-02)
+
+**Colors mean one thing each.** Light purple: you can pick it. Near white: picked. Orange: the next step. Tan: back out. Blue: read. Brick: frame.
+Rose: the other side. Peach: notes. Where this differs from rule 13, this is the new look's rule.
+
+**The frame is the controls.** One big frame for a page. Its side is the sections or the actions, its second bar the topics, its large title says where you are or who
+you're looking at. Nothing is framed inside it. Ask of every page: what does the frame do here?
+- Change the layout, not the decoration. A border around a web form, a striped web table, or a small elbow on every column isn't LCARS.
+- Names in solid blocks, capitals, lower right, with a separate round end cap. Real numbers in the top frame. Broken bars between frames. Black between.
+- Calm comes from plain sentences under the blocks, not from taking the blocks away.
+- A table's figures use the display letters. No small loose words.
+
+**One bar for everything with a name** (`.cBarH`): a rule, a ship, a station's action, notes, the last result. The bar holds the name, the gap holds its number with a tiny
+label stacked on it, an end cap closes it. Text stands on black under it, never in a box. For a rule the label is the book and the number is the page.
+A new kind of thing gets this bar before it gets a new shape.
+
 ## The ability template (owner's request, 2026-12-31)
 
 **Use a template wherever the same kind of thing shows up in more than one place** (Piper, 12-31): one record, one look,
@@ -63,66 +79,37 @@ one order, on every page. Abilities are the first.
 
 ## Four checks against dead ends (owner's request, 2026-12-31)
 
-An NPC card said only "See page 152" for months. The checks at the time asked "does it match the book?" and "does it
-open?", never "can I use this without the book?". So:
-1. **A test.** tools/smoke.py opens every NPC, ship and talent and fails if an ability has no label, no effect, or only
-   points to a page; it also reads every rule and table for page pointers.
-2. **One source for each ability** (above), so two screens can't say different things.
-3. **Found one? Search for all.** When a problem turns up on one screen, look for the same kind on every screen (GM,
-   phone, Player Reference, builder) before calling it fixed, and add a test for it.
-4. **A fresh three-seat review of the finished screens** (below), before each big update of the live pages.
+1. **A test.** tools/smoke.py opens every NPC, ship and talent. It fails if an ability has no label, no effect, or only points to a page.
+2. **One source for each ability,** so two screens can't say different things.
+3. **Found one? Search for all.** When a problem turns up on one screen, look for the same kind on every screen before you call it fixed. Add a test for it.
+4. **Fresh reviewers** on the finished screens, before each big update of the live pages.
 At every card ask: Can I act on this without the book? Do I know what kind of thing it is? Is it worded the same everywhere?
 
-## Design review: three seats (owner's requests, 2026-12-10 and 12-11)
-Before showing Piper a mockup, and again before building one, review it from three seats and show her the review with it.
-The reviewer is Claude, not a separate person: say so. A fresh subagent (no build context) reviews only at significant
-intervals (Piper, 12-11): the end of a redesign step, not each mockup; ask her before running one.
-- **The designer:** an experienced UI/UX and front-end developer, passionate about this project and about gaming.
-- **The GM at the table:** running a fight or a scene for players who are waiting. What's fastest for what happens
-  most (NPCs acting, players asking), what must be in sight mid-scene, what waits on a player.
-- **A player:** whose character it is. Their choices stay theirs (the GM screen sends them to the phone when it can);
-  they see what each choice costs before they pick; the phone and the GM screen say the same thing.
-Every time, also:
-- **Book check:** every rule the mockup states is looked up in the Core book (2025 printing) and its page cited.
-  Nothing is invented: no metres where the game uses range bands, no feature the app doesn't have.
-- **Table questions:** two or three quick questions to Piper about how her table plays, instead of guessing.
-- **Table run, after building:** script a real turn or round end to end, count the taps, and list where it stalls.
-What the designer checks:
-1. **Every control explains itself.** If it needs a sentence on how to tap it, the control is wrong.
-2. **The answer first.** The result or state in plain words, then the detail.
-3. **Nothing lost.** Every path the old screen had still exists (re-rolls, assists, Change setup).
-4. **The rules' edges.** Caps (the pool holds 6), side (players' or GM's), assists, Help and Real dice on and off.
-5. **Any table.** Long names, many characters, empty lists, an NPC rolling.
-6. **The flow.** Typing and tapping order, Enter, and a disabled button that says why.
-7. **Names.** A button says exactly what happens and can't be mistaken for another action.
-8. **Phone and GM screen match.** A change to one is checked on the other.
-9. **Up close.** Crop and zoom on small parts (dice, steppers, icons, button labels): misalignment hides at full size.
-   The owner caught off-centre dice numbers on the phone that this review missed (2026-12-11).
-How each seat is briefed: "Briefing the council", below.
+## Design review: three seats (owner's requests, 2026-12-10 to 2027-01-01)
 
-**Finished screens** (Piper, 12-31): before a big update of the live pages, three separate Claude agents with no chat and no
-code context use the real app, one job each. Say they are Claude agents, not people.
-What the three should have touched between them by the end (the lead's checklist, not theirs: if something here wasn't tried, ask a seat to put
-themselves in that situation): a fight, a social scene and a ship battle with players waiting, printed NPCs; on a phone, taking turns, playing a
-supporting character, getting hurt, looking up talents; every kind of card, list and window, real tasks measured in taps and scrolling, target
-sizes, contrast, keyboard and screen reader, text at 200 percent, the on-screen keyboard, undo. The designer gets the owner's LCARS reference
-pictures (other people's art, never in this repo: ask her for them).
+**The lead's own review,** before she sees a mockup and before building one. Say it is yours, not a separate person's.
+- **Designer.** Every control explains itself. The answer comes first, then the detail. Nothing the old screen could do is lost. The rules' edges work (caps, sides, assists, Help and
+  Real dice). Long names, many characters, empty lists. Tapping order, Enter, and a disabled button that says why. Buttons say exactly what happens. Phone and GM screen match.
+  Zoom in on small parts: misalignment hides at full size.
+- **GM at the table,** with players waiting. What is fastest for what happens most, what must stay in sight, what waits on a player.
+- **Player.** Their choices stay theirs. They see what each choice costs before they pick.
+- **Book check.** Look up every rule the mockup states, in the 2025 printing, and cite its page. Nothing invented.
+- **After building,** play a real round end to end, count the taps, and list where it stalls.
 
-**Briefing the council** (the owner, 2027-01-01; for every seat, every time, mockups and finished screens alike)
-- Who they are: the GM is an experienced gamemaster about to run a campaign; the player is new, on a phone, and hasn't read the book; the
-  designer is an experienced UI/UX designer and front-end developer, who looks at usability as well as looks.
-- The real thing, the situation they're in, and "what do you think?". Let them spend their time where they think it matters. A GM told which
-  characters to build, which steps to check and what not to report was "overly constraining", and handed the lead's own list back.
-- Nothing about length, either way. A word limit or "at most five" cut real findings; "no limits" invites padding. Say instead: tell me what
-  would change something, leave out what wouldn't, and it's fine to have little to say. The lead does the shortening.
-- Ground rules only: how to open it, what not to touch, say how you know each thing (saw it, tried it, read the page, experience), and what
-  you didn't try.
-- Checking rules against pages is a separate job for a book checker, with its own brief.
-- Afterwards ask each one: "What did you leave out, and is anything you told me wrong?" On 01-01 that produced the worst findings, and several corrections to what they had said.
-- The lead checks each finding in the app before repeating it to her.
-Then fix the clear ones, search every screen for the same kind (check 3), and bring her the real choices.
+**The committee** (also "the council"): three separate Claude agents, no chat or code context, one seat each, on the real app. Only at the end of a redesign step or before a big
+live update, and only after you ask her. Say they are Claude agents, not people.
+- Tell them who they are. The GM is an experienced gamemaster about to run a campaign. The player is new, on a phone, and hasn't read the book. The designer is an experienced
+  UI/UX designer and front-end developer, who looks at usability as well as looks, with her LCARS reference pictures (other people's art, never in this repo: ask her).
+- Give them the real thing, the situation they're in, and "what do you think?". Don't list what to check.
+- Say nothing about length. Say: tell me what would change something, leave out what wouldn't, and it's fine to have little to say.
+- Ground rules: how to open it, what not to touch, say how you know each thing, and what you didn't try.
+- A book checker is a separate job with its own brief.
+- Afterwards ask each: "What did you leave out, and is anything you told me wrong?"
+- Check each finding in the app before you repeat it. Fix the clear ones, search for the same kind, bring her the real choices.
+- The lead's list, not theirs, of what should be touched by the end: a fight, a social scene and a ship battle with printed NPCs; phone turns, a supporting character, getting hurt, looking up
+  talents; every kind of card, list and window; taps, scrolling, target sizes, contrast, keyboard, screen reader, text at 200 percent, undo. If something wasn't tried, ask a seat to put themselves there.
 
-## Layout (fresh layout, approved 2026-11-26: canvas "GM screen at 1280×670: fresh layout")
+## Layout of the live GM page (approved 2026-11-26, until the new look replaces it)
 
 - One header row at 1280 px and wider: search, Momentum, Threat, Roll, Undo, and the "need you" count when something
   waits. Below 1100 px it may wrap to two rows.
@@ -138,95 +125,51 @@ Then fix the clear ones, search every screen for the same kind (check 3), and br
 
 ## Look
 
-LCARS console, leaned into: elbow frames, colour bars and rounded end caps, Antonio for display type. On phones the
-frame stays thin so content keeps the width.
-
-The details are fixed by the parts kit, made 2026-12-10: a Design System artifact,
-https://claude.ai/artifact/EXSjhj4BrdkApWsDwo6qBD. Its source is kept in design/kit/ in this repo.
-- Tokens: colours by job and by part of the game, type, spacing, radius and sizes.
-- Antonio and Public Sans, as local files.
-- 13 parts, each with a preview and its rules.
-- `components/bundle.css` holds every part as a `k-` class.
-
-Its README says which control to use when. The older mockups (2026-11-25 spec, 2026-11-26 canvas) still set the board's
-layout above.
+LCARS console, leaned into: elbow frames, colour bars, rounded end caps, Antonio for display type. On phones the frame stays thin so content keeps the width.
+The parts kit fixes the details: design/kit/ in this repo, and https://claude.ai/artifact/EXSjhj4BrdkApWsDwo6qBD. Its README says which control to use when.
 
 ## On-screen text: no filler (the owner, 2026-12-28)
 
-Before a line goes on a screen or a mockup, ask: does a button, title or label already say this? If yes, cut it. If not,
-write it as a label or a short instruction. Cut:
-
-- **Repeating the button.** "Pick someone who could be in the scene that is starting. Your GM says yes first." above a
-  button that says "Ask to play". Cut.
-- **Reassurance and narration.** "Only you see this list." became "(private)" in the title. "Your GM said yes. Choose
-  one improvement for Tolan." became "Choose one".
-- **Explaining the app.** "The app fills in the missions; you write the rest." "After you tap Keep, it reads Kept." Cut.
-- **Chatty wording.** "Okafor's player has them this scene" became "Played by Okafor's player".
-
-- **Remarks about the book.** "The book gives no Difficulty for this, so pick one." became "Pick the Difficulty". "Step by step as in the
-  book." Cut. A house rule still says "House rule".
-- **Our own ruling numbers.** "(ruling R156)" means nothing to another GM. They belong in code comments and rulings.json
-  (books_test.py fails on one in screen text).
+On-screen text is instructions in short complete sentences. Before a line goes on a screen or a mockup, ask: does a button, title or label already say this? If yes, cut it. Also cut:
+- **Repeating the button,** reassurance ("Only you see this"), narration ("The events that shaped you"), explaining the app, and chatty wording.
+- **Remarks about the book.** "The book gives no Difficulty for this, so pick one." became "Pick the Difficulty". A house rule still says "House rule".
+- **Our ruling numbers.** They belong in code comments and rulings.json.
 
 Keep: costs, limits, who decides when nothing else shows it, why a choice is off, and rules with their page.
-
-On the GM screen, say "you" and "your call", not "the GM". Text the phones share keeps "the GM".
-To list a file's on-screen words, use tools/screen_text.js; it parses the code, so nothing is skipped.
+On the GM screen say "you" and "your call", not "the GM". Rules tables say "the character". On phones "you" is the player, and shared text keeps "the GM".
+On the GM's own screen, don't say the GM may allow something: they always can. tools/screen_text.js lists a file's on-screen words.
 
 ## AI fingerprints (the owner, 2027-01-01)
 
-She glanced at the builder and saw them at once; the lead and four reviewers had looked at the same screens and passed them. The
-lead writes this way by default, so look for each of these on purpose. Before and after, from the builder:
-
-- **Three in a row, for the rhythm.** "Frontier folk are tough, stubborn and ready for trouble." became "A colony on the edge of
-  uncharted space, or on the border with another civilization." Say the one thing the page says. Three is fine when the rule has three.
-- **Fragment, colon, list.** "Academy graduate trained to lead: decisions under pressure, diplomacy, protocol and flying the ship."
-- **Every item the same shape and length.** If six descriptions in a list all scan alike, rewrite them. Some need one short line.
-- **Narrating.** "The events that shaped you." "A few things still need choosing." Say what to do, or nothing.
-- **"One", "it" or "this" where a name belongs.** "Choose a different one" became "Choose a different environment" (the owner, 2027-01-01).
-  "Pick one" in a menu became "Pick an attribute". A line or a button should make sense read by itself.
+The lead writes this way by default, and passed screens she saw through at a glance. Look for each on purpose:
+- **Three in a row, for the rhythm.** Say the one thing the page says. Three is fine when the rule has three.
+- **Fragment, colon, list.** "Academy graduate trained to lead: decisions under pressure, diplomacy, protocol."
+- **Every item the same shape and length.** Some need one short line.
+- **"One", "it" or "this" where a name belongs.** "Choose a different one" became "Choose a different environment". A line should make sense read by itself.
 - **Saying it twice.** "Choose an environment" in a box beside the list of environments.
-- **Greeting-card lines.** "Duty first, myself second." We don't write values, mottos or backstory. Use the book's, labelled as examples.
-- **One box for everything.** Outlined navy cards with a bold line and a grey line under it. Each screen gets the layout its job needs.
-- **Quiet until it isn't LCARS.** Asked to calm the builder, the lead made names plain text and controls dark brown, and the owner said "it's
-  not very lcars" (2027-01-01). Keep: names in solid blocks, capitals, lower right, a separate rounded end cap; real numbers in the top
-  frame; broken bars between frames; every control a solid colour. Calm comes from plain sentences under the blocks and one meaning for each
-  colour (listed at the top of src/builder.html), not from taking the blocks away.
-- **LCARS as a border.** A frame around a web form isn't LCARS. Solid blocks, real numbers in the frame, black between.
+- **Greeting-card lines.** We don't write values, mottos or backstory. Use the book's, labelled as examples.
+- **One box for everything.** Each screen gets the layout its job needs.
 - **Hiding what matters.** A card that describes a choice but not what it gives.
 
-**Examples** (values, pastimes, anything a player writes): only from a book, labelled "Examples from Core p. 96", plain lines and not
-buttons, a few at a time, each under 15 words, with the full list a tap away in the reader's PDF. tools/suggest_test.py checks each
-against its page. tools/habits_test.py counts the habits a pattern can find and fails when a count goes up; it can't judge the rest.
-
-**A new look starts as a mockup she has seen.** Nothing is built from it until she says yes.
+**Examples** (values, pastimes, anything a player writes): only from a book, labelled "Examples from Core p. 96", plain lines and not buttons, a few at a time, each under 15 words, the full
+list a tap away in the reader's PDF. tools/suggest_test.py checks each against its page. tools/habits_test.py counts the habits a pattern can find. It can't judge the rest.
 
 ## A new look keeps everything the old one did (the owner, 2027-01-01)
 
-Three builder mockups were drawn by hand from the look. They lost the species descriptions, the "19 to 20" row, the search boxes,
-mixed heritage, implants and more, and the lead didn't notice: a picture looks finished with half the page missing. She did.
+1. **Make the mockup from the real page,** on a branch in its own folder. Nothing is built from it until she says yes.
+2. **Write the checklist first,** from the book page and the live page. Have a fresh agent compare it with both. Builder: docs/rules/builder-steps.json. GM screen: docs/rules/gm-windows.json and
+   gm-inventory.json. The phones still need theirs.
+3. **Run the test before she sees it,** and after it is built: tools/steps_test.py or tools/gm_checklist_test.py, with the page.
+4. **Send a list:** removed, moved, added. Nothing leaves the checklist until she agrees.
 
-1. **Make the mockup from the real page.** Put the new look on a copy of the real code (a git branch in its own folder), never on a
-   page typed out from scratch. Then everything is there until somebody takes it out.
-2. **Write the checklist first.** docs/rules/builder-steps.json lists what each step must show and let you do, from the book page and
-   the live page, table rows included. Have a fresh agent compare it with both: the first one found about 20 things the lead had missed.
-3. **Run the test on the mockup before she sees it**, and on the built page after: `python3 tools/steps_test.py page.html`. It fails on
-   anything missing and on any button that does nothing. It reads the page's data- hooks and its words, so it works for any look.
-4. **Send a list with every mockup:** removed, moved, added. `tools/steps_test.py --changes old.html new.html` starts it. Nothing is
-   removed from the checklist until she agrees.
-
-It can't tell whether a page is clear or good-looking, or catch what the checklist doesn't name. The GM screen has its own
-checklist since 2027-01-01 (docs/rules/gm-windows.json and gm-inventory.json, run by tools/gm_checklist_test.py page.html, for a mockup too).
-The phones still need theirs before they are redesigned.
+The tests can't tell whether a page is clear or good-looking, or catch what the checklist doesn't name.
 
 ## Say what you see in a picture (the owner, 2027-01-01)
 
-The spaceframes were a wall of text. The lead had the picture open and didn't say so; she found it in the work log. So:
-- **Name what is wrong in every picture you take, also when it isn't what you were checking.** Fix it, or put it on the list and tell her.
-- **When a page's look changes, look at every section of it,** not the two that show it best.
-- Numbers and lists with labels are facts, not a paragraph: give the entry `facts` in build.py and factsHtml (template.html) draws them.
-- On the GM's own screen, don't say the GM may allow something: they always can. `tools/clutter_test.py` (quick tests) reads every rules entry on the GM page, the
-  Player Reference and the phone page, in the list and opened, and fails on long blocks, labelled lists run together, and that phrase. It can't see an ugly page.
+- Name what is wrong in every picture you take, also when it isn't what you were checking. Fix it, or put it on the list and tell her.
+- When a page's look changes, look at every section of it and every state, not the two that show it best.
+- Numbers and lists with labels are facts, not a paragraph: give the entry `facts` in build.py, and factsHtml (template.html) draws them.
+- tools/clutter_test.py reads every rules entry for walls of text. It can't see an ugly page.
 
 ## Rows of facts line up (the owner, 2026-12-28)
 
