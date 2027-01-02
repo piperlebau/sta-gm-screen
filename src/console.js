@@ -43,54 +43,70 @@ function cGroups(arr) {
 // the numbers on the card are the picks for an open roll: the two hidden pickers follow them
 const cPicks = () => ($("#dlg").open ? [$("#rAttr") || $("#cAttr"), $("#rDept") || $("#cDept")] : []).map(x => x && x.value).filter(Boolean);
 const cNum = (o, keys, c) => keys.map(k => html`<button type="button" data-num="${k}" class="${cPicks().includes(k) ? "on" : ""}" aria-label="${cap(k)} ${(o || {})[k] || 0}"><span>${cap(k)}</span><b>${String((o || {})[k] || 0)}</b></button>`);
-const cWeapons = c => list(c.attacks).map(w => w.name + " (" + [w.type, (w.injury || "") + " " + (w.severity || ""), w.qualities].map(x => String(x || "").trim()).filter(Boolean).join(", ") + ")").join("; ");
-function cCard(c, wide, slim) {
+const cWeapons = c => list(c.attacks).map(w => html`<div class="cWp"><b>${w.name}</b> ${[w.type, (w.injury || "") + " " + (w.severity || ""), w.qualities].map(x => String(x || "").trim()).filter(Boolean).join(", ")}</div>`);
+function cCard(c, wide, slim, notes) {
   const fight = cFace(cur()) !== "talk",
-    turn = cur().acting === c.id,
     ph = isCrew(c) && list(state.conPhones).includes(c.id),
     tracks = html`${usesStress(c) ? html`<div class="cTrack">Stress <b>${String(c.stress)}</b><button type="button" data-do="s-" aria-label="Less Stress">−</button><button type="button" data-do="s+" aria-label="More Stress">+</button></div>` : ""}${isCrew(c) && holdsDet(c) ? html`<div class="cTrack">Determination <b>${String(c.det)}</b></div>` : ""}${!isCrew(c) && c.pthreatMax ? html`<div class="cTrack">Personal Threat <b>${String(c.pthreat)}</b></div>` : ""}`;
   return html`<section class="cCard${wide ? " wide" : ""}" aria-label="${c.name}">
-    <div class="cName"><span>${c.name}</span>${isCrew(c) && !ph && !slim ? html`<span class="cNoPh">No phone</span>` : ""}<span class="r">${
-      slim ? (($("#rAttr") || $("#cAttr")) ? html`<span class="cHint">${cPicks().length > 1 ? html`Target <b>${String((c.attributes[cPicks()[0]] || 0) + (c.departments[cPicks()[1]] || 0))}</b>` : "Tap an attribute and a department"}</span>` : "") : fight && canAct(c) ? (turn ? html`<button type="button" data-do="done" style="background:var(--org);border-radius:0 19px 19px 0">Turn done</button>` : html`<button type="button" data-do="give" style="background:var(--tan);border-radius:0 19px 19px 0">Give the turn</button>`) : ""
-    }</span></div>
-    ${slim ? "" : html`<div class="cSubL"><span>${[isCrew(c) ? [speciesName(c), c.role].filter(Boolean).join(", ") : cState(c)[1], c.protection ? "Protection " + c.protection : "", c.kind === "minor" ? "Any Injury defeats them" : ""].filter(Boolean).join(". ")}</span>${tracks}</div>`}
+    ${
+      slim
+        ? html`<div class="cName"><span>${c.name}</span><span class="r">${$("#rAttr") || $("#cAttr") ? html`<span class="cHint">${cPicks().length > 1 ? html`Target <b>${String((c.attributes[cPicks()[0]] || 0) + (c.departments[cPicks()[1]] || 0))}</b>` : "Tap an attribute and a department"}</span>` : ""}</span></div>`
+        : html`<div class="cSubL"><span>${[isCrew(c) ? [speciesName(c), c.role].filter(Boolean).join(", ") : cState(c)[1], c.protection ? "Protection " + c.protection : "", c.kind === "minor" ? "Any Injury defeats them" : ""].filter(Boolean).join(". ")}</span>${isCrew(c) && !ph ? html`<span class="cNoPh">No phone</span>` : ""}${tracks}</div>`
+    }
     <div class="cNums">${cNum(c.attributes, ATTR)}${cNum(c.departments, DEPT)}</div>
     ${
       slim
         ? ""
-        : html`${!isCrew(c) && !fight ? html`<label class="sr" for="cNoteOn">Notes on ${c.name}</label><textarea id="cNoteOn" rows="2" placeholder="What they want, and what they hide" style="background:#14100D;border:0;color:#F3EDE4;font:15.5px/1.4 var(--k-font-body);padding:6px 10px;resize:none;width:100%">${c.notes || ""}</textarea>` : ""}
+        : html`<div class="cTwo"><div class="cAbout">${!isCrew(c) && !fight ? html`<label class="sr" for="cNoteOn">Notes on ${c.name}</label><textarea id="cNoteOn" rows="2" placeholder="What they want, and what they hide" class="cWrite">${c.notes || ""}</textarea>` : ""}
       <dl class="cFacts">${list(c.injuries).length ? html`<dt>Injuries</dt><dd class="warn">${c.injuries.map(j => j.name).join(", ")}</dd>` : ""}
-      ${list(c.focuses).length ? html`<dt>Focuses</dt><dd>${c.focuses.join(", ")}</dd>` : ""}${list(c.values).length ? html`<dt>Values</dt><dd>${c.values.join(". ")}</dd>` : ""}${fight && list(c.attacks).length ? html`<dt>Weapons</dt><dd>${cWeapons(c)}</dd>` : ""}</dl>
-      <div class="cActs">${
-        isCrew(c)
-          ? html`<button type="button" class="phone" data-do="ask">Ask to roll</button><button type="button" data-do="attack">Attack</button><button type="button" data-do="request">Request</button><button type="button" data-do="hit">Take a hit</button><button type="button" data-do="value">Value</button><button type="button" data-full="${c.id}">More</button>`
-          : html`<button type="button" data-do="attack">Attack</button><button type="button" data-do="roll">Roll</button><button type="button" data-do="request">Request</button><button type="button" data-do="hit">Take a hit</button><button type="button" data-do="veil">${c.hidden ? "Show to players" : "Hide"}</button><button type="button" data-full="${c.id}">More</button>`
-      }</div>`
+      ${list(c.focuses).length ? html`<dt>Focuses</dt><dd>${c.focuses.join(", ")}</dd>` : ""}${list(c.values).length ? html`<dt>Values</dt><dd>${c.values.join(". ")}</dd>` : ""}${fight && list(c.attacks).length ? html`<dt>Weapons</dt><dd>${cWeapons(c)}</dd>` : ""}</dl></div>${notes || ""}</div>`
     }</section>`;
 }
 function cShipCol(c, foe) {
-  return html`<section class="cShip${foe ? " foe" : ""}"><h3><button type="button" data-full="${c.id}" aria-label="More about ${c.name}">${c.name}</button><small>Scale ${String(c.scale)}, Resistance ${String(c.resistance || 0)}</small></h3>
-    <div class="cShd"><b>${c.shieldsDown ? "–" : String(c.shields)}</b><span>${raw(c.shieldsDown ? "shields<br>down" : "of " + c.shieldsMax + "<br>shields")}</span>${cSeg(c.shieldsDown ? 0 : c.shields, c.shieldsMax, 18)}</div>
+  return html`<section class="cShip${foe ? " foe" : ""}"><button type="button" class="cBarH" data-full="${c.id}" aria-label="More about ${c.name}"><span>${c.name}</span><em><small>${c.shieldsDown ? "Shields" : "Shields, of " + c.shieldsMax}</small>${c.shieldsDown ? "Down" : String(c.shields)}</em><i></i></button>
+    <div class="cShd">${cSeg(c.shieldsDown ? 0 : c.shields, c.shieldsMax, 18)}</div><p>Scale ${String(c.scale)}, Resistance ${String(c.resistance || 0)}</p>
     <div class="cSys">${SYS.map(k => {
       const b = (c.breaches || {})[k] || 0;
-      return html`<div class="${b ? "hit" : ""}">${cap(k)}${b ? html`: ${String(b)} ${b === 1 ? "breach" : "breaches"}` : ""}<b>${String((c.systems || {})[k] || 0)}</b></div>`;
+      return html`<div class="${b ? "hit" : ""}"><span>${cap(k)}${b ? html`<small>${String(b)} ${b === 1 ? "breach" : "breaches"}</small>` : ""}</span><b>${String((c.systems || {})[k] || 0)}</b></div>`;
     })}</div></section>`;
 }
 const C_RULE = {Command: "command-actions", Helm: "helm-actions", Operations: "ops-actions", Sensors: "sensor-actions", Tactical: "tactical-actions"};
 const C_STN = ["Command", "Helm", "Operations", "Sensors", "Tactical"];
+const cStnNow = () => (C_STN.includes(con.stn) ? con.stn : "Sensors");
 function cShipFace(us, them) {
   const seats = us.seats || {},
-    st = C_STN.includes(con.stn) ? con.stn : "Sensors",
+    st = cStnNow(),
     who = charById(seats[st]),
     acts = STATION_ACTS.filter(a => a.st === st && !a.rare && !a.held && (!a.show || a.show(us)) && !a.go);
   return html`<section class="cCard wide"><div class="cShips">${cShipCol(us)}${them ? cShipCol(them, true) : ""}</div>
-    <div class="cStn" role="group" aria-label="Stations">${C_STN.map(s => {
-      const p = charById(seats[s]);
-      return html`<button type="button" data-stn="${s}" class="${s === st ? "on" : ""}${p && p.acted ? " acted" : ""}">${s}<small>${p ? cShort(p) + (p.acted ? ", acted" : "") : "Nobody"}</small></button>`;
-    })}</div>
-    <div class="cSt2">${st === "Tactical" ? html`<div><p>Fire<small>Control + Security, with the ship's Weapons + Security</small></p>${who ? html`<button type="button" data-fire="1">To ${who.name.split(" ")[0]}'s phone</button>` : ""}<button type="button" data-fire="1">Fire</button></div>` : ""}${acts.slice(0, 6).map(
-      a => html`<div><p>${a.n}<small>${a.roll ? cap(a.roll[0]) + " + " + cap(a.roll[1]) + ", Difficulty " + a.diff(us) : "No roll"}</small></p>${a.roll && who ? html`<button type="button" data-sact2="${a.k}">To ${who.name.split(" ")[0]}'s phone</button>` : ""}<button type="button" class="h" data-sact2="${a.k}">${a.roll ? "Roll here" : "Do it"}</button></div>`
+    <h4 class="cStH">${st}<small>${who ? cShort(who) + (who.acted ? ", acted" : "") : "Nobody is at this station"}</small></h4>
+    <div class="cSt2">${st === "Tactical" ? html`<button type="button" class="cBarH cAct all" data-fire="1"><span>Fire<small>Control + Security, with the ship's Weapons + Security</small></span><i></i></button>` : ""}${acts.map(
+      a => html`<button type="button" class="cBarH cAct" data-sact2="${a.k}"><span>${a.n}<small>${a.roll ? cap(a.roll[0]) + " + " + cap(a.roll[1]) : "No roll"}</small></span>${a.roll ? html`<em><small>Difficulty</small>${String(a.diff(us))}</em>` : ""}<i></i></button>`
     )}</div></section>`;
+}
+// ---- the scene's frame, the same one the other pages have: the title is who you are looking at, the side is what they can do (in a ship battle, the
+// five stations), and its color says which side they are on
+function cSceneFrame(c, ship, fight) {
+  const on = view === "scene" && !$("#dlg").open,
+    k = $("#con").classList,
+    ours = c && cOurs(c),
+    B = (d, v, t, cls, sub) => html`<button type="button" class="btn ${cls || ""}" data-${raw(d)}="${v}">${t}${sub ? html`<small>${sub}</small>` : ""}</button>`;
+  k.toggle("scn", on);
+  k.toggle("foe", !!(on && c && !ours));
+  k.toggle("ours", !!(on && (ours || ship)));
+  if (!on) return $("#cBand").append($("#cNow"));
+  $("#cSB").insertBefore($("#cNow"), $("#cSB .cBar2"));
+  $("#cSB b.cTt").textContent = ship ? "Starship combat" : c ? c.name : fight ? (turnOf(cur()) === "gm" ? "Your turn" : "Crew's turn") : "Scene";
+  const turn = c && fight && canAct(c) ? (cur().acting === c.id ? B("do", "done", "Turn done", "go") : B("do", "give", "Give the turn", "tn")) : "";
+  $("#cSR").innerHTML = ship
+    ? html`${C_STN.map(x => {
+        const p = charById((ship.seats || {})[x]);
+        return html`<button type="button" class="btn${p && p.acted ? " was" : ""}" data-stn="${x}" aria-current="${String(x === cStnNow())}">${x}<small>${p ? cShort(p) : "Nobody"}${p && p.acted ? html`<span class="ac">, acted</span>` : ""}</small></button>`;
+      })}`
+    : c
+      ? html`${turn}${ours && isCrew(c) ? html`${B("do", "ask", "Ask to roll", "phone")}${B("do", "attack", "Attack")}${B("do", "request", "Request")}${B("do", "hit", "Take a hit")}${B("do", "value", "Value")}` : html`${B("do", "attack", "Attack")}${B("do", "roll", "Roll")}${B("do", "request", "Request")}${B("do", "hit", "Take a hit")}${B("do", "veil", c.hidden ? "Show to players" : "Hide")}`}${B("full", c.id, "More")}`
+      : html`${B("pane", "dirs", "Directives")}${B("pane", "tracks", "Tracks")}${B("flat", "1", state.flatNotes ? "Wrap lines" : "Line up tables")}${B("view", "notes", "All notes")}`;
 }
 // ---- the guide (guidecard.js draws it): which one, which step, and who it is about. It follows the window that is open, whose turn it is and
 // who is dying. While people talk nothing shows which step it is, so the GM moves it on; the scene keeps its place.
@@ -211,14 +227,16 @@ function renderConsole() {
     inDlg = d && charById(($("#rWho") || $("#kA") || {}).value), // the card is whoever rolls or attacks
     actor = inDlg || (fight ? look || charById(sc.acting) : look),
     picks = $("#rAttr") || $("#cAttr"),
-    notes = html`${here.length ? "" : html`<p class="cEmpty">Add your crew, then the NPCs for this scene.</p>`}<div class="cNotes${state.flatNotes ? " flat" : ""}"><div class="cHd">Notes<span><button type="button" data-flat="1">${state.flatNotes ? "Wrap lines" : "Line up tables"}</button><button type="button" data-view="notes">All notes</button></span></div><label class="sr" for="cNote">Notes for this scene</label><textarea id="cNote" placeholder="Clues, names, what happened here">${sc.notes || ""}</textarea></div>`,
+    notes = html`${here.length ? "" : html`<p class="cEmpty">Add your crew, then the NPCs for this scene.</p>`}<div class="cNotes${state.flatNotes ? " flat" : ""}"><h4 class="cBarH nt"><span>Notes</span><i></i></h4><label class="sr" for="cNote">Notes for this scene</label><textarea id="cNote" placeholder="Clues, names, what happened here">${sc.notes || ""}</textarea></div>`,
     keep = document.activeElement && document.activeElement.id === "cNote";
   if (!keep)
     $("#cStage").innerHTML = d
       ? html`<div class="cCol">${actor && !isShip(actor) && picks ? cCard(actor, true, true) : ""}</div>`
       : face === "ships" && ship && (!look || isShip(look))
         ? cShipFace(ship, foe)
-        : html`${notes}${actor && !isShip(actor) ? cCard(actor) : ""}`;
+        : actor && !isShip(actor) ? cCard(actor, false, false, notes) : notes;
+  const inShips = face === "ships" && ship && (!look || isShip(look));
+  cSceneFrame(inShips ? null : actor && !isShip(actor) ? actor : null, inShips ? ship : null, fight);
   if ($("#cFull").dataset.pane === "tracks") $("#tracksBlock").hidden = false;
   // what came in
   const items = incomingItems().filter(x => x.need),
@@ -228,12 +246,12 @@ function renderConsole() {
     ? html`${cards.slice(0, 2).map(
         x => html`<article class="cItem${x.dy ? " dying" : ""}"><h4>${x.title}</h4><p>${x.text || ""}</p><div>${x.dy ? html`<button type="button" data-dy="${x.dy}">First Aid</button>` : x.btns.map(([l, k, v, id]) => html`<button type="button" data-${raw(k)}="${v}" data-id="${id}">${l}</button>`)}</div></article>`
       )}${cards.length > 2 ? html`<button type="button" class="cMore" data-more="1"><b>+${String(cards.length - 2)}</b>more</button>` : ""}`
-    : html`<p class="cNone">Nothing waiting for you.</p>`;
+    : html`<h4 class="cBarH none"><span>Nothing waiting for you</span><i></i></h4>`;
   $("#cThin").innerHTML = html`<b>${state.conLast ? (state.conLast.ok ? "Success" + (state.conLast.mom ? " +" + state.conLast.mom : "") : "Failure") : "No rolls yet"}</b>${cards.map(x => (x.dy ? html`<button type="button" class="dying" data-dy="${x.dy}">${x.title}: First Aid</button>` : html`<button type="button" data-tray="1">${x.title}</button>`))}${cards.length ? "" : html`<span>Nothing waiting for you</span>`}`;
   const L = state.conLast;
   $("#cLast").innerHTML = L
-    ? html`<b class="${L.ok ? "" : "no"}">${L.ok ? "Success" + (L.mom ? " +" + L.mom : "") : "Failure"}</b><p>${L.text}</p><div class="dice">${list(L.dice).map(x => html`<i class="${x[1] ? "ok" : ""}">${String(x[0])}</i>`)}</div>`
-    : html`<b style="font-size:22px;color:#A89A8E">No rolls yet</b>`;
+    ? html`<h4 class="cBarH${L.ok ? "" : " no"}"><span>${L.ok ? "Success" : "Failure"}</span>${L.mom ? html`<em><small>Momentum</small>+${String(L.mom)}</em>` : ""}<i></i></h4><p>${L.text}</p><div class="dice">${list(L.dice).map(x => html`<i class="${x[1] ? "ok" : ""}">${String(x[0])}</i>`)}</div>`
+    : html`<h4 class="cBarH none"><span>No rolls yet</span><i></i></h4>`;
   // Rules, NPCs and Notes get the whole middle: nothing under them. What waits goes in the foot, by name, in place of the guide's line
   const page = view !== "scene" && !d;
   $("#con").classList.toggle("page", page);
@@ -424,7 +442,7 @@ function conStart() {
     <div id="cR2"><div id="cTrt"></div><span id="cTF"></span><span id="cQ"></span><button type="button" id="cUndo" data-press="#undoBtn">Undo</button></div></div></header>
     <div id="cBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <nav class="cSide" id="cUs" aria-label="The crew"><div class="cHead"></div><div class="cList"></div><div class="cFill"><button type="button" data-add="1">Bring someone in</button></div></nav>
-    <main id="cMid"><div id="cBand"><i></i><i></i><div id="cNow"></div></div><div id="cInit"></div><div id="cStage"></div><div id="cOther" hidden></div></main>
+    <main id="cMid"><div id="cBand"><i></i><i></i><div id="cNow"></div></div><div class="cPB" id="cSB"><i></i><span class="cBar2"></span><b class="cTt"></b></div><nav class="cRail" id="cSR" aria-label="What you can do"></nav><div id="cInit"></div><div id="cStage"></div><div id="cOther" hidden></div></main>
     <nav class="cSide" id="cThem" aria-label="Everyone else"><div class="cHead"></div><div class="cList"></div><div class="cFill"><button type="button" data-add="1">Add an NPC</button></div></nav>
     <section id="cTray" aria-label="What came in"><div id="cThin"></div><div id="cLast"></div><div id="cIn"></div></section>
     <div id="cGuide" hidden></div><aside id="cFull" aria-label="Everything about them" hidden><button type="button" data-fullx="1">Close</button></aside>

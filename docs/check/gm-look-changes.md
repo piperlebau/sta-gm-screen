@@ -19,6 +19,9 @@ fail, and they come down to the 34 names, which fall under the changes below. Re
 - Rules, NPCs and Notes: the other side stands in the left list. NPC groups are at the side; the five kinds are in the bar; the other filters open under More filters.
 - The step counts and pages in the Step by step list: on each guide.
 
+- Scene page: a person's actions (and Turn done or Give the turn) are the side of the frame. So are the five stations in a ship battle. Line up tables, All notes, Directives and tracks are there when nobody is picked.
+- With three or more things waiting, or a card open at the right, the last result gives them its room. It shows when the guide is open.
+
 **Reworded**
 - "Notable NPC" on a row: "Notable". "Shields 18 of 18": the number, then "Shields". "turns 0 of 7": "7 of 7 turns left".
 - "any Injury defeats it" is on the minor NPC's card, not on the row. "Add a character": "Bring someone in". "2 need you": the cards themselves.

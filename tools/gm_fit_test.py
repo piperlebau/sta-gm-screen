@@ -5,6 +5,7 @@ import asyncio, json
 from playwright.async_api import async_playwright
 from testkit import ROOT, launch, check, finish
 import gm_tour as G
+from gm_scenes import TALK, FIGHT, SHIPS
 # screenfuls to scroll in the page before the new look, measured 2027-01-02 in the same windows at 1280x670
 OLD = {"roll": 3.6, "hit": 2.0, "attack": 1.8, "fire": 1.3}
 WIN = {"roll": "openRoll(charById('p2'))", "hit": "hitDlg(charById('p2'))", "attack": "attackDlg(charById('kv'))", "fire": "fireDlg(charById('sh'))"}
@@ -15,6 +16,17 @@ GUIDES = r"""() => { closeDlg(); state.conGuide = true; cur().face = 'fight'; co
   const keys = [...Object.keys(GUIDE_MORE), ...Object.keys(GUIDE_LIVE)].filter(k => { const [a, b] = k.split('.'); const s = SHEETS.find(x => x.id === a); return b ? !s || !s.steps[b - 1] : !s && !byId[a]; });
   const dead = Object.values(GUIDE_MORE).flat().filter(x => !byId[x]); const advice = DATA.filter(x => x.section === 'gm' && !x.npc && !x.ship).map(x => x.id).filter(x => !ids.includes(x) && !Object.values(GUIDE_MORE).flat().includes(x));
   con.gid = ''; con.gn = null; state.conGuide = false; renderConsole(); return {n, guides: ids.length, bad, long, keys, dead, advice}; }"""
+# words cut off at a side, or sliced through, on the Scene page (2027-01-02: "Communications" and a station's name lost their ends)
+CUT = r"""() => { const out = [], w = document.createTreeWalker(document.querySelector('#con'), 4); let t, n = 0;
+  while ((t = w.nextNode())) { const e = t.parentElement; if (!t.data.trim() || !e.closest('#cMid, #cTray, #cUs, #cThem') || e.closest('textarea, #cOther, .sr, option') || !e.getClientRects().length) continue;
+    const r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect(); if (!b.width) continue; n++;
+    for (let a = e, scrolls = false; a && a.id !== 'con'; a = a.parentElement) { const s = getComputedStyle(a), q = a.getBoundingClientRect(), lh = Math.min(6, b.height / 3);
+      if (s.overflowX !== 'visible' && (b.right > q.right + 1.5 || b.left < q.left - 1.5)) { out.push(t.data.trim().slice(0, 40) + ' (side)'); break; }
+      if (/auto|scroll/.test(s.overflowY)) scrolls = true; if (!scrolls && s.overflowY === 'hidden' && (b.bottom > q.bottom + lh || b.top < q.top - lh)) { out.push(t.data.trim().slice(0, 40) + ' (height)'); break; } } }
+  return [n, [...new Set(out)]]; }"""
+RESET = "() => { document.querySelectorAll('.cMenu').forEach(m => m.remove()); con.look = ''; con.gid = ''; con.gn = null; con.tray = false; state.conGuide = false; closeDetail(); cFull(''); }"
+STATES = [("talking", TALK, ""), ("talking, an NPC picked", TALK, "con.look = 'vex'"), ("talking, a player character picked", TALK, "con.look = 'p2'"), ("a fight", FIGHT, ""), ("a fight, a minor NPC picked", FIGHT, "con.look = 'wa'"),
+    ("a fight, someone dying", FIGHT, "Object.assign(charById('p2'), {defeated: true, dying: true, injuries: [{name: 'Disruptor burn', sev: 5, type: 'Deadly', dying: true}]}); save(); redraw()"), ("a turn just done", FIGHT, "document.querySelector('[data-do=done]').click()")] + [("ships, " + x, SHIPS, "con.stn = '%s'" % x) for x in ("Command", "Helm", "Operations", "Sensors", "Tactical")]
 async def main():
     async with async_playwright() as p:
         b = await launch(p); pg, errs = await G.start(b)
@@ -71,6 +83,13 @@ async def main():
         await pg.click(".cTypes [data-nf=type][data-v=Major]"); await pg.wait_for_timeout(250); check("a kind in the bar filters the list", await pg.evaluate("[...document.querySelectorAll('#cols .cEnt .cost')].every(x => x.textContent.startsWith('Major')) && !document.querySelector('#cols .npcBar details').open && document.querySelectorAll('#cols .cEnt').length > 0")); await pg.click(".cTypes [data-nf=type][data-v=Major]")
         await pg.evaluate("setView('notes')"); await pg.fill("#noteScene", "scene words"); await pg.fill("#noteAll", "campaign words"); await pg.click('[data-nview="all"]'); check("one kind of notes alone", not await pg.is_visible("#noteScene") and await pg.is_visible("#noteAll")); await pg.click('[data-nview=""]')
         check("both notes are kept", await pg.evaluate("cur().notes === 'scene words' && state.notes === 'campaign words' && $('#noteScene').value === 'scene words'"))
+        # the Scene page in every state, alone, with the guide open, and with someone's whole card open
+        bad = []; n = 0; words = 0;
+        for name, setup, js in STATES:
+            for how, more in (("", ""), (", guide open", "state.conGuide = true"), (", card open", "cFull((cHere().find(c => c.id === (con.look || cur().acting)) || cHere()[0]).id)")):
+                await pg.evaluate(G.BACK); await pg.evaluate(RESET); await pg.evaluate("() => { setView('scene'); " + setup + " }"); await pg.evaluate("() => { " + (js or "0") + "; renderConsole(); " + (more or "0") + "; renderConsole(); }"); await pg.wait_for_timeout(80)
+                r = await pg.evaluate(CUT); n += 1; words += r[0]; bad += [name + how + ": " + x for x in r[1]]
+        print("  Scene page: %d states, %d pieces of text" % (n, words)); [print("    " + x) for x in bad]; check("no words are cut off on the Scene page", words > 500 and not bad, len(bad))
         check("no page errors", not errs, errs[:3]); await b.close()
     finish("GMFIT")
 if __name__ == "__main__": asyncio.run(main())

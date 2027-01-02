@@ -198,6 +198,8 @@ lead writes this way by default, so look for each of these on purpose. Before an
   sections, the second bar the topics, the title says where you are), nothing framed inside it, each rule a solid bar with its name and its book, split by
   its page as a big number, then an end cap (she likes the number splitting the bar; the book is a small, dim line stacked on the
   number in its color, as tall as the bar together, so the gap is no wider than the number. Tried and turned down: gray lines beside it, a block of its own, inside the bar, in front on one line, 2027-01-02), table figures in the display letters. Ask of every page: what does the frame do here?
+- **One bar for everything with a name** (2027-01-02): a rule, a ship, a station's action, notes, the last result. The bar holds the name, the gap holds its number with a tiny label above it, an end cap closes it.
+  Text stands on black under it, never in a box. A new kind of thing gets this bar (`.cBarH`) before it gets a new shape.
 - **Hiding what matters.** A card that describes a choice but not what it gives.
 
 **Examples** (values, pastimes, anything a player writes): only from a book, labelled "Examples from Core p. 96", plain lines and not
