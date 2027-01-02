@@ -37,7 +37,7 @@ BUILD_ID = _src_fingerprint()
 def stamp(page): return page.replace("<head>", '<head>\n<meta name="sta-build" content="' + BUILD_ID + '">', 1)
 def with_fonts(page):
     assert page.count("/*FONTS*/") == 1 and page.count("/*KIT*/") == 1, "fonts and kit placeholders"
-    return page.replace("/*FONTS*/", FONT_CSS).replace("/*KIT*/", KIT_CSS)
+    return page.replace("/*FONTS*/", FONT_CSS).replace("/*KIT*/", KIT_CSS).replace("/*CONSOLE*/", (root / "src/console.css").read_text())
 data, seen, problems = [], set(), []
 for name in ["tasks", "conflict", "starships", "gear", "gm"]:
     f = out_dir / f"{name}.json"
@@ -162,7 +162,7 @@ for e in data:
         assert m, "no page and no source: " + e["id"]
         e["from"] = m.group(1)
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "abilities.js", "gear.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js", "awards.js", "castlib.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "direct.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "aid.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "cast.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "abilities.js", "gear.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js", "awards.js", "castlib.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "direct.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "aid.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "cast.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js", "console.js"])
 SF = opt("spaceframes.json")
 SF["specialRules"] = {n: t["text"] for n, t in abil.ship_rules().items()}
 SF["talentReq"] = {t["name"]: t.get("requirement") or "" for t in (opt("ship_talents.json") or []) + (C24.get("shipTalents") or [])}  # Core pp. 218 to 225; c24 p. 23
