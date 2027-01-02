@@ -197,7 +197,7 @@ function whoHtml(c) {
     }${pDirectHtml(c)}${pShrugHtml(c)}${pLieHtml(c)}`;
 }
 // Direct (Core p. 289; ruling R190), on the phone of whoever is in charge: the GM screen carries it out (direct.js)
-const pDirWho = () => ((pub.scene && pub.scene.turns) || []).filter(t => (t.crew || t.ally) && t.id !== pub.me.id);
+const pDirWho = () => ((pub.scene && pub.scene.turns) || []).filter(t => (t.crew || t.ally) && !t.ship && t.id !== pub.me.id);
 const pDirected = () => (d => (d && d.id !== pDirUsed && d.round === ((pub.scene && pub.scene.round) || 1) ? d : null))(pub.me && pub.me.directed);
 let pDirUsed = "";
 function pDirectHtml(c) {
@@ -239,7 +239,7 @@ function pLieHtml(c) {
 // carries it on: the one asked resists there or on their phone.
 function pReqDlg() {
   const sc = pub.scene,
-    who = ((sc && sc.turns) || []).filter(t => t.id !== pub.me.id);
+    who = ((sc && sc.turns) || []).filter(t => t.id !== pub.me.id && !(t.ship && t.crew)); // not your own ship
   openDlg(
     "Make a request",
     html`<label for="pQT">Who you ask</label><select id="pQT" class="pSel" data-tile-max="8">${who.map(t => html`<option value="${t.id}">${t.name}</option>`)}<option value="">Someone not listed</option></select>

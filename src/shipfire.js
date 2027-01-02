@@ -60,7 +60,7 @@ function fireDlg(c) {
       <div id="fHiewW" hidden>${chk("fHiew", "Reserve Power is rerouted to Weapons: +2 damage (High-Intensity Energy Weapons)")}</div>
       <label for="fT">Target</label><select id="fT">
       ${targets.map(x => html`<option value="${x.id}">${x.name}${x.side === c.side ? " (same side)" : ""}${x.cloaked ? ", cloaked" + (cloakMod(c, x) ? ": +" + cloakMod(c, x) + " Difficulty" : "") : ""}</option>`)}</select>
-      ${c.side === "gm" ? "" : html`<label for="fBy">Who fires, at tactical</label><select id="fBy">${crewOf(c).map(x => html`<option value="${x.id}">${x.name}</option>`)}<option value="">Someone not in the roster</option></select>`}
+      ${c.side === "gm" ? "" : html`<label for="fBy">Who fires, at tactical</label><select id="fBy">${crewOf(c).map(x => html`<option value="${x.id}">${x.name}</option>`)}${autoShip(c) ? html`<option value="${c.id}">The ship, by itself (adds 1 Threat)</option>` : ""}<option value="">Someone not in the roster</option></select>`}
       <div id="fAoS"><label for="fAoSel">Area or Spread, chosen before rolling</label><select id="fAoSel"><option>Area</option>
       <option>Spread</option></select></div>
       <div id="fSalvoW">${chk("fSalvo", "Fire a salvo: 3 Threat instead of 1, +1 damage, and Area or Spread")}</div>
@@ -284,7 +284,8 @@ function fireInput() {
   $("#fHiewW").hidden = !f.hiew;
   $("#fTManW").hidden = !f.tman;
   $("#fOppBox").hidden = !f.opp;
-  $("#fDefRoll").hidden = !f.T || crewT;
+  $("#fDefRoll").hidden = !f.T || (crewT && !autoShip(f.T));
+  $("#fDefRoll").textContent = crewT ? "The ship rolls by itself (adds 1 Threat)" : "Roll for the target";
   $("#fOWrow").hidden = !f.opp || !crewT || !local;
   if (f.opp && crewT && local) {
     const keep = $("#fOW").value || dlg.fire.oppBy,
@@ -301,12 +302,12 @@ function fireInput() {
           " type their successes here."
         : "";
   const by = $("#fBy") ? charById($("#fBy").value) : null;
-  $("#fPhone").hidden = !local || f.npc || !by;
+  $("#fPhone").hidden = !local || f.npc || !by || isShip(by);
   if (by) $("#fPhone").textContent = "Send to " + by.name + "'s phone";
   $("#fQ").innerHTML = qualityNotes(f.qs);
   $("#fSum").textContent =
-    (f.npc ? f.c.name + "'s crew" : f.ram ? "Daring + Conn" : "Control + Security") +
-    (f.ram ? ", assisted by the ship's Engines + Conn. Difficulty " : ", assisted by the ship's Weapons + Security. Difficulty ") +
+    (f.firer === f.c ? f.c.name + " by itself" : f.npc ? f.c.name + "'s crew" : f.ram ? "Daring + Conn" : "Control + Security") +
+    (f.firer === f.c ? ": " + (f.ram ? "Engines + Conn" : "Weapons + Security") + ". Difficulty " : f.ram ? ", assisted by the ship's Engines + Conn. Difficulty " : ", assisted by the ship's Weapons + Security. Difficulty ") +
     f.diff +
     (f.opp
       ? " (the target's " +
@@ -401,14 +402,17 @@ onDlg("f", async b => {
       ev2 = $("#fOK").value === "evasive",
       dept = ev2 ? "conn" : "security",
       sys = ev2 ? "structure" : "weapons";
-    const tn = (T.crewAttribute || 9) + (T.crewDepartment || 2),
-      dv = T.crewDepartment || 2,
+    // a players' ship acting by itself (Core p. 223) rolls its own system + department, and nothing assists it
+    const own = autoShip(T),
+      tn = own ? ((T.systems || {})[sys] || 0) + ((T.departments || {})[dept] || 0) : (T.crewAttribute || 9) + (T.crewDepartment || 2),
+      dv = own ? (T.departments || {})[dept] || 0 : T.crewDepartment || 2,
       d = [d20(), d20()],
       s = d.reduce((a, v) => a + scoreDie(v, tn, dv, true), 0);
     const at = ((T.systems || {})[sys] || 0) + ((T.departments || {})[dept] || 0),
       ad = (T.departments || {})[dept] || 0,
-      av = d20(),
-      as = s > 0 ? scoreDie(av, at, ad, true) : 0;
+      av = own ? 0 : d20(),
+      as = s > 0 && !own ? scoreDie(av, at, ad, true) : 0;
+    if (own) autoThreat(T);
     $("#fOS").value = s + as;
     $("#fOR").dataset.done = "1";
     $("#fOR").textContent =
@@ -417,22 +421,18 @@ onDlg("f", async b => {
       d.join(" and ") +
       " against " +
       tn +
-      ", and the ship's die " +
-      av +
-      " against " +
-      at +
+      (own ? "" : ", and the ship's die " + av + " against " + at) +
       ": " +
       (s + as) +
       (s + as === 1 ? " success." : " successes.") +
-      (s === 0 && as === 0 && av <= at ? " The ship's die does not count without a crew success." : "");
+      (!own && s === 0 && as === 0 && av <= at ? " The ship's die does not count without a crew success." : "");
     addLog(
       T.name +
         " " +
         (ev2 ? "took evasive action" : "used defensive fire") +
         ": rolled " +
         d.join(", ") +
-        " with ship die " +
-        av +
+        (own ? " by itself" : " with ship die " + av) +
         ", " +
         (s + as) +
         (s + as === 1 ? " success." : " successes."),
@@ -557,11 +557,13 @@ onDlg("f", async b => {
   openRoll(by);
   if (!by) $("#rWho").value = "other-crew";
   roll.ship = sh;
-  if (by && !f.npc) {
+  const own = by === f.c && !f.npc; // the ship by itself: its own system + department, with no assist
+  if (own) setAuto(f.ram ? "engines" : "weapons", f.ram ? "conn" : "security");
+  else if (by && !f.npc) {
     $("#rAttr").value = f.ram ? "daring" : "control";
     $("#rDept").value = f.ram ? "conn" : "security";
   }
-  if ($("#rShip")) {
+  if ($("#rShip") && !own) {
     $("#rShip").value = f.c.id;
     $("#rSys").value = f.ram ? "engines" : "weapons";
     $("#rSDept").value = f.ram ? "conn" : "security";
@@ -614,7 +616,9 @@ function shipRollCost() {
         : "This counts as its turn " + ((who.turns || 0) + 1) + " of " + who.scale + "."
     );
   }
-  return {spend: (npc ? t : 0) + again, add: npc ? 0 : t, text: txt.join(" ")};
+  const auto = autoShip(rollWho()) ? 1 : 0; // a ship acting by itself adds 1 Threat before the task (Core p. 223)
+  if (auto && who) txt.push("The ship acts by itself: adds 1 Threat." + (autoFights(who) ? (who.turns ? " It has had its turn this round." : " This is its turn this round.") : ""));
+  return {spend: (npc ? t : 0) + again, add: (npc ? 0 : t) + auto, text: txt.join(" ")};
 }
 // a weakness found by a scan serves the next attack on that ship, hit or miss (Core p. 304)
 function weakUsed(f) {
@@ -629,16 +633,25 @@ function shipRollPaid() {
 // an NPC ship's second major action (Core p. 298): 2 Threat after a successful task, +1 Difficulty, in the turn it has just
 // taken, once a turn (c.xMajT: the round and turn it was used in)
 const shipTurnKey = c => cur().round + ":" + (c.turns || 0);
-const shipSecondOk = c => !!c && isShip(c) && c.side === "gm" && (c.turns || 0) > 0 && c.xMajT !== shipTurnKey(c);
+const shipSecondOk = c => !!c && isShip(c) && (c.side === "gm" || autoShip(c)) && (c.turns || 0) > 0 && c.xMajT !== shipTurnKey(c);
+// a players' ship acting by itself has turns to keep only while there is someone to fight
+const autoFights = c => autoShip(c) && !c.defeated && inFight(state.scenes.find(x => x.id === c.sceneId) || cur());
+// the Threat it adds for a task rolled outside the roller
+function autoThreat(c) {
+  state.threat += 1;
+  addLog(c.name + " acts by itself (Extensive Automation): 1 Threat added (Core p. 223).", c.sceneId);
+  save();
+  pools();
+}
 function shipTurnUsed(c, second) {
-  if (!c || !isShip(c) || c.side !== "gm") return;
+  if (!c || !isShip(c) || (c.side !== "gm" && !autoFights(c))) return;
   if (second) {
     c.xMajT = shipTurnKey(c);
     return;
   }
   condsTurnStart(c); // its station effects from an earlier round end as its next turn starts (stations.js)
-  c.turns = Math.min(c.scale, (c.turns || 0) + 1);
-  c.acted = c.turns >= c.scale;
+  c.turns = Math.min(shipTurns(c), (c.turns || 0) + 1);
+  c.acted = c.turns >= shipTurns(c);
   c.conds = list(c.conds).filter(k => k !== "brace");
   turnDone(c); // the crew may keep the initiative after it (p. 260)
   renderInit();

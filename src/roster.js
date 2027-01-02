@@ -1386,6 +1386,7 @@ function crewActed(c) {
 const inFight = sc => state.chars.some(x => x.sceneId === sc.id && !x.defeated && !crewSide(x) && (isShip(x) || takesTurns(x)));
 function actDone(c) {
   const sc = c && state.scenes.find(x => x.id === c.sceneId);
+  if (autoShip(c)) return shipTurnUsed(c, false); // the ship acting by itself
   if (!c || isShip(c) || c.acted || c.defeated || !takesTurns(c) || !sc || !inFight(sc)) return;
   if (isCrew(c)) crewActed(c);
   else c.acted = true;
@@ -1561,11 +1562,11 @@ $("#traits").addEventListener("click", ev => {
     if (c) {
       if (isShip(c)) {
         const was = c.turns || 0;
-        c.turns = (was + 1) % (c.scale + 1);
-        c.acted = c.turns >= c.scale;
+        c.turns = (was + 1) % (shipTurns(c) + 1);
+        c.acted = c.turns >= shipTurns(c);
         if (c.turns > was) {
           c.conds = list(c.conds).filter(k => k !== "brace");
-          if (c.side === "gm") condsTurnStart(c);
+          condsTurnStart(c);
         }
       } else if (!isCrew(c) && npcRules(c).initiative > 1) {
         // Initiative X (Core p. 351): X turns a round, counted like an NPC ship's
@@ -1592,7 +1593,7 @@ $("#nextRound").onclick = () => {
   if (!waiting.length) return nextRoundGo();
   openDlg(
     "Start round " + (cur().round + 1) + "?",
-    html`<p>${waiting.map(c => c.name).join(", ")} ${waiting.length === 1 ? "hasn't" : "haven't"} acted this round. ${ships.map(c => c.name + " has taken " + c.turns + " of its " + c.scale + " turns. ").join("")}A round ends once everyone has had a turn.</p>
+    html`<p>${waiting.map(c => c.name).join(", ")} ${waiting.length === 1 ? "hasn't" : "haven't"} acted this round. ${ships.map(c => c.name + " has taken " + c.turns + " of its " + shipTurns(c) + " turns. ").join("")}A round ends once everyone has had a turn.</p>
       <div class="trkBtns"><button type="button" class="btn pri" data-nr="go">Start the next round anyway</button></div><p class="cite">Rules: Core p. 277.</p>`
   );
   $("#dlgCancel").textContent = "Not yet";
