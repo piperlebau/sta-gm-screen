@@ -198,7 +198,9 @@ function renderConsole() {
   head($("#cUs .cHead"), t === "crew", t === "crew" ? "Crew's turn" : "The crew", fight ? ready(us) + " still to act" : "");
   head($("#cThem .cHead"), t === "gm", t === "gm" ? "Your turn" : fight ? "The other side" : "Also here", fight ? ready(them) + " still to act" : "");
   const order = a => [...a.filter(c => !isShip(c)), ...a.filter(isShip)];
-  $("#cUs .cList").innerHTML = html`${cGroups(order(us)).map(g => cWho(g, fight))}`;
+  // on a page to read, everyone stands in the one list, so the page gets the other side's room
+  const one = view !== "scene" && !d && them.length;
+  $("#cUs .cList").innerHTML = html`${cGroups(order(us)).map(g => cWho(g, fight))}${one ? html`<div class="cAlso">${t === "gm" ? "Your turn" : fight ? "The other side" : "Also here"}</div>${cGroups(order(them)).map(g => raw(String(cWho(g, fight)).replace('class="cWho ', 'class="cWho foe ')))}` : ""}`;
   $("#cThem .cList").innerHTML = html`${cGroups(face === "ships" ? [...them.filter(isShip), ...them.filter(c => !isShip(c))] : order(them)).map(g => cWho(g, fight))}`;
   $("#cNow").innerHTML = html`<span id="cAlert">Red alert</span>${fight ? html`<span>Round ${String(sc.round || 1)}</span>` : html`<button type="button" data-start="1">Start round 1</button>`}`;
   if ($("#initRow").parentNode !== $("#cInit")) $("#cInit").append($("#initRow")); // keep the initiative, or pass the turn
@@ -235,6 +237,10 @@ function renderConsole() {
   // Rules, NPCs and Notes get the whole middle: nothing under them. What waits goes in the foot, by name, in place of the guide's line
   const page = view !== "scene" && !d;
   $("#con").classList.toggle("page", page);
+  const rules = page && view === "rules" && (section !== "npcs" || tokens.length > 0);
+  $("#con").classList.toggle("rules", rules);
+  if (rules && !$("#cPB")) $("#content").insertAdjacentHTML("afterbegin", '<div id="cPB" aria-hidden="true"><i></i><b></b></div>');
+  if ($("#cPB")) ($("#cPB").hidden = !rules), ($("#cPB b").textContent = tokens.length ? "Search" : stepsOn ? "Step by step" : secName[section] || "Rules");
   $("#cWait").hidden = !(page && cards.length);
   $("#cWait").innerHTML = page ? html`${cards.map(x => (x.dy ? html`<button type="button" class="dying" data-dy="${x.dy}">${x.title}: First Aid</button>` : html`<button type="button" data-towait="1">${x.title}</button>`))}` : "";
   $("#cSay").hidden = page && cards.length > 0;
@@ -293,8 +299,7 @@ function cTopics() {
   b.forEach(x => {
     const n = x.getAttribute("aria-label").replace(/^Topic \d+: /, "");
     if (x.title !== n) x.title = n;
-    const t = b.length <= 9 ? n : "";
-    if (x.firstChild.textContent !== t) x.firstChild.textContent = t;
+    if (x.firstChild.textContent !== n) x.firstChild.textContent = n;
   });
 }
 // a rules column as a console: each rule is a segment of the side bar with its page on it, beside the rule; a table's short cells are console readouts
@@ -313,12 +318,21 @@ function cRules() {
     b.dataset.con = "1";
     let ent = null;
     for (const x of [...b.children]) {
-      if (x.matches(".row[data-id],.thead[data-id]")) {
-        const e = byId[x.dataset.id];
+      if (x.matches(".row[data-id],.thead[data-id],.row[data-sheethit]")) {
+        const e = byId[x.dataset.id] || SHEETS.find(s => s.id === x.dataset.sheethit);
         ent = document.createElement("div");
         ent.className = "cEnt";
         x.before(ent);
-        x.dataset.pg = e && e.page ? e.page : "";
+        // its name, its page and an end cap, inside the rule's own button
+        if (x.matches(".thead")) {
+          const t = document.createElement("span");
+          t.className = "cT";
+          [...x.childNodes].filter(n => n.nodeName !== "SPAN").forEach(n => t.append(n));
+          x.prepend(t);
+        }
+        x.firstElementChild.insertAdjacentHTML("afterend", html`<span class="cPg">${e && e.page ? String(e.page) : ""}</span><span class="cCap"></span>`);
+        const c = x.querySelector(".cost");
+        if (c && c.textContent.trim().length + x.querySelector("b").textContent.length <= 36) c.classList.add("in"); // a short cost stands at the other end of the bar
         ent.append(x);
       } else if (x.tagName === "TABLE" && ent) ent.append(x), cCells(x);
       else ent = null;
@@ -378,6 +392,7 @@ function conStart() {
   renderScene = again("renderScene");
   renderIncoming = again("renderIncoming");
   pools = again("pools");
+  showSteps = again("showSteps");
   const od = openDlg,
     cd = closeDlg,
     redock = () => {
@@ -406,13 +421,19 @@ function conStart() {
   new MutationObserver(cTopics).observe($("#colPos .colSeg"), {childList: true});
   // the reading pane: a guide's buttons work there too, and the middle makes room for it
   $("#detail").addEventListener("click", ev => ev.target.closest("[data-gid],[data-gact],[data-grule],[data-gn]") && conClick(ev));
-  new MutationObserver(cRules).observe($("#cols"), {childList: true});
+  new MutationObserver(() => (cRules(), renderConsole())).observe($("#cols"), {childList: true});
   new MutationObserver(() => $("#dbody").querySelectorAll("table").forEach(t => t.dataset.con || ((t.dataset.con = "1"), cCells(t)))).observe($("#dbody"), {childList: true});
   // opening a rule narrows the columns: the one it came from stays in sight
   new MutationObserver(() => {
     cRedock();
     const r = view !== "scene" && $("#detail").classList.contains("open") && document.querySelector("#cols .sel");
-    if (r) requestAnimationFrame(() => r.scrollIntoView({block: "nearest", inline: "nearest"}));
+    if (r)
+      requestAnimationFrame(() => {
+        const col = r.closest(".panel"),
+          box = r.closest(".pbody");
+        $("#cols").scrollLeft += col.getBoundingClientRect().left - $("#cols").getBoundingClientRect().left - 16;
+        if (box) box.scrollTop += r.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      });
   }).observe($("#detail"), {attributes: true, attributeFilter: ["class"]});
   addEventListener("resize", () => $("#dlg").open && conDock());
   renderConsole();
