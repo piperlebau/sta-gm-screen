@@ -1,0 +1,1317 @@
+{
+ "_about": "What every view and window of the GM screen must show and let the GM do, so a new look can't lose anything. Started 2027-01-01 from the live screen (commit e322b05) and the pages named. tools/gm_checklist_test.py opens each one in a sample game (tools/gm_tour.py) and checks every item, by words, so it works for any layout. It also checks that every button and field the screen had is still there (gm-inventory.json). To drop or rename something the owner agreed to, add it to _agreed with the date. It can't tell whether a page is clear or good-looking, or whether a button does the right thing: gm_test.py checks what they do.",
+ "_agreed": {},
+ "_gaps": [
+  "Stations leaves out actions the book lists: Transport (pp. 301 and 303), Calibrate Sensors and Launch Probe (p. 304), Impulse and Thrusters (p. 302), Create Trait, Restore, Override, Ready, Assist, Direct (pp. 300 and 301). Calibrate Weapons and Targeting Solution are only ticks inside Fire (p. 305). The rules pages have all of them.",
+  "Lead by Example (Klingon Veteran) is described on the card but not offered after a hit.",
+  "A ship added from the book as the players' ship has no Crew Support, so the supporting cast shows 0 used of 0.",
+  "An NPC becomes an ally with one tap on Adversary, with no question first (Undo puts it back)."
+ ],
+ "windows": {
+  "scene": {
+   "for": "Everyone in the scene at a glance, and who acts next",
+   "items": [
+    {
+     "id": "scene-everyone",
+     "must": "Every character, NPC and ship in the scene, by name",
+     "from": "GM screen",
+     "see": [
+      "Ilen Torrak",
+      "Sova th'Rahn",
+      "T'Resh",
+      "Klingon Veteran",
+      "Klingon Warrior",
+      "U\\.S\\.S\\. Calder"
+     ]
+    },
+    {
+     "id": "scene-stress",
+     "must": "Each player character's Stress, now and maximum",
+     "from": "Core p. 277",
+     "see": [
+      "Stress 0 of 9",
+      "Stress 0 of 10"
+     ]
+    },
+    {
+     "id": "scene-kind",
+     "must": "Each NPC's type: minor, notable or major",
+     "from": "Core p. 346",
+     "see": [
+      "Notable NPC",
+      "Minor NPC"
+     ]
+    },
+    {
+     "id": "scene-shields",
+     "must": "Each ship's shields, now and maximum",
+     "from": "Core p. 308",
+     "see": [
+      "Shields 18 of 18"
+     ]
+    },
+    {
+     "id": "scene-minor",
+     "must": "Says any Injury defeats a minor NPC",
+     "from": "Core p. 291",
+     "see": [
+      "any Injury defeats it"
+     ]
+    },
+    {
+     "id": "scene-turns",
+     "must": "Each one's turn state in words: Ready, Next or Acted",
+     "from": "the owner (DESIGN.md rule 10)",
+     "see": [
+      "Ready"
+     ]
+    },
+    {
+     "id": "scene-first",
+     "must": "Who goes first, and that an NPC can go first for 1 Threat",
+     "from": "Core p. 277",
+     "see": [
+      "goes first",
+      "1 Threat"
+     ]
+    },
+    {
+     "id": "scene-round",
+     "must": "The round, and a way to start the next",
+     "from": "Core p. 277",
+     "see": [
+      "Round 1",
+      "Next round"
+     ]
+    },
+    {
+     "id": "scene-pools",
+     "must": "Momentum and Threat always in sight, each with + and − and a way to open it",
+     "from": "Core pp. 259 and 264",
+     "see": [
+      "Momentum",
+      "Threat",
+      "8"
+     ]
+    },
+    {
+     "id": "scene-traits",
+     "must": "The scene's traits with their potency, and a way to add one",
+     "from": "Core p. 251",
+     "see": [
+      "Darkness",
+      "Add"
+     ]
+    },
+    {
+     "id": "scene-name",
+     "must": "The scene's name, which can be changed",
+     "from": "GM screen",
+     "see": [
+      "Scene name"
+     ]
+    },
+    {
+     "id": "scene-rolls",
+     "must": "The latest rolls",
+     "from": "GM screen",
+     "see": [
+      "Rolls"
+     ]
+    },
+    {
+     "id": "scene-notes",
+     "must": "Notes for this scene",
+     "from": "GM screen",
+     "see": [
+      "Notes"
+     ]
+    },
+    {
+     "id": "scene-alert",
+     "must": "Battle stations or Stand down when the crew's ship is here",
+     "from": "Core p. 303",
+     "see": [
+      "Stand down|Battle stations"
+     ]
+    },
+    {
+     "id": "scene-always",
+     "must": "Search, Roll and Undo in reach from everywhere",
+     "from": "GM screen",
+     "see": [
+      "Search",
+      "Roll",
+      "Undo"
+     ]
+    },
+    {
+     "id": "scene-end",
+     "must": "A way to end the scene",
+     "from": "Core p. 259",
+     "see": [
+      "End scene"
+     ]
+    }
+   ]
+  },
+  "scene-empty": {
+   "for": "A new table: what to do first",
+   "items": [
+    {
+     "id": "scene-empty-add",
+     "must": "Says to add the crew, then the NPCs, with a button for it",
+     "from": "GM screen",
+     "see": [
+      "Add your crew",
+      "Add a character"
+     ]
+    }
+   ]
+  },
+  "scene-menu": {
+   "for": "Other scenes, tracks, Directives",
+   "items": [
+    {
+     "id": "scene-menu-scenes",
+     "must": "Add a scene alongside, prepare one, or prepare one from an adventure",
+     "from": "GM screen",
+     "see": [
+      "alongside",
+      "Prepare a scene",
+      "from an adventure"
+     ]
+    },
+    {
+     "id": "scene-menu-track",
+     "must": "Add a track or a challenge",
+     "from": "Core p. 271",
+     "see": [
+      "track or challenge"
+     ]
+    },
+    {
+     "id": "scene-menu-stress",
+     "must": "Stress to the whole group",
+     "from": "Core p. 277",
+     "see": [
+      "Stress to the group"
+     ]
+    },
+    {
+     "id": "scene-menu-dir",
+     "must": "Directives: add them, and what they do",
+     "from": "Core p. 262",
+     "see": [
+      "Directive",
+      "262"
+     ]
+    }
+   ]
+  },
+  "scene-pc": {
+   "for": "Acting for a player character",
+   "items": [
+    {
+     "id": "scene-pc-tracks",
+     "must": "Stress and Determination with + and −",
+     "from": "Core pp. 261 and 277",
+     "see": [
+      "Stress 0 of 10|Stress\\s+0 of 10",
+      "Determination\\s+1 of 3"
+     ]
+    },
+    {
+     "id": "scene-pc-abil",
+     "must": "Every talent and species ability by name, each opening what it does",
+     "from": "the owner (ability template, 12-31)",
+     "see": [
+      "Intense",
+      "Proud and Honorable",
+      "Quick to Action",
+      "Piercing Salvo",
+      "Indefatigable"
+     ]
+    },
+    {
+     "id": "scene-pc-acts",
+     "must": "Roll, Attack, Request, Take a hit, Position, Use a value, Sheet",
+     "from": "GM screen",
+     "see": [
+      "Roll",
+      "Attack",
+      "Request",
+      "Take a hit",
+      "Position",
+      "Use a value",
+      "Sheet"
+     ]
+    },
+    {
+     "id": "scene-pc-done",
+     "must": "Turn done, and what happens next: the GM's turn unless they keep the initiative, with both prices",
+     "from": "Core pp. 260 and 277",
+     "see": [
+      "Turn done",
+      "2 Momentum",
+      "2 Threat"
+     ]
+    }
+   ]
+  },
+  "scene-npc": {
+   "for": "Acting for an NPC",
+   "items": [
+    {
+     "id": "scene-npc-prot",
+     "must": "Type and Protection",
+     "from": "Core p. 346",
+     "see": [
+      "Notable NPC",
+      "Protection 1"
+     ]
+    },
+    {
+     "id": "scene-npc-pt",
+     "must": "Personal Threat with + and −",
+     "from": "Core p. 346",
+     "see": [
+      "Personal Threat\\s+3 of 3"
+     ]
+    },
+    {
+     "id": "scene-npc-esc",
+     "must": "Each weapon that costs Threat to bring in, with its price",
+     "from": "Core p. 241",
+     "see": [
+      "Bat'leth: add for 1 Threat"
+     ]
+    },
+    {
+     "id": "scene-npc-acts",
+     "must": "The same actions as a character, where they apply",
+     "from": "GM screen",
+     "see": [
+      "Roll",
+      "Attack",
+      "Request",
+      "Take a hit",
+      "Position",
+      "Use a value",
+      "Sheet"
+     ]
+    },
+    {
+     "id": "scene-npc-side",
+     "must": "Change sides (Adversary or Ally), and hide from or show to the players",
+     "from": "Core p. 347",
+     "see": [
+      "Adversary",
+      "Hide from players"
+     ]
+    },
+    {
+     "id": "scene-npc-keep",
+     "must": "Keep the NPC for later scenes",
+     "from": "the owner (cast tracker)",
+     "see": [
+      "Keep"
+     ]
+    }
+   ]
+  },
+  "scene-ship": {
+   "for": "The crew's ship",
+   "items": [
+    {
+     "id": "scene-ship-nums",
+     "must": "Scale, Resistance, shields and Reserve Power",
+     "from": "Core pp. 192 and 303",
+     "see": [
+      "Scale 6",
+      "Resistance 5",
+      "Shields\\s+18 of 18",
+      "Reserve Power"
+     ]
+    },
+    {
+     "id": "scene-ship-acts",
+     "must": "Fire, Take damage, Stations, For players, Sheet",
+     "from": "GM screen",
+     "see": [
+      "Fire",
+      "Take damage",
+      "Stations",
+      "For players",
+      "Sheet"
+     ]
+    }
+   ]
+  },
+  "scene-hurt": {
+   "for": "Bad news",
+   "items": [
+    {
+     "id": "scene-hurt-breach",
+     "must": "Each breach, by system and number, on the card and in the list",
+     "from": "Core p. 310",
+     "see": [
+      "Structure breach 2",
+      "2 breaches"
+     ]
+    },
+    {
+     "id": "scene-hurt-down",
+     "must": "Who is Defeated",
+     "from": "Core p. 290",
+     "see": [
+      "Defeated"
+     ]
+    }
+   ]
+  },
+  "scene-battle": {
+   "for": "An enemy ship",
+   "items": [
+    {
+     "id": "scene-battle-turns",
+     "must": "An NPC ship's turns this round, out of its Scale",
+     "from": "Core p. 296",
+     "see": [
+      "turns 0 of 7"
+     ]
+    },
+    {
+     "id": "scene-battle-acts",
+     "must": "Fire, Take damage, Stations, Roll, Sheet, Hide from players",
+     "from": "GM screen",
+     "see": [
+      "Fire",
+      "Take damage",
+      "Stations",
+      "Roll",
+      "Sheet",
+      "Hide from players"
+     ]
+    }
+   ]
+  },
+  "scene-sheet": {
+   "for": "A character's numbers without leaving the scene",
+   "items": [
+    {
+     "id": "scene-sheet-nums",
+     "must": "Attributes, departments, values, focuses, weapons",
+     "from": "GM screen",
+     "see": [
+      "Control",
+      "10",
+      "Security",
+      "Hand Phasers",
+      "My clan is watching",
+      "Phaser type-2"
+     ]
+    },
+    {
+     "id": "scene-sheet-more",
+     "must": "Gear, and the full sheet",
+     "from": "GM screen",
+     "see": [
+      "Gear",
+      "Full sheet"
+     ]
+    }
+   ]
+  },
+  "scene-incoming": {
+   "for": "What waits for the GM",
+   "items": [
+    {
+     "id": "scene-incoming-hit",
+     "must": "A hit from a phone: who, the weapon, the severity, and Resolve hit",
+     "from": "GM screen",
+     "see": [
+      "Klingon Veteran",
+      "Resolve hit"
+     ]
+    },
+    {
+     "id": "scene-incoming-comp",
+     "must": "A complication to name",
+     "from": "GM screen",
+     "see": [
+      "a complication"
+     ]
+    },
+    {
+     "id": "scene-incoming-count",
+     "must": "How many things wait, in sight from everywhere",
+     "from": "GM screen",
+     "see": [
+      "2",
+      "need you"
+     ]
+    }
+   ]
+  },
+  "sheet-full": {
+   "for": "A player character in full",
+   "items": [
+    {
+     "id": "sheet-full-all",
+     "must": "Rank, role, species, attributes, departments, values, focuses, talents, weapons, Reputation",
+     "from": "Core ch. 4",
+     "see": [
+      "Lieutenant, Chief of Security",
+      "Andorian",
+      "Reputation",
+      "Ushaan",
+      "Strike first",
+      "Phaser type-2"
+     ]
+    },
+    {
+     "id": "sheet-full-do",
+     "must": "Edit, duplicate, remove",
+     "from": "GM screen",
+     "see": [
+      "Edit",
+      "Duplicate",
+      "Remove"
+     ]
+    }
+   ]
+  },
+  "sheet-npc": {
+   "for": "An NPC in full",
+   "items": [
+    {
+     "id": "sheet-npc-all",
+     "must": "Traits, values, focuses, attributes, departments, Protection, Personal Threat, attacks and abilities",
+     "from": "Core p. 355",
+     "see": [
+      "Traits",
+      "Values",
+      "Focuses",
+      "Daring",
+      "Security",
+      "Protection",
+      "Personal Threat",
+      "D'k tahg"
+     ]
+    },
+    {
+     "id": "sheet-npc-do",
+     "must": "Edit, duplicate, save to My NPCs, remove, open its page",
+     "from": "GM screen",
+     "see": [
+      "Edit",
+      "Save to My NPCs",
+      "page 355"
+     ]
+    }
+   ]
+  },
+  "sheet-ship": {
+   "for": "A ship in full",
+   "items": [
+    {
+     "id": "sheet-ship-all",
+     "must": "Traits, Scale, Resistance, shields, systems, departments, weapons, talents, special rules",
+     "from": "Core p. 363",
+     "see": [
+      "Scale",
+      "Resistance",
+      "Sensors",
+      "Security",
+      "Phaser Arrays",
+      "Photon Torpedoes",
+      "Ship talent",
+      "special rule"
+     ]
+    }
+   ]
+  },
+  "rules-npcs": {
+   "for": "Finding and making NPCs",
+   "items": [
+    {
+     "id": "rules-npcs-make",
+     "must": "Make an NPC, describe one, recurring NPCs, supporting cast",
+     "from": "GM screen",
+     "see": [
+      "Make an NPC",
+      "Describe an NPC",
+      "Recurring NPCs",
+      "Supporting cast"
+     ]
+    },
+    {
+     "id": "rules-npcs-filter",
+     "must": "Filters, and how many match",
+     "from": "the owner (tags)",
+     "see": [
+      "Showing 47 of 47",
+      "Group",
+      "Era",
+      "Weapons"
+     ]
+    },
+    {
+     "id": "rules-npcs-type",
+     "must": "Each one's type and a line on who it is",
+     "from": "GM screen",
+     "see": [
+      "Notable NPC",
+      "Klingon"
+     ]
+    }
+   ]
+  },
+  "rules-steps": {
+   "for": "Step by step guides",
+   "items": [
+    {
+     "id": "rules-steps-list",
+     "must": "All ten guides, each with its steps and pages",
+     "from": "the owner (sheets)",
+     "see": [
+      "Attempting a task",
+      "Someone gets hit",
+      "A combat round",
+      "Spending Momentum and Threat",
+      "Extended tasks",
+      "Social conflict",
+      "Starting a mission",
+      "Determination and values",
+      "Starship combat",
+      "Ending a scene"
+     ]
+    },
+    {
+     "id": "rules-steps-do",
+     "must": "Practice, pin beside the scene, open the rulebook; buttons that do the step",
+     "from": "GM screen",
+     "see": [
+      "Practice",
+      "Pin beside",
+      "Open the rulebook",
+      "Take a hit"
+     ]
+    }
+   ]
+  },
+  "rules-search": {
+   "for": "Search",
+   "items": [
+    {
+     "id": "rules-search-in",
+     "must": "Finds a weapon by name inside the weapons table, and says which section and page a rule is in",
+     "from": "designer review 12-31",
+     "see": [
+      "In it",
+      "type-2",
+      "p\\. 243"
+     ]
+    }
+   ]
+  },
+  "notes": {
+   "for": "Notes",
+   "items": [
+    {
+     "id": "notes-two",
+     "must": "This scene's notes and the whole campaign's",
+     "from": "GM screen",
+     "see": [
+      "Whole campaign",
+      "Docking ring"
+     ]
+    }
+   ]
+  },
+  "w-roll": {
+   "for": "Rolling a task",
+   "items": [
+    {
+     "id": "w-roll-who",
+     "must": "Anyone in the scene, or someone not listed",
+     "from": "GM screen",
+     "see": [
+      "T'Resh",
+      "Klingon Veteran",
+      "Other crew",
+      "Other NPC"
+     ]
+    },
+    {
+     "id": "w-roll-nums",
+     "must": "Attributes and departments with their numbers",
+     "from": "Core p. 250",
+     "see": [
+      "12\\s+Reason",
+      "5\\s+Science"
+     ]
+    },
+    {
+     "id": "w-roll-focus",
+     "must": "Their focuses, or none",
+     "from": "Core p. 251",
+     "see": [
+      "Astrophysics",
+      "No focus"
+     ]
+    },
+    {
+     "id": "w-roll-diff",
+     "must": "Difficulty and bought dice",
+     "from": "Core pp. 254 and 255",
+     "see": [
+      "Difficulty",
+      "Buy dice"
+     ]
+    },
+    {
+     "id": "w-roll-help",
+     "must": "Who assists; the ship assisting",
+     "from": "Core pp. 255 and 295",
+     "see": [
+      "assists",
+      "Ship assisting|U\\.S\\.S\\. Calder"
+     ]
+    },
+    {
+     "id": "w-roll-opp",
+     "must": "An opposed task",
+     "from": "Core p. 256",
+     "see": [
+      "opposed task"
+     ]
+    },
+    {
+     "id": "w-roll-trait",
+     "must": "Each scene trait: harder, easier or no effect",
+     "from": "Core p. 251",
+     "see": [
+      "Darkness",
+      "\\+1 Difficulty",
+      "No effect"
+     ]
+    },
+    {
+     "id": "w-roll-real",
+     "must": "Real dice can be typed in",
+     "from": "the owner",
+     "see": [
+      "real dice|what was rolled"
+     ]
+    },
+    {
+     "id": "w-roll-sum",
+     "must": "The target number, and why Roll can't be pressed yet",
+     "from": "GM screen",
+     "see": [
+      "Target",
+      "Choose an attribute and a department"
+     ]
+    }
+   ]
+  },
+  "w-roll-done": {
+   "for": "The result",
+   "items": [
+    {
+     "id": "w-roll-done-verdict",
+     "must": "Success or failure, successes against Difficulty, and what each die did",
+     "from": "GM screen",
+     "see": [
+      "Success|Failure",
+      "against Difficulty"
+     ]
+    },
+    {
+     "id": "w-roll-done-after",
+     "must": "Re-roll, spend Momentum, save the rest",
+     "from": "Core pp. 259 to 261",
+     "see": [
+      "Re-roll",
+      "Done"
+     ]
+    },
+    {
+     "id": "w-roll-done-again",
+     "must": "Change the setup, or roll again",
+     "from": "GM screen",
+     "see": [
+      "Change setup",
+      "New roll"
+     ]
+    }
+   ]
+  },
+  "w-attack": {
+   "for": "A player character attacks",
+   "items": [
+    {
+     "id": "w-attack-pick",
+     "must": "Attacker, weapon with severity and qualities, target",
+     "from": "Core pp. 241 and 290",
+     "see": [
+      "4\\s+sev",
+      "Phaser type-2",
+      "Ranged, Charge",
+      "Klingon Warrior"
+     ]
+    },
+    {
+     "id": "w-attack-kill",
+     "must": "Stun or kill, and that Deadly adds 1 Threat",
+     "from": "Core p. 290",
+     "see": [
+      "Set to stun",
+      "adds 1 Threat"
+     ]
+    },
+    {
+     "id": "w-attack-charge",
+     "must": "A Charge weapon's choices after Prepare",
+     "from": "Core p. 241",
+     "see": [
+      "Piercing",
+      "Intense",
+      "Area"
+     ]
+    },
+    {
+     "id": "w-attack-diff",
+     "must": "The roll and the Difficulty, and why",
+     "from": "Core p. 290",
+     "see": [
+      "Control",
+      "Security",
+      "Difficulty",
+      "line of sight"
+     ]
+    }
+   ]
+  },
+  "w-attack-npc": {
+   "for": "An NPC attacks",
+   "items": [
+    {
+     "id": "w-attack-npc-def",
+     "must": "In melee the target defends first; roll for them or type their successes",
+     "from": "Core p. 290",
+     "see": [
+      "defends first",
+      "Roll for the target",
+      "type their successes"
+     ]
+    },
+    {
+     "id": "w-attack-npc-weps",
+     "must": "Every weapon the NPC has",
+     "from": "Core p. 355",
+     "see": [
+      "Unarmed Strike",
+      "D'k tahg",
+      "Bat'leth",
+      "Disruptor Pistol"
+     ]
+    }
+   ]
+  },
+  "w-hit": {
+   "for": "Someone is hit",
+   "items": [
+    {
+     "id": "w-hit-two",
+     "must": "Evade, with the exact Stress, or take the hit, with what it does",
+     "from": "Core pp. 290 to 292",
+     "see": [
+      "take 3 Stress",
+      "from 0 to 3",
+      "Take the hit",
+      "Defeated"
+     ]
+    },
+    {
+     "id": "w-hit-set",
+     "must": "Severity, Stun or Deadly, the injury's name, a fall",
+     "from": "Core pp. 287 and 290",
+     "see": [
+      "Severity",
+      "Deadly",
+      "fall"
+     ]
+    }
+   ]
+  },
+  "w-aid": {
+   "for": "First Aid",
+   "items": [
+    {
+     "id": "w-aid-who",
+     "must": "Who treats them, with their Medicine",
+     "from": "Core p. 289",
+     "see": [
+      "Medicine 3"
+     ]
+    },
+    {
+     "id": "w-aid-roll",
+     "must": "Revive: the roll, Difficulty 2, a major action",
+     "from": "Core pp. 289 and 292",
+     "see": [
+      "Daring \\+ Medicine, Difficulty 2",
+      "major action"
+     ]
+    }
+   ]
+  },
+  "w-social": {
+   "for": "A request",
+   "items": [
+    {
+     "id": "w-social-who",
+     "must": "Who is asked, and what for",
+     "from": "Core p. 280",
+     "see": [
+      "Ilen Torrak",
+      "request"
+     ]
+    },
+    {
+     "id": "w-social-tools",
+     "must": "Lie, evidence, intimidate, offer",
+     "from": "Core pp. 280 to 283",
+     "see": [
+      "Tell a lie",
+      "Show evidence",
+      "Intimidate",
+      "Make an offer"
+     ]
+    },
+    {
+     "id": "w-social-way",
+     "must": "They agree without a roll, or resist",
+     "from": "Core p. 280",
+     "see": [
+      "agree: no roll",
+      "resist"
+     ]
+    }
+   ]
+  },
+  "w-value": {
+   "for": "Values and Determination",
+   "items": [
+    {
+     "id": "w-value-three",
+     "must": "It helps (spend 1), challenge it (gain 1), comply (complication, gain 1)",
+     "from": "Core pp. 261 to 263",
+     "see": [
+      "Spend 1 Determination",
+      "Challenge it",
+      "Comply"
+     ]
+    },
+    {
+     "id": "w-value-ben",
+     "must": "The benefits, each explained",
+     "from": "Core p. 262",
+     "see": [
+      "Perfect Opportunity",
+      "Moment of Inspiration",
+      "Special Technique"
+     ]
+    }
+   ]
+  },
+  "w-position": {
+   "for": "Position",
+   "items": [
+    {
+     "id": "w-position-acts",
+     "must": "Aim, prone, within Reach, Guard, in charge here",
+     "from": "Core pp. 286 to 289",
+     "see": [
+      "Aim",
+      "prone",
+      "Within Reach",
+      "Guard",
+      "In charge"
+     ]
+    }
+   ]
+  },
+  "w-callroll": {
+   "for": "Asking a player to roll",
+   "items": [
+    {
+     "id": "w-callroll-what",
+     "must": "What they are doing, quick picks, attribute, department, Difficulty, focus, resist, traits",
+     "from": "GM screen",
+     "see": [
+      "What they are doing",
+      "Scan or analyze",
+      "Difficulty",
+      "resists",
+      "Darkness"
+     ]
+    },
+    {
+     "id": "w-callroll-show",
+     "must": "What their phone will show, before it is sent",
+     "from": "GM screen",
+     "see": [
+      "phone will show",
+      "Send to Sova"
+     ]
+    }
+   ]
+  },
+  "w-trait": {
+   "for": "A trait",
+   "items": [
+    {
+     "id": "w-trait-pot",
+     "must": "Potency up and down, and what it means; remove the trait",
+     "from": "Core p. 251",
+     "see": [
+      "Potency 1",
+      "copies",
+      "Remove"
+     ]
+    }
+   ]
+  },
+  "w-momentum": {
+   "for": "Momentum",
+   "items": [
+    {
+     "id": "w-momentum-list",
+     "must": "Every common and combat spend, its cost, and what it does",
+     "from": "Core pp. 260 and 293",
+     "see": [
+      "Buy d20s",
+      "Create a trait",
+      "Keep the initiative",
+      "Obtain information",
+      "Added severity",
+      "Disarm",
+      "Counterattack",
+      "Recover Stress",
+      "You have 3"
+     ]
+    }
+   ]
+  },
+  "w-threat": {
+   "for": "Threat",
+   "items": [
+    {
+     "id": "w-threat-start",
+     "must": "Set the starting Threat for the players here",
+     "from": "Core p. 318",
+     "see": [
+      "Set Threat to 6"
+     ]
+    },
+    {
+     "id": "w-threat-list",
+     "must": "Every Threat spend, its cost, and a way to spend it",
+     "from": "Core pp. 325 to 328",
+     "see": [
+      "Change of circumstances",
+      "Immediate hazard",
+      "Lingering hazard",
+      "Divide the group",
+      "Reveal",
+      "Reversal"
+     ]
+    },
+    {
+     "id": "w-threat-env",
+     "must": "The environment's turn",
+     "from": "Core p. 328",
+     "see": [
+      "environment"
+     ]
+    }
+   ]
+  },
+  "w-round": {
+   "for": "Next round",
+   "items": [
+    {
+     "id": "w-round-who",
+     "must": "Who hasn't acted yet, and a way back",
+     "from": "Core p. 277",
+     "see": [
+      "haven't acted",
+      "Klingon Warrior",
+      "Not yet"
+     ]
+    }
+   ]
+  },
+  "w-end-scene": {
+   "for": "Ending a scene",
+   "items": [
+    {
+     "id": "w-end-scene-resets",
+     "must": "What resets: Momentum, rounds, Personal Threat, shields, Reserve Power, traits",
+     "from": "Core pp. 259 and 308",
+     "see": [
+      "Momentum drops by 1",
+      "Personal Threat",
+      "shields",
+      "Reserve Power",
+      "Traits"
+     ]
+    },
+    {
+     "id": "w-end-scene-next",
+     "must": "Same place, somewhere new, end the session, end the mission",
+     "from": "GM screen",
+     "see": [
+      "Same place",
+      "Somewhere new",
+      "End the session",
+      "End the mission"
+     ]
+    },
+    {
+     "id": "w-end-scene-norest",
+     "must": "No Time to Rest",
+     "from": "Core p. 328",
+     "see": [
+      "No Time to Rest",
+      "2 Threat"
+     ]
+    }
+   ]
+  },
+  "w-end-mission": {
+   "for": "Ending a mission",
+   "items": [
+    {
+     "id": "w-end-mission-resets",
+     "must": "Determination to 1, Momentum to 0, Threat, and personal logs, each optional",
+     "from": "Core pp. 166 to 175 and 259 to 264",
+     "see": [
+      "Determination back to 1",
+      "Momentum to 0",
+      "Threat",
+      "Personal logs"
+     ]
+    }
+   ]
+  },
+  "w-track": {
+   "for": "A track",
+   "items": [
+    {
+     "id": "w-track-kinds",
+     "must": "Extended task, consequence, challenge, with boxes, Difficulty, Resistance, a time limit",
+     "from": "Core pp. 271 to 275",
+     "see": [
+      "Extended task",
+      "Consequence",
+      "Challenge",
+      "Boxes",
+      "Difficulty",
+      "Resistance",
+      "time"
+     ]
+    }
+   ]
+  },
+  "w-fire": {
+   "for": "Firing the ship's weapons",
+   "items": [
+    {
+     "id": "w-fire-pick",
+     "must": "Weapon with damage and range, target, who fires, Area or Spread, ramming",
+     "from": "Core pp. 226, 302 and 306",
+     "see": [
+      "damage 8, Medium",
+      "Talon",
+      "Who fires",
+      "Area",
+      "Spread",
+      "Ram"
+     ]
+    },
+    {
+     "id": "w-fire-opp",
+     "must": "Evasive Action or Defensive Fire",
+     "from": "Core pp. 302 and 305",
+     "see": [
+      "Evasive Action",
+      "Defensive Fire"
+     ]
+    }
+   ]
+  },
+  "w-stations": {
+   "for": "Bridge stations",
+   "items": [
+    {
+     "id": "w-stations-who",
+     "must": "Who takes the action, the range and the target",
+     "from": "GM screen",
+     "see": [
+      "Who takes",
+      "Sensor range",
+      "Target"
+     ]
+    },
+    {
+     "id": "w-stations-five",
+     "must": "Five stations, each with its actions, roll, Difficulty and what it does",
+     "from": "Core pp. 300 to 305",
+     "see": [
+      "Regenerate Shields",
+      "Reroute",
+      "Defensive Fire",
+      "Tractor Beam",
+      "Scan for Weakness",
+      "Sensor Sweep",
+      "Evasive Action",
+      "Warp",
+      "Maneuver",
+      "Difficulty 2"
+     ]
+    },
+    {
+     "id": "w-stations-alert",
+     "must": "Alert levels and what each does",
+     "from": "Core p. 303",
+     "see": [
+      "Red",
+      "Yellow",
+      "No alert"
+     ]
+    }
+   ]
+  },
+  "w-damage": {
+   "for": "Damage to a ship",
+   "items": [
+    {
+     "id": "w-damage-calc",
+     "must": "Damage, less Resistance, off the shields; when the ship is Shaken; the system hit",
+     "from": "Core pp. 306 to 310",
+     "see": [
+      "less Resistance",
+      "Shaken",
+      "System hit",
+      "would drop to"
+     ]
+    }
+   ]
+  },
+  "w-breach": {
+   "for": "A breach",
+   "items": [
+    {
+     "id": "w-breach-what",
+     "must": "What a breach does, and how to patch or repair it",
+     "from": "Core pp. 310 to 312",
+     "see": [
+      "1 harder",
+      "Damage Control",
+      "repair"
+     ]
+    }
+   ]
+  },
+  "w-npc-maker": {
+   "for": "Making an NPC",
+   "items": [
+    {
+     "id": "w-npc-maker-pick",
+     "must": "Person or creature, type, group, job, rank, species, keywords, name, how many",
+     "from": "Core pp. 346 to 352",
+     "see": [
+      "Creature",
+      "Minor",
+      "Notable",
+      "Major",
+      "Group",
+      "Job",
+      "Rank",
+      "species",
+      "How many"
+     ]
+    }
+   ]
+  },
+  "w-support": {
+   "for": "A new supporting character",
+   "items": [
+    {
+     "id": "w-support-steps",
+     "must": "The book's five steps, and the Crew Support used",
+     "from": "Core pp. 145 to 147",
+     "see": [
+      "Step 1 of 5",
+      "Supervisory",
+      "Crew Support"
+     ]
+    }
+   ]
+  },
+  "w-cast": {
+   "for": "Supporting cast",
+   "items": [
+    {
+     "id": "w-cast-who",
+     "must": "Who there is, what they're best at, improvements, notes; bring one in and its cost",
+     "from": "Core p. 146",
+     "see": [
+      "Bree Calloway",
+      "Best at",
+      "Improvements",
+      "Private notes",
+      "1 Crew Support"
+     ]
+    }
+   ]
+  },
+  "w-campaign": {
+   "for": "Campaign settings",
+   "items": [
+    {
+     "id": "w-campaign-all",
+     "must": "Era, year, age, which species, the code for players",
+     "from": "the owner (R153 to R155)",
+     "see": [
+      "Era",
+      "year",
+      "Any species",
+      "Copy code"
+     ]
+    }
+   ]
+  },
+  "w-backup": {
+   "for": "Saving the campaign",
+   "items": [
+    {
+     "id": "w-backup-all",
+     "must": "Download, copy and bring back a campaign, and an NPC library",
+     "from": "GM screen",
+     "see": [
+      "Download campaign file",
+      "Copy to clipboard",
+      "Import",
+      "library"
+     ]
+    }
+   ]
+  }
+ }
+}

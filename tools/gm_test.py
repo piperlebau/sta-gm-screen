@@ -3063,6 +3063,27 @@ async def ptspend1225(b):
     check("no page errors (ptspend1225)", not errs, errs[:2])
 
 
+async def recheck0101(b):
+    """2027-01-01, the 12-31 reviewers' findings checked again: a rule opened from a window shows on top of it, Close is at the left and the
+    main action at the right in every window (also after a roll or an attack lent its bar), the crew's ship keeps its own color, breaches read as words."""
+    import gm_tour as G
+    pg, errs = await G.start(b)
+    await G.go(pg, "openRoll(charById('p3')); openDetail(DATA.find(e => e.section === 'tasks' && e.table).id)"); await pg.wait_for_timeout(200)
+    top = "(() => { const r = $('#detail').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e.closest('#detail'); })()"
+    check("a rule opened from a window is on top of it", await pg.evaluate(top)); await pg.click("#dclose"); check("and the window is still there after", await pg.evaluate("$('#dlg').open && roll !== null"))
+    bad, n = [], 0
+    for name, js in G.TOUR:
+        if not name.startswith("w-"): continue
+        await G.go(pg, js); r = await pg.evaluate("(() => { const o = $('#dlgOk'), c = $('#dlgCancel'); return $('#dlg').open && o.offsetParent && c.offsetParent ? o.getBoundingClientRect().left > c.getBoundingClientRect().right : null; })()")
+        if r is not None: n += 1
+        if r is False: bad.append(name)
+    check("the main action is at the right of Close in all %d windows with both" % n, n >= 14 and not bad, bad)
+    await G.go(pg, "focusOn('sh')"); own = await pg.evaluate("getComputedStyle($('#focus .fBar')).backgroundColor"); await pg.evaluate("focusOn('kv')"); foe = await pg.evaluate("getComputedStyle($('#focus .fBar')).backgroundColor")
+    check("the crew's ship isn't framed in the enemy's color", own != foe, [own, foe])
+    await G.go(pg, "charById('sh').breaches = {structure: 2}; save(); redraw()"); v = await pg.evaluate("(() => { const e = document.querySelector('[data-row=sh] .whoBad'), s = getComputedStyle(e), p = getComputedStyle(e.parentElement); return [s.fontSize === p.fontSize, s.textTransform].join(); })()"); check("breaches in the list read like the rest of the line", v == "true,none", v)
+    check("no page errors (recheck0101)", not errs, errs[:3])
+
+
 async def autoship0102(b):
     """2027-01-02, Extensive Automation: the players' ship rolls, acts and takes one turn a round by itself, for 1 Threat a task (Core p. 223)."""
     pg, errs = await fresh(b, 1280, 900)

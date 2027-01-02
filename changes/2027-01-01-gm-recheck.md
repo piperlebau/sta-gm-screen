@@ -1,0 +1,4 @@
+- A rule opened from a window now shows on top of it. Before, What can it buy? opened the rule behind the roll window.
+- Close is at the left and the main button at the right in every window. Before, they swapped places once a roll or an attack had been opened.
+- On phones, a message shows where the player has scrolled to. Before, it could land above the visible page.
+- The crew's ship is framed in its own color, not the enemy's. In the list, a ship's breaches are written like the rest of its line.

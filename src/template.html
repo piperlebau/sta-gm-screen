@@ -705,7 +705,7 @@ body:not(.player) #dlg{width:min(760px,calc(100% - 24px))}
 body:not(.player) #dlgBody{max-height:calc(100vh - 170px)}
 #dlgBody .trkBtns>.btnWhy{flex:1 0 100%;margin:0}#dlgBody .trkBtns>.btnWhy:empty{display:none}
 #dlgBody .stJump{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;margin-top:10px;background:var(--k-dialog)}#dlgBody .stJump .btn{flex:1;min-height:40px}
-.shDown{margin:8px 0}.shDown b{color:var(--red)}.whoBad{color:var(--red);font-weight:600}
+.shDown{margin:8px 0}.shDown b{color:var(--red)}.whoBad{color:var(--red);font-weight:600}#roster .whoName b.whoBad{font-family:inherit;font-size:1em;line-height:inherit;font-weight:600;letter-spacing:0;text-transform:none;color:var(--coral)}
 body:not(.player) #dlgBody .trkBtns:has(> .btn.pri){position:sticky;bottom:0;z-index:2;margin-top:10px;padding:8px 0 4px;background:var(--k-dialog);box-shadow:0 -10px 12px -6px var(--k-dialog)}
 /* ===== Fresh layout (2026-11-26, canvas "GM screen at 1280×670: fresh layout"). Built for the owner's screen:
    1280×800, about 1280×670 in a maximized browser. One header row; one main view at a time (Scene, Rules, Notes, Start
@@ -1476,6 +1476,7 @@ function speciesAbilities(e){
   return '<h3>Talents and abilities</h3>' + (e.ability && e.ability.text ? abilityHtml({name: e.ability.name, ability: true}, {species: e.title, kind: "pc"}) : "") + names.map(n => abilityHtml({name: n}, null)).join("");
 }
 function openDetail(id){
+  if(typeof panelOnTop === "function") panelOnTop(false); // a rule opened from a window shows on top of that window, which stays as it was
   const e = byId[id]; if(!e) return;
   if(e.ship){ openShipEntry(e); document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); return; }
   if(e.npc){ openNpc(e); document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); return; }

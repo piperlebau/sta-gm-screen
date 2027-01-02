@@ -215,8 +215,9 @@ mixed heritage, implants and more, and the lead didn't notice: a picture looks f
 4. **Send a list with every mockup:** removed, moved, added. `tools/steps_test.py --changes old.html new.html` starts it. Nothing is
    removed from the checklist until she agrees.
 
-It can't tell whether a page is clear or good-looking, or catch what the checklist doesn't name. The GM screen and the phones need
-their own checklists before either is redesigned.
+It can't tell whether a page is clear or good-looking, or catch what the checklist doesn't name. The GM screen has its own
+checklist since 2027-01-01 (docs/rules/gm-windows.json and gm-inventory.json, run by tools/gm_checklist_test.py page.html, for a mockup too).
+The phones still need theirs before they are redesigned.
 
 ## Rows of facts line up (the owner, 2026-12-28)
 

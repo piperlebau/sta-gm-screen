@@ -1,5 +1,5 @@
 """Run the tests in two tiers. The browser suites (builder, gm, phone) run side by side; --serial runs them in turn.
-  python3 tools/run.py quick    after every change, about 2 minutes: rules, books (the rule registers), layout (data numbers against the PDFs by position), join address, names (every talent shows its own text), smoke, privacy, design (phone, GM and builder strict), steps (the builder's checklist), robot (makes 40 random characters in the builder)
+  python3 tools/run.py quick    after every change, about 2 minutes: rules, books (the rule registers), layout (data numbers against the PDFs by position), join address, names (every talent shows its own text), smoke, gmlist (the GM screen's checklist), privacy, design (phone, GM and builder strict), steps (the builder's checklist), robot (makes 40 random characters in the builder)
   python3 tools/run.py full     before publishing: quick, then the builder, GM and phone suites
   python3 tools/run.py gm phone one or more suites by name
 Add --build to run build.py first. Each suite's output goes to /tmp/sta-tests/<suite>.log; a failure prints its last lines."""
@@ -14,6 +14,7 @@ SUITES = {
     "ip": ["node", "tools/ip_test.js"],
     "names": ["python3", "tools/names_test.py"],
     "smoke": ["python3", "tools/smoke.py"],
+    "gmlist": ["python3", "tools/gm_checklist_test.py"],
     "privacy": ["python3", "tools/privacy_test.py"],
     "design": ["python3", "tools/design_test.py", "phone", "gm", "builder", "reference"],
     "steps": ["python3", "tools/steps_test.py"],
@@ -22,7 +23,7 @@ SUITES = {
     "gm": ["python3", "tools/gm_test.py"],
     "phone": ["python3", "tools/phone_test.py"],
 }
-QUICK = ["rules", "books", "suggest", "habits", "layout", "ip", "names", "smoke", "privacy", "design", "steps", "robot"]
+QUICK = ["rules", "books", "suggest", "habits", "layout", "ip", "names", "smoke", "gmlist", "privacy", "design", "steps", "robot"]
 TIERS = {"quick": QUICK, "full": QUICK + ["builder", "gm", "phone"]}
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 names = [n for a in (args or ["quick"]) for n in TIERS.get(a, [a])]

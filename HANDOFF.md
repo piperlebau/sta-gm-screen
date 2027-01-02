@@ -336,6 +336,11 @@ History is in CHANGELOG.md. This list holds only what is open.
    **12-31: one template for every ability, and four fresh reviewers** (GM, player, designer, book checker): reports in docs/check/review-1231/.
    Every "Must fix" and most "Should fix" items are done and live since 01-01 with her OK: GM page 1798854886-97b1, builder 1798854887-6231,
    Player Reference 1798854888-f7a4; zip sent. Those are commit 0330ad6 plus one fix (branch live-fix), not main: main and builder-look hold changes she hasn't been asked about going live. To fix a live page alone: a worktree at the live commit, rebuild, check the sha256 against list_files, then the fix. New: src/awards.js (Starfleet awards, 2027-01-01, not live yet: what can be offered and when; GM side in play.js, phone side in player.js), autoShip (rules.js, Extensive Automation, 2027-01-02, not live yet: the players' ship rolls, fires, defends, takes station actions and one turn a round by itself), src/aid.js (First Aid), compDue (incoming.js), footBar (common.js), actDone (roster.js).
+   **01-01: every one of those findings checked again** (docs/check/review-1231/recheck-0101.md: fixed, open or partly, and how each was checked).
+   Three marked fixed weren't. Say "fixed" only after using the thing. New: tools/gm_tour.py opens all 84 GM views and windows in a sample game and takes
+   pictures; docs/rules/gm-windows.json is the GM screen's checklist and gm-inventory.json every button and field (tools/gm_checklist_test.py, in the quick tests).
+   Next (her yes 01-01; she doesn't mind relearning the layout): a mockup of the new look on the real GM screen, on its own branch: Scene page, a character's card,
+   the roll window, an attack. Then build, a robot, the text, fresh reviews, then the phones the same way.
    Left: the small looks items, and her choices, one at a time: more actions on phones in a fight; which template next (weapons
    recommended); one name per thing (Evade / Avoid Injury and others in designer.md 26); the designer's LCARS ideas (designer.md part 3).
 3f. **Cast tracker: built 12-28** (changes/2026-12-28-cast-tracker.md; docs/plan/cast-tracker.md; src/cast.js,
