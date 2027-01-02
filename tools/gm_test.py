@@ -3123,7 +3123,7 @@ async def awards0101(b):
     # the Pike Medal: the leader's die on a Directed roll
     await pg.evaluate(PC, {"id": "ally", "name": "Ezri"}); await pg.evaluate("closeDlg(); state.momentum = 3; openRoll(charById('ally'))"); await wait()
     await pg.evaluate("$('#rDir').value = 'aw'; rollFill(); $('#rAttr').value = 'control'; $('#rDept').value = 'science'; $('#rDiff').value = 1; rollInput()"); await roll(5, 6, 14)
-    check("the Pike Medal: offered with the leader's name and their die", await box() == "pike" and "Nog" in await pg.inner_text(".awBox") and "not 14" in await pg.inner_text(".awBox"), await box())
+    check("the Pike Medal: offered with the leader's name and their die", await box() == "pike" and "nog" in (await pg.inner_text(".awBox")).lower() and "not 14" in await pg.inner_text(".awBox"), await box())
     await pg.click('.awBox [data-k="pike"]'); await wait(); check("the die counts as a 1, used by the leader", await pg.evaluate("[roll.assist, roll.assist2].filter(Boolean).join()") == "1" and await left("pike") == 0)
     await pg.evaluate("closeDlg()")
     # the sheet, and the end of the mission

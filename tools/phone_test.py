@@ -1286,7 +1286,7 @@ async def awards0101(b):
         await gm.evaluate("""() => { const c = charById('pc1'), k = Object.assign(JSON.parse(JSON.stringify(c)), {id: 'cap', name: 'Kira', kind: 'pc', rank: 'Captain', awards: [AW.pike], acted: false, detUsed: {}}); c.rank = 'Lieutenant'; c.stress = 0; c.acted = false; c.xMaj = 0; state.chars.push(k); state.momentum = 3; save(); renderRoster(); }"""); await settle(300)
         await gm.evaluate("(() => { playerDirect(charById('cap'), {to: 'pc1'}); save(); pools(); renderRoster(); })()"); await settle(900)
         await pl.click("#rollBtn"); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="command"]'); await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "5 6"); await pl.fill("#rADie2", "14"); await pl.dispatch_event("#rADie2", "input"); await pl.click("#rGo"); await settle(900)
-        check("phone: the leader's Pike Medal is offered", await box() == "pike" and "Kira" in await pl.inner_text(".awBox"), await box())
+        check("phone: the leader's Pike Medal is offered", await box() == "pike" and "kira" in (await pl.inner_text(".awBox")).lower(), await box())
         await pl.click('.awBox [data-k="pike"]'); await settle(900); check("phone: their die is a 1, and their medal is used", await pl.evaluate("roll.assist2") == 1 and await gm.evaluate("awLeft(charById('cap'), AW.pike)") == 0)
         check("no page errors (awards0101)", not errs, errs[:3])
 

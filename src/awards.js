@@ -35,7 +35,7 @@ const awardRows = (c, ctx) => (c && c.kind === "pc" ? AWARD_FX.filter(e => awLef
 // Palm Leaf (p. 174): a Persuade task to prevent violence, for Momentum equal to its Difficulty and no roll. Which task is a Persuade
 // task is the table's to say, so it is offered on social ones: Presence, or the Command department
 const palmOk = (c, attr, dept) => awLeft(c, AW.palm) > 0 && (attr === "presence" || dept === "command");
-const palmText = n => "Palm Leaf: this Persuade task prevents violence, so it succeeds without a roll for " + n + " Momentum. Once a mission.";
+const palmText = n => "Palm Leaf, for a Persuade task to prevent violence. Spend " + n + " Momentum and it succeeds without a roll. Once a mission.";
 // after the roll: what the roller, or the one who Directed them, can use now. o: ok, comps, threat (bought dice or another Immediate spend
 // was paid by adding Threat), mom (bonus Momentum can be spent here), honored (a Medal of Honor was used on this task), dir ({c, name}: the
 // leader, and dirDie, their die), pike (their medal is unused)
