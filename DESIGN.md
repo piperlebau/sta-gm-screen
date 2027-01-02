@@ -196,7 +196,8 @@ lead writes this way by default, so look for each of these on purpose. Before an
   Again on 2027-01-01, twice: the GM mockup's Rules page had the frame and a striped web table inside it ("insufficiently themed"); then a small elbow on every
   column ("I think you could do better"). What worked was changing the layout, not the decoration: one big frame whose parts are the controls (the side is the
   sections, the second bar the topics, the title says where you are), nothing framed inside it, each rule a solid bar with its name and its book, split by
-  its page as a big number, then an end cap (she likes the number splitting the bar; small loose words beside it broke the line, so words go in the solid part, 2027-01-01), table figures in the display letters. Ask of every page: what does the frame do here?
+  its page as a big number, then an end cap (she likes the number splitting the bar; small loose words beside it broke the line, so words go in the solid part,
+  and the book is small and dim there, never a block of its own, 2027-01-02), table figures in the display letters. Ask of every page: what does the frame do here?
 - **Hiding what matters.** A card that describes a choice but not what it gives.
 
 **Examples** (values, pastimes, anything a player writes): only from a book, labelled "Examples from Core p. 96", plain lines and not

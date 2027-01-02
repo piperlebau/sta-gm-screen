@@ -58,7 +58,7 @@ async def main():
         bad = []
         for sec in ("tasks", "conflict", "starships", "gear", "species", "talents", "gm", "npcs"):
             await pg.evaluate("s => { section = s; tokens = []; setView('rules'); showSteps(false); render(); }", sec); await pg.wait_for_timeout(200)
-            bad += await pg.evaluate("[...document.querySelectorAll('#cols .cEnt .cPg')].filter(x => { const t = x.querySelector('span'), k = x.previousElementSibling, w = e => getComputedStyle(e); return !t || !t.getClientRects().length || w(t).color === 'rgb(0, 0, 0)' || !k.textContent || w(k).color !== 'rgb(0, 0, 0)' || k.scrollWidth > k.clientWidth + 1; }).map(x => x.closest('[data-id]').dataset.id)")
+            bad += await pg.evaluate("[...document.querySelectorAll('#cols .cEnt .cPg')].filter(x => { const t = x.querySelector('span'), k = x.previousElementSibling, w = e => getComputedStyle(e); return !t || !t.getClientRects().length || w(t).color === 'rgb(0, 0, 0)' || !k.textContent || !/^rgba?\\(0, 0, 0/.test(w(k).color) || k.scrollWidth > k.clientWidth + 1; }).map(x => x.closest('[data-id]').dataset.id)")
         check("the page can be read on every bar", not bad, (len(bad), bad[:5]))
         # NPCs: everyone is there, and every group button goes to its group. Notes: each side writes to its own notes, and a switch hides neither's words
         r = await pg.evaluate("""() => { closeDetail(); section = 'npcs'; tokens = []; setView('rules'); showSteps(false); render(); const all = DATA.filter(x => x.section === 'npcs' && !x.hide).map(x => x.id), have = [...document.querySelectorAll('#cols [data-id]')].map(x => x.dataset.id); return [all.length, all.filter(x => !have.includes(x))]; }""")
