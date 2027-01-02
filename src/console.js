@@ -366,14 +366,15 @@ function cCells(t) {
     cells.forEach((x, j) => x.classList.add(/^[+−-]?\d[\d\u2011–+-]*$/.test(tx[j]) ? "cNumC" : short ? "cKeyC" : "cTxt"));
   });
 }
-// where a rule is printed, at the end of its bar: the book and the page (the owner, 2027-01-01: a bare number doesn't say it is a page, or of what; and the bar should stay one line)
+// where a rule is printed, along its bar: the book in the bar, then the page as a big number that splits it, then the end cap (the owner, 2027-01-01: a bare number doesn't say it is a
+// page, or of what; she likes the number splitting the bar, and loose small words beside it broke the line)
 const C_BOOK = {core: ["Core", "Core Rulebook"], species: ["Spec", "Species Sourcebook"], c24: ["24C", "24th Century Campaign Guide"], c23: ["23C", "23rd Century Campaign Guide"], qs: ["QS", "Quickstart Guide"], tm: ["Tech", "Technical Manual"], kit: ["Kit", "Game Toolkit"], aa: ["A&A", "Allies and Adversaries"]};
 function cPageMark(e) {
   const from = e && (e.from || (/\(((?:Game Toolkit|Technical Manual) pp?\. [\d and,]+)\)$/.exec(e.summary || "") || [])[1]),
     n = from ? (/pp?\. (\d+)/.exec(from) || [])[1] : e && (e.page || (e.npc && e.npc.page) || (/page (\d+)/.exec(e.source || (e.npc && e.npc.source) || "") || [])[1]),
     k = from ? (/^Game/.test(from) ? "kit" : "tm") : e && (e.book || (e.npc && e.npc.book) || (/^npc-qs-/.test(e.id) ? "qs" : "core")),
     b = C_BOOK[k];
-  return n && b ? html`<span class="cPg" title="${b[1]}, page ${String(n)}"><span aria-hidden="true">${b[0]} p. ${String(n)}</span><span class="sr">${b[1]}, page ${String(n)}</span></span>` : html`<span class="cPg"></span>`;
+  return n && b ? html`<span class="cBk" title="${b[1]}" aria-hidden="true">${b[0]} p.</span><span class="cPg" title="${b[1]}, page ${String(n)}"><span aria-hidden="true">${String(n)}</span><span class="sr">${b[1]}, page ${String(n)}</span></span><span class="cCap"></span>` : html`<span class="cBk"></span><span class="cPg"></span><span class="cCap"></span>`;
 }
 function cRules() {
   document.querySelectorAll("#cols > .panel:not(.npcBar) .pbody").forEach(b => {
