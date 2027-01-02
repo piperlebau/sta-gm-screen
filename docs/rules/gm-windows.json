@@ -211,7 +211,7 @@
      "must": "Who goes first, and that an NPC can go first for 1 Threat",
      "from": "Core p. 277",
      "see": [
-      "goes first",
+      "goes? first|acts first",
       "1 Threat"
      ]
     },
@@ -518,7 +518,7 @@
      "must": "An NPC ship's turns this round, out of its Scale",
      "from": "Core p. 296",
      "see": [
-      "turns 0 of 7"
+      "turns 0 of 7|7 of 7 turns left"
      ]
     },
     {
@@ -589,7 +589,7 @@
      "from": "GM screen",
      "see": [
       "2",
-      "need you"
+      "need you|Resolve hit"
      ]
     }
    ]
@@ -789,8 +789,8 @@
      "must": "Attributes and departments with their numbers",
      "from": "Core p. 250",
      "see": [
-      "12\\s+Reason",
-      "5\\s+Science"
+      "12\\s+Reason|Reason\\s+12",
+      "5\\s+Science|Science\\s+5"
      ]
     },
     {

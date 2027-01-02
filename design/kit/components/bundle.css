@@ -150,3 +150,35 @@
 /* a character's card beside another view: framed, its buttons in one row (PopCard) */
 .k-popcard { border: 2px solid var(--frame); border-radius: 14px; background: var(--dialog); padding: 10px 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
 .k-popcard-btns { display: flex; flex-wrap: nowrap; gap: 4px; }
+
+/* Guide: one template for every guide (src/guidecard.js). Its step, the detail, the button that does it, its rules. Blue = read */
+.k-guide { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0 14px; color: var(--ink); }
+.k-guide header { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+.k-guide h3 { margin: 0; font: 500 20px/1.1 var(--font-display); text-transform: uppercase; color: var(--guide); }
+.k-guide-steps { display: flex; gap: 3px; }
+.k-guide-steps button { width: 32px; height: 30px; padding: 0; border: 0; border-radius: 0; background: var(--control); color: var(--ink); font: 500 16px/30px var(--font-display); cursor: pointer; }
+.k-guide-steps button.was { background: var(--frame-deep); color: var(--ink); }
+.k-guide-steps button.on { background: var(--frame-now); color: var(--on-color); }
+.k-guide-nav { margin-left: auto; display: flex; gap: 14px; }
+.k-guide-nav button, .k-guide-rules button { border: 0; background: none; padding: 0; min-height: 28px; color: var(--guide); font: 400 15px/1.2 var(--font-body); text-decoration: underline; text-align: left; cursor: pointer; }
+.k-guide-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+.k-guide-text { max-height: 132px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--guide) transparent; }
+.k-guide-do { margin: 0; font-size: 17px; line-height: 1.32; font-weight: 600; color: var(--frame-now); }
+.k-guide-live { margin: 3px 0 0; font-size: 15px; line-height: 1.35; color: var(--number); }
+.k-guide-note { margin: 3px 0 0; font-size: 15px; line-height: 1.38; color: var(--ink-muted); }
+.k-guide-acts { display: flex; flex-direction: column; gap: 4px; align-items: stretch; min-width: 132px; }
+.k-guide-acts button, .k-guide-act { min-height: 38px; border: 0; padding: 0 14px 5px; display: flex; align-items: flex-end; justify-content: flex-end; font: 500 16px/1.1 var(--font-display); text-transform: uppercase; color: var(--on-color); background: var(--pill); border-radius: 0 19px 19px 0; cursor: pointer; }
+.k-guide-acts .k-guide-next { background: var(--action); }
+.k-guide-acts .k-guide-pg { background: var(--guide); }
+.k-guide-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.k-guide-rules span { font: 500 15px/1.2 var(--font-display); text-transform: uppercase; color: var(--frame-quiet); }
+.k-guide-page { display: grid; gap: 12px; }
+.k-guide-page > section { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; }
+.k-guide-page .n { font: 500 20px/32px var(--font-display); text-align: center; height: 32px; background: var(--control); color: var(--ink); }
+.k-guide-page .on .n { background: var(--frame-now); color: var(--on-color); }
+.k-guide-page .k-guide-do { font-size: 16px; }
+.k-guide-page .k-guide-act { margin-top: 6px; }
+.k-guide-index { display: grid; gap: 12px; }
+.k-guide-index section { display: grid; gap: 4px; }
+.k-guide-index h3 { margin: 0; font: 500 17px/1.2 var(--font-display); text-transform: uppercase; color: var(--frame-quiet); }
+.k-guide-index button { min-height: 40px; border: 0; border-radius: 0; background: var(--guide); color: var(--on-color); font: 500 16px/1.1 var(--font-display); text-transform: uppercase; display: flex; align-items: flex-end; padding: 4px 12px 6px; text-align: left; cursor: pointer; }

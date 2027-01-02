@@ -1,0 +1,47 @@
+"""The GM screen's new look (branch gm-look): the guide and the windows fit, and a round can be played with its buttons.
+  python3 tools/gm_fit_test.py
+What it doesn't cover: phones, screens narrower than 1280, how clear or good-looking it is."""
+import asyncio, json
+from playwright.async_api import async_playwright
+from testkit import ROOT, launch, check, finish
+import gm_tour as G
+# screenfuls to scroll in the page before the new look, measured 2027-01-02 in the same windows at 1280x670
+OLD = {"roll": 3.6, "hit": 2.0, "attack": 1.8, "fire": 1.3}
+WIN = {"roll": "openRoll(charById('p2'))", "hit": "hitDlg(charById('p2'))", "attack": "attackDlg(charById('kv'))", "fire": "fireDlg(charById('sh'))"}
+GUIDES = r"""() => { closeDlg(); state.conGuide = true; cur().face = 'fight'; const bad = [], long = []; let n = 0;
+  const ids = GUIDE_GROUPS.flatMap(x => x[1]);
+  for (const id of ids) { const g = guideOf(id); if (!g) { bad.push(id + ' is missing'); continue; }
+    g.steps.forEach((s, i) => { con.gid = id; con.gn = null; cGuide(); con.gid = id; con.gn = i; renderConsole(); n++; const c = cGuide(), t = document.querySelector('.k-guide-text'); if (c.g.id !== id || c.i !== i) bad.push(id + ' step ' + (i + 1) + ' does not show'); if (!t.textContent.includes(s.t)) bad.push(id + ' step ' + (i + 1) + ' lost its words'); if (t.scrollHeight > t.clientHeight + 2) long.push(id + ' ' + (i + 1)); if (!guideRules(g, i).length) bad.push(id + ' step ' + (i + 1) + ' has no rules'); }); }
+  const keys = [...Object.keys(GUIDE_MORE), ...Object.keys(GUIDE_LIVE)].filter(k => { const [a, b] = k.split('.'); const s = SHEETS.find(x => x.id === a); return b ? !s || !s.steps[b - 1] : !s && !byId[a]; });
+  const dead = Object.values(GUIDE_MORE).flat().filter(x => !byId[x]); const advice = DATA.filter(x => x.section === 'gm' && !x.npc && !x.ship).map(x => x.id).filter(x => !ids.includes(x) && !Object.values(GUIDE_MORE).flat().includes(x));
+  con.gid = ''; con.gn = null; state.conGuide = false; renderConsole(); return {n, guides: ids.length, bad, long, keys, dead, advice}; }"""
+async def main():
+    async with async_playwright() as p:
+        b = await launch(p); pg, errs = await G.start(b)
+        g = await pg.evaluate(GUIDES); print("  %d guides, %d steps" % (g["guides"], g["n"]))
+        check("every guide step shows, with its words and its rules", not g["bad"], g["bad"][:5]); check("every step named for extra rules exists", not g["keys"], g["keys"]); check("every rules page a step names exists", not g["dead"], g["dead"])
+        check("all gamemaster advice is in a guide", not g["advice"], g["advice"]); check("at most two steps need scrolling in the guide", len(g["long"]) <= 2, g["long"])
+        for k, js in WIN.items():
+            await pg.evaluate(G.BACK); await pg.evaluate("() => {" + js + "}"); await pg.wait_for_timeout(250)
+            r = await pg.evaluate("() => { const d = $('#dlgBody'); return [d.scrollHeight / d.clientHeight, [...document.querySelectorAll('#dlg *')].some(e => e.getClientRects().length && e.getBoundingClientRect().right > $('#dlg').getBoundingClientRect().right + 2)]; }")
+            print("  %s: %.1f screenfuls (before: %.1f)" % (k, r[0], OLD[k])); check(k + ": no more scrolling than before", r[0] <= OLD[k] + .05, r[0]); check(k + ": nothing sticks out of the window", not r[1])
+        # numbers from one window never show in the next (2027-01-02: one character's target number showed in another's guide)
+        await pg.evaluate(G.BACK); stale = await pg.evaluate("() => { state.conGuide = true; openRoll(charById('p3')); for (const k of ['reason', 'science']) document.querySelector('[data-num=' + k + ']').click(); closeDlg(); openRoll(charById('kv')); renderConsole(); return document.querySelector('#cGuide').textContent; }")
+        check("no old numbers in the next window's guide", "Reason" not in stale, stale[:200])
+        # a round, by the buttons
+        await pg.evaluate(G.BACK); t = lambda: pg.evaluate("() => $('#con').innerText"); tap = lambda s: pg.click(s, timeout=3000)
+        try:
+            await tap("#cNow [data-start]"); check("Start round 1 starts the rounds", "ROUND 1" in (await t()).upper())
+            await tap('#cThem [data-look="kv"]'); check("looking at someone doesn't give them the turn", not await pg.evaluate("cur().acting"))
+            await tap('[data-do="give"]'); check("Give the turn does", await pg.evaluate("cur().acting") == "kv")
+            await tap('[data-do="attack"]'); await tap('#cUs [data-look="p2"]'); check("a name on the side is the target", await pg.evaluate("$('#kT').value") == "p2")
+            check("the guide is on step 1 of a hit", "1 OF" in (await pg.inner_text("#cSay")).upper())
+            await tap("#cBack"); await tap('[data-do="done"]'); await pg.wait_for_timeout(150)
+            check("Turn done offers to keep the initiative", await pg.is_visible("#cInit [data-init=pass]")); await tap("#cInit [data-init=pass]")
+            check("then it is the crew's turn", "CREW'S TURN" in (await t()).upper())
+            await pg.fill("#traitIn", "Smoke"); await pg.press("#traitIn", "Enter"); check("a typed trait joins the scene", "SMOKE" in (await pg.inner_text("#cTrt")).upper())
+            await tap("#cSay"); check("the line opens the guide", await pg.is_visible("#cGuide .k-guide")); await tap("#cGuide [data-gpage]"); check("every step opens beside the work", await pg.is_visible("#detail.open") and await pg.is_visible("#cStage"))
+        except Exception as e: check("a round by the buttons", False, str(e).split("\n")[0][:200])
+        check("no page errors", not errs, errs[:3]); await b.close()
+    finish("GMFIT")
+if __name__ == "__main__": asyncio.run(main())

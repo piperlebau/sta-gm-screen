@@ -31,11 +31,11 @@ function guideHit(c) {
   const n = list(c.injuries).filter(j => j.sev).length + 1;
   return guideList(
     [
-      "Severity: " + sevIn + (p ? ", less Protection " + p + " (never below 1)." : pierced() ? " (Piercing: Protection does not count)." : "."),
-      who,
-      injuryDefeats(c, n)
+      ["sev", "Severity: " + sevIn + (p ? ", less Protection " + p + " (never below 1)." : pierced() ? " (Piercing: Protection does not count)." : ".")],
+      ["avoid", who],
+      ["lands", injuryDefeats(c, n)
         ? "If it is not avoided, the " + $("#hType").value + " Injury lands and " + c.name + " is Defeated."
-        : "If it is not avoided, the Injury lands. " + c.name + " is Massive: Defeated only by the third Injury. This would be Injury " + n + ".",
+        : "If it is not avoided, the Injury lands. " + c.name + " is Massive: Defeated only by the third Injury. This would be Injury " + n + "."]
     ],
     "" // the dialog has its own page reference (DESIGN.md rule 4): Core pp. 277, 292, 346, 347, 145 and 368
   );
@@ -46,30 +46,30 @@ function guideShip(c) {
     sysDead = Math.ceil(c.scale / 2);
   return guideList(
     [
-      "Damage: " +
+      ["dmg", "Damage: " +
         num("sdDmg", 1) +
         ", less Resistance " +
         c.resistance +
         (num("sdRes", 0) ? " plus " + num("sdRes", 0) : "") +
         ($("#sdPierce").checked ? " (Piercing: skip this)" : "") +
-        ", never below 1.",
-      "Shields are " +
+        ", never below 1."],
+      ["shields", "Shields are " +
         c.shields +
         " of " +
         c.shieldsMax +
         ". Subtract the damage." +
-        (c.shields === 0 ? " They are already down, so this is a breach instead." : ""),
-      "Dropping below " +
+        (c.shields === 0 ? " They are already down, so this is a breach instead." : "")],
+      ["shaken", "Dropping below " +
         half +
         " (half) makes the ship Shaken. Dropping below " +
         quarter +
-        " (a quarter) is Shaken again, or a breach if this hit already Shook it. Reaching 0 is a breach.",
-      c.side === "gm"
+        " (a quarter) is Shaken again, or a breach if this hit already Shook it. Reaching 0 is a breach."],
+      ["shaken2", c.side === "gm"
         ? "Shaken NPC ships brace for impact: no major action on their next turn."
-        : "Shaken: the captain, or the highest-ranking character aboard, picks one of these, or rolls 1d20 for it (re-rolling 19 and 20). 1 to 6: brace for impact. 7 to 12: Reserve Power is lost and the next Regain Power task is +1 Difficulty. 13 to 18: the ship takes a complication.",
-      "Breach: roll 1d20 for the system. 1 Communications, 2 Computers, 3 to 6 Engines, 7 to 9 Sensors, 10 to 17 Structure, 18 to 20 Weapons.",
-      "A system with " + sysDead + " or more breaches is destroyed. More than " + c.scale + " breaches in total is critical damage.",
-      "Change the shields yourself with the buttons on the ship's card."
+        : "Shaken: the captain, or the highest-ranking character aboard, picks one of these, or rolls 1d20 for it (re-rolling 19 and 20). 1 to 6: brace for impact. 7 to 12: Reserve Power is lost and the next Regain Power task is +1 Difficulty. 13 to 18: the ship takes a complication."],
+      ["breach", "Breach: roll 1d20 for the system. 1 Communications, 2 Computers, 3 to 6 Engines, 7 to 9 Sensors, 10 to 17 Structure, 18 to 20 Weapons."],
+      ["destroyed", "A system with " + sysDead + " or more breaches is destroyed. More than " + c.scale + " breaches in total is critical damage."],
+      ["self", "Change the shields yourself with the buttons on the ship's card."]
     ],
     "Core pp. 307 to 311."
   );
