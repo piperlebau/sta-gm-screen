@@ -364,7 +364,7 @@ History is in CHANGELOG.md. This list holds only what is open.
    Scrolling through Tasks, Conflict, Starships and Gamemaster: 172.7 screenfuls in all, 171.3 in the old page. NPCs and Notes stand on the same frame now (`cFrame()`; rose and peach): all four
    pages are laid out and shown to her together. Seen side by side, the Scene page is the plainest: it came first and its middle still has small boxes. Next: her changes to the four, then step 2.
    **Seen on the Rules page, left for the detail step:** lists drop an ability's "When", so "Succeed at the task without rolling." stands alone; with a rule open, the Starships topic bar
-   takes four lines; a column part way across shows cut off at the left; page numbers don't name their book; the species' "In Star Trek" line runs three facts together (LATER in clutter_test.py).
+   takes four lines; a column part way across shows cut off at the left; the species' "In Star Trek" line runs three facts together (LATER in clutter_test.py).
    **01-02, she asked whether the lead had drifted, and it had.** Rereading this file and DESIGN.md against the mockup found: the guide was hand-made in console.js, with no
    shared template and no kit parts (StepTrail exists); the guide opens on top of a window (rule 14); colored left edges (rule 1); the mockup was shown without running the
    checklist or sending a removed, moved, added list; and the lead told her the app had no advice on running a session without looking (data/gm.json has 20 entries).

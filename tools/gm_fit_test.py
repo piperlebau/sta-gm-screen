@@ -51,6 +51,9 @@ async def main():
                 got = await pg.evaluate("i => { const c = $('#cols').getBoundingClientRect(), p = [...document.querySelectorAll('#cols > .panel')].filter(y => y.getClientRects().length)[i], r = p.getBoundingClientRect(); return [p.querySelector('h2').textContent === document.querySelectorAll('#colPos [data-seg]')[i].textContent, r.left >= c.left - 2 && r.right <= c.right + 2]; }", i)
                 if not all(got): bad.append("%s %d" % (sec, i + 1))
         print("  %d topic buttons" % n); check("every topic button shows its own column, whole", not bad, bad)
+        # every rule and NPC from a book says which book and which page
+        r = await pg.evaluate("() => { const a = DATA.filter(x => !x.hide && !x.lib).map(x => { const d = document.createElement('div'); d.innerHTML = cPageMark(x); return [x.id, d.textContent]; }); return [a.length, a.filter(x => !/, page \\d+$/.test(x[1])).map(x => x[0])]; }")
+        print("  %d entries from books" % r[0]); check("every entry says its book and page", r[0] > 500 and not r[1], r[1][:5])
         # NPCs: everyone is there, and every group button goes to its group. Notes: each side writes to its own notes, and a switch hides neither's words
         r = await pg.evaluate("""() => { closeDetail(); section = 'npcs'; tokens = []; setView('rules'); showSteps(false); render(); const all = DATA.filter(x => x.section === 'npcs' && !x.hide).map(x => x.id), have = [...document.querySelectorAll('#cols [data-id]')].map(x => x.dataset.id); return [all.length, all.filter(x => !have.includes(x))]; }""")
         await pg.wait_for_timeout(300); print("  %d NPCs and NPC ships" % r[0]); check("every NPC is on the NPCs page", r[0] > 0 and not r[1], r[1][:5]); bad = []
