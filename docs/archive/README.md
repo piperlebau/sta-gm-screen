@@ -11,3 +11,4 @@ HANDOFF.md, docs/rules/ (rulings, book issues, modifiers, verified stamps) and d
 | check/drift-*.md | The 12-18 drift check, with no evidence per verdict | docs/check/recheck-1223.md and fullcheck-1224 |
 | review/social-row-q-review.md | Review of mockup row Q (12-17) | Built 12-18 |
 | changelog-2026-11.md | CHANGELOG entries from November 2026 | CHANGELOG.md (December on) |
+| handoff-2027-01-02.md, design-2027-01-02.md | HANDOFF.md and DESIGN.md as they were, whole, with the story behind each rule | HANDOFF.md and DESIGN.md, trimmed 2027-01-02 (Piper's yes) |
