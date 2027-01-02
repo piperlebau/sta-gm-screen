@@ -42,6 +42,15 @@ async def main():
             await pg.fill("#traitIn", "Smoke"); await pg.press("#traitIn", "Enter"); check("a typed trait joins the scene", "SMOKE" in (await pg.inner_text("#cTrt")).upper())
             await tap("#cSay"); check("the line opens the guide", await pg.is_visible("#cGuide .k-guide")); await tap("#cGuide [data-gpage]"); check("every step opens beside the work", await pg.is_visible("#detail.open") and await pg.is_visible("#cStage"))
         except Exception as e: check("a round by the buttons", False, str(e).split("\n")[0][:200])
+        # every topic button on every rules page goes to its own column (2027-01-02: with two rows of topics, Spaceframes went to the last one)
+        bad = []; n = 0
+        for sec in ("tasks", "conflict", "starships", "species", "talents", "gm"):
+            await pg.evaluate("s => { closeDetail(); setView('rules'); showSteps(false); section = s; tokens = []; render(); }", sec); await pg.wait_for_timeout(250)
+            for i in range(await pg.evaluate("document.querySelectorAll('#colPos [data-seg]').length")):
+                await pg.evaluate("$('#cols').scrollLeft = 0"); await pg.click('#colPos [data-seg="%d"]' % i); await pg.wait_for_timeout(60); n += 1
+                got = await pg.evaluate("i => { const c = $('#cols').getBoundingClientRect(), p = [...document.querySelectorAll('#cols > .panel')].filter(y => y.getClientRects().length)[i], r = p.getBoundingClientRect(); return [p.querySelector('h2').textContent === document.querySelectorAll('#colPos [data-seg]')[i].textContent, r.left >= c.left - 2 && r.right <= c.right + 2]; }", i)
+                if not all(got): bad.append("%s %d" % (sec, i + 1))
+        print("  %d topic buttons" % n); check("every topic button shows its own column, whole", not bad, bad)
         check("no page errors", not errs, errs[:3]); await b.close()
     finish("GMFIT")
 if __name__ == "__main__": asyncio.run(main())

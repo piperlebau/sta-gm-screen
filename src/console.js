@@ -418,6 +418,19 @@ function conStart() {
     if (ev.target.id === "cNoteOn" && charById(con.look)) (charById(con.look).notes = ev.target.value), save();
   });
   el.addEventListener("click", conClick);
+  // the topic bar can take two rows, so a topic jumps by its own button, not by how far along the bar the tap was (that is the old one-row bar's drag)
+  ["pointerdown", "pointermove", "pointerup", "click"].forEach(t =>
+    $("#colPos").addEventListener(
+      t,
+      ev => {
+        ev.stopPropagation();
+        const x = t === "click" && ev.target.closest("[data-seg]"),
+          col = x && [...document.querySelectorAll("#cols > .panel")].filter(y => y.getClientRects().length)[+x.dataset.seg];
+        if (col) $("#cols").scrollTo({left: $("#cols").scrollLeft + col.getBoundingClientRect().left - $("#cols").getBoundingClientRect().left - 16, behavior: "instant"});
+      },
+      true
+    )
+  );
   new MutationObserver(cTopics).observe($("#colPos .colSeg"), {childList: true});
   // the reading pane: a guide's buttons work there too, and the middle makes room for it
   $("#detail").addEventListener("click", ev => ev.target.closest("[data-gid],[data-gact],[data-grule],[data-gn]") && conClick(ev));
