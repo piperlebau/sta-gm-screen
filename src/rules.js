@@ -706,7 +706,8 @@ function talentReq(req, who) {
         .map(c => or(c.split(/ or /i).map(alt => and(alt.split(/ and (?!at least)/i).map(one)))))
     );
   if (res) return wait.length ? {ok: true, role: [...new Set(wait.map(x => x.replace(/ (role|only)$/, "")))].join(" or "), why: q} : {ok: true};
-  return res === false && (!allow || hard) ? {ok: false, why: q} : {ok: false, gm: true, why: q};
+  const why = q.replace(/(,| )\s*or gamemaster's permission/i, ""); // the GM can always allow one (the owner, 2027-01-01)
+  return res === false && (!allow || hard) ? {ok: false, why} : {ok: false, gm: true, why};
 }
 // ---- saucer separation (Core p. 196). "Saucer Separation and Reconnection" (the Galaxy): the sections keep the systems,
 // talents and weapons, and rejoin with a major action. "Saucer Separation" (Constitution, Excelsior and others): an

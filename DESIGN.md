@@ -219,6 +219,15 @@ It can't tell whether a page is clear or good-looking, or catch what the checkli
 checklist since 2027-01-01 (docs/rules/gm-windows.json and gm-inventory.json, run by tools/gm_checklist_test.py page.html, for a mockup too).
 The phones still need theirs before they are redesigned.
 
+## Say what you see in a picture (the owner, 2027-01-01)
+
+The spaceframes were a wall of text. The lead had the picture open and didn't say so; she found it in the work log. So:
+- **Name what is wrong in every picture you take, also when it isn't what you were checking.** Fix it, or put it on the list and tell her.
+- **When a page's look changes, look at every section of it,** not the two that show it best.
+- Numbers and lists with labels are facts, not a paragraph: give the entry `facts` in build.py and factsHtml (template.html) draws them.
+- On the GM's own screen, don't say the GM may allow something: they always can. `tools/clutter_test.py` (quick tests) reads every rules entry on the GM page, the
+  Player Reference and the phone page, in the list and opened, and fails on long blocks, labelled lists run together, and that phrase. It can't see an ugly page.
+
 ## Rows of facts line up (the owner, 2026-12-28)
 
 A stack of label and value chips uses columns: every label one width, every value one width, the notes starting at the same

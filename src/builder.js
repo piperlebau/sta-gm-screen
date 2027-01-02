@@ -150,7 +150,7 @@ function misfit(n, chosen, r) {
   const c = talCheck(t, chosen.filter(x => x !== n), r);
   return c.excl ? "You can't have it with " + c.excl + "." : c.ok || c.gm ? "" : "It needs " + needs(c.why || t.requirement) + ".";
 }
-const needs = q => String(q).replace(/\s*\([^)]*\)/g, "").replace(/(\d+)\+/g, "$1 or more");
+const needs = q => String(q).replace(/(,| )\s*or gamemaster's permission/i, "").replace(/\s*\([^)]*\)/g, "").replace(/(\d+)\+/g, "$1 or more");
 // what the talents still need, on the step that settles it
 function withTalents(r, scope, chosen, need) {
   const out = Object.assign({}, r.issues),
