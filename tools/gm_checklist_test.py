@@ -1,7 +1,7 @@
 """The GM screen has everything it must have (docs/rules/gm-windows.json), and nothing it had is missing (docs/rules/gm-inventory.json).
   python3 tools/gm_checklist_test.py [page.html]       check dist/index.html, or a mockup
   python3 tools/gm_checklist_test.py --record          write gm-inventory.json again from dist/index.html (only after an agreed change)
-A button or field counts as there when one control has all its words, in any order, letter case or layout."""
+A rule or NPC in a list counts by its title, so its description can be reworded. A button or field counts as there when one control has all its words, in any order, letter case or layout."""
 import asyncio, json, re, sys
 from playwright.async_api import async_playwright
 from testkit import ROOT, launch, check, finish
@@ -13,7 +13,7 @@ LOOK = r"""() => { document.querySelectorAll('details').forEach(d => (d.open = t
   const more = win ? [] : ['#top', '#side', '#rail', '#frameTop', '#popCard'].map(s => document.querySelector(s)).filter(Boolean);
   const name = e => T([e.labels && e.labels[0] ? e.labels[0].textContent : '', e.getAttribute('aria-label'), e.placeholder].filter(Boolean).join(' '));
   const all = s => [d, ...more].flatMap(x => [...x.querySelectorAll(s)]);
-  const B = u(all('button, a[href], summary').filter(vis).map(b => T(b.innerText) || b.getAttribute('aria-label'))), F = u(all('input, select, textarea').filter(e => vis(e) || (e.tagName === 'SELECT' && !e.closest('[hidden]'))).map(name));
+  const B = u(all('button, a[href], summary').filter(vis).map(b => T(b.matches('.row') && b.querySelector('b') ? b.querySelector('b').innerText : b.innerText) || b.getAttribute('aria-label'))), F = u(all('input, select, textarea').filter(e => vis(e) || (e.tagName === 'SELECT' && !e.closest('[hidden]'))).map(name));
   return {b: B, f: F, t: [d, ...more].map(x => T(x.innerText)).join(' ') + ' ' + F.join(' ') + ' ' + all('button[aria-label]').map(b => b.getAttribute('aria-label')).join(' ')}; }"""
 words = lambda s: set(re.findall(r"[a-z0-9+']+", s.lower()))
 # what changes by itself from one run to the next isn't part of the list
