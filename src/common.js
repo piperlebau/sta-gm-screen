@@ -161,11 +161,13 @@ function tileFit(box) {
   }
   // fewer to a line until every word fits inside its tile ("Astrophysics" was cut off at four to a line, 2027-01-01)
   const spills = () =>
-    [...box.querySelectorAll(".k-tile")].some(t => {
-      const r = document.createRange(),
-        cs = getComputedStyle(t);
-      r.selectNodeContents(t);
-      return t.clientWidth && [...r.getClientRects()].some(q => q.width > 1 && q.left < t.getBoundingClientRect().left + Math.min(4, parseFloat(cs.paddingLeft)));
+    [...box.querySelectorAll(".k-tile > b, .k-tile > small")].some(e => {
+      // the words only: a number block sits at the tile's left end on purpose
+      const t = e.parentNode,
+        num = t.querySelector(".k-num"),
+        r = document.createRange();
+      r.selectNodeContents(e);
+      return t.clientWidth && [...r.getClientRects()].some(q => q.width > 1 && q.left < (num ? num.getBoundingClientRect().right : t.getBoundingClientRect().left + 4));
     });
   for (let n = parseInt(box.style.getPropertyValue("--k-cols"), 10) || 0; n > 1 && spills(); ) box.style.setProperty("--k-cols", --n);
   box.dataset.fit = box.clientWidth;

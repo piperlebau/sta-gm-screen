@@ -3081,6 +3081,8 @@ async def recheck0101(b):
     await G.go(pg, "focusOn('sh')"); own = await pg.evaluate("getComputedStyle($('#focus .fBar')).backgroundColor"); await pg.evaluate("focusOn('kv')"); foe = await pg.evaluate("getComputedStyle($('#focus .fBar')).backgroundColor")
     check("the crew's ship isn't framed in the enemy's color", own != foe, [own, foe])
     await G.go(pg, "charById('sh').breaches = {structure: 2}; save(); redraw()"); v = await pg.evaluate("(() => { const e = document.querySelector('[data-row=sh] .whoBad'), s = getComputedStyle(e), p = getComputedStyle(e.parentElement); return [s.fontSize === p.fontSize, s.textTransform].join(); })()"); check("breaches in the list read like the rest of the line", v == "true,none", v)
+    await G.go(pg, "attackDlg(charById('kv'))"); await pg.wait_for_timeout(200); n = await pg.evaluate("(() => { const t = [...document.querySelectorAll('[data-tiles-for=kW] .k-tile')].map(x => Math.round(x.getBoundingClientRect().top)); return [t.length, new Set(t).size]; })()"); check("weapons still sit two to a line: fewer only when a word doesn't fit", n[0] >= 4 and n[1] < n[0], n)
+    await G.go(pg, "openRoll(charById('p3'))"); await pg.wait_for_timeout(200); n = await pg.evaluate("getComputedStyle(document.querySelector('[data-tiles-for=rFoc]') || document.querySelector('#dlgBody .k-choice')).getPropertyValue('--k-cols')"); check("focuses fit their buttons at three to a line", n.strip() in ("2", "3"), n)
     check("no page errors (recheck0101)", not errs, errs[:3])
 
 
