@@ -21,19 +21,23 @@ is a pair on the board, row V: a = her December pick, b = how the new look had i
 
 Compared with the new look: the notes on every row, pictures of 18 of the 81 frames (rows E, G, J, K, N, P, Q, R, S), and the CHANGELOG entries for rows C, E, H, J, K and N to P. Not compared: the phones (F, T, U).
 
-**The batches.** Finish one before the next. Each ends with tests, one set of pictures, and a list of what was removed or moved.
-1. **The guide and pinning.** A picked guide stays on its step through windows, scenes and closing, until it is unpinned. Every guide has a Pin
-   button, gamemaster advice too. The blue line shows the pinned guide's name. "Back to now" shows the current step without losing the pin.
-   The blue line doesn't repeat the orange button. Guide lines name the new screen's buttons, and say "the character" when an NPC rolls.
-2. **The windows,** most used first: a roll, an attack, someone is hit, ask to roll, ship fire, a request, Threat and Momentum, the rest. They still open
-   under the old thin band, with the old number row. The whole card (More) has its old look and cuts off its name.
-3. **The parts that are only for show:** a station's roll to a phone (offered in its window), who sits where, who has a phone,
-   search beside a window, Undo's label, screens narrower than 1280.
-4. **Loose ends.** Lists drop an ability's "When" ("Succeed at the task without rolling."). The Starships topics take four lines with a rule open, and the NPC
-   filters four with an NPC open. A column part way across is cut off at the left. Ten species lines run three facts together (LATER in
-   tools/clutter_test.py). A ship battle has no notes beside it. With the guide open, a person's facts scroll in three or four lines.
-5. **Ready to go live.** Rewrite smoke.py and design_test.py, which press the old page's buttons. Run the robot and the full tests. Ask her about
-   the committee. A practice run of a whole session. Then ask her about going live.
+**The order** (Piper's yes, 2027-01-02: "I don't want to drift again without there being intention behind it"). One step at a time. Each ends with tests, one set of pictures on the board, and a
+list of what was removed or moved.
+
+0. **Her eight picks** on the board, row V. **<- here**
+1. **The guide and pinning.** A picked guide stays on its step through windows, scenes and closing, until it is unpinned. Every guide has a Pin button, gamemaster advice too. The blue line shows the
+   pinned guide's name. "Back to now" shows the current step without losing the pin. The blue line doesn't repeat the orange button. Guide lines name the new screen's buttons, and say "the
+   character" when an NPC rolls.
+2. **The main windows:** a roll, an attack, someone is hit, ask to roll, ship fire, a request, Threat and Momentum. They still open under the old thin band, with the old number row. Here too: where
+   Position, an NPC's Use a value and Adversary go, a Roll button always in sight, and Momentum as blocks. The whole card (More) has its old look and cuts off its name.
+3. **The committee, first look.** Ask her first. The GM runs a talking scene, a fight and a ship battle, with the guide throughout. The designer looks at layout and use, with her LCARS pictures.
+   No player: the phones haven't changed. If they disagree with one of her picks, bring it to her.
+4. **What is left.** The other windows. The parts that are only for show: a station's roll to a phone, who sits where, who has a phone, search beside a window, Undo's label, screens narrower than
+   1280. Loose ends: lists drop an ability's "When"; the NPC filters take four lines with an NPC open; a column part way across is cut off at the left; ten species lines run three facts together
+   (LATER in tools/clutter_test.py); a ship battle has no notes beside it; with the guide open, a person's facts scroll in a few lines.
+5. **Ready to go live.** Rewrite smoke.py and design_test.py, which press the old page's buttons. Run the robot and the full tests. A practice run of a whole session.
+6. **The committee, second look.** Ask her first. GM, designer and player: is what they found fixed, and did anything new break?
+7. **Live,** with her yes.
 
 After that: the builder's new look, then the phones the same way. The phones need a checklist first.
 
