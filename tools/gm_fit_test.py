@@ -54,11 +54,11 @@ async def main():
         # every rule and NPC from a book says which book and which page
         r = await pg.evaluate("() => { const a = DATA.filter(x => !x.hide && !x.lib).map(x => { const d = document.createElement('div'); d.innerHTML = cPageMark(x); return [x.id, d.textContent]; }); return [a.length, a.filter(x => !/, page \\d+$/.test(x[1])).map(x => x[0])]; }")
         print("  %d entries from books" % r[0]); check("every entry says its book and page", r[0] > 500 and not r[1], r[1][:5])
-        # and it can be read: the book black on the bar, the number in the bar's color, in every section (2027-01-02: once it was blue on blue beside the tables)
+        # and it can be read: the book and the number in the bar's color, on black, in every section (2027-01-02: once it was blue on blue beside the tables)
         bad = []
         for sec in ("tasks", "conflict", "starships", "gear", "species", "talents", "gm", "npcs"):
             await pg.evaluate("s => { section = s; tokens = []; setView('rules'); showSteps(false); render(); }", sec); await pg.wait_for_timeout(200)
-            bad += await pg.evaluate("[...document.querySelectorAll('#cols .cEnt .cPg')].filter(x => { const t = x.querySelector('span'), k = x.previousElementSibling, w = e => getComputedStyle(e); return !t || !t.getClientRects().length || w(t).color === 'rgb(0, 0, 0)' || !k.textContent || !/^rgba?\\(0, 0, 0/.test(w(k).color) || k.scrollWidth > k.clientWidth + 1; }).map(x => x.closest('[data-id]').dataset.id)")
+            bad += await pg.evaluate("[...document.querySelectorAll('#cols .cEnt .cPg')].filter(x => { const t = x.querySelector('span'), k = t && t.querySelector('small'), w = e => getComputedStyle(e); return !t || !t.getClientRects().length || w(t).color === 'rgb(0, 0, 0)' || !k || w(k).color !== w(t).color || x.scrollWidth > x.clientWidth + 1; }).map(x => x.closest('[data-id]').dataset.id)")
         check("the page can be read on every bar", not bad, (len(bad), bad[:5]))
         # NPCs: everyone is there, and every group button goes to its group. Notes: each side writes to its own notes, and a switch hides neither's words
         r = await pg.evaluate("""() => { closeDetail(); section = 'npcs'; tokens = []; setView('rules'); showSteps(false); render(); const all = DATA.filter(x => x.section === 'npcs' && !x.hide).map(x => x.id), have = [...document.querySelectorAll('#cols [data-id]')].map(x => x.dataset.id); return [all.length, all.filter(x => !have.includes(x))]; }""")
