@@ -280,7 +280,7 @@ body.con #con #cols .cEnt>:is(.row,.thead) .cPg{grid-column:3;display:block;alig
 body.con #con #cols .cEnt>:is(.row,.thead) .cCap{grid-column:4;background:var(--seg);border-radius:0 9px 9px 0;min-width:0}
 body.con #con.npcp #cols .cEnt .cPg{font-size:27px!important;padding:0 5px}body.con #con.npcp #cols .cEnt .cBk{font-size:14px!important;padding:0 5px 6px 6px}body.con #con.npcp #cols .cEnt>:is(.row,.thead){grid-template-columns:minmax(0,1fr) auto auto 10px}
 body.con #con.npcp #cols .cEnt>.row b{padding-left:58px;padding-right:7px;font-size:17px!important}body.con #con.npcp #cols .cEnt>.row .cost.in{padding-left:8px;font-size:14px}
-/* the book is a unit on the number: same line, same color, small and dim (the owner, 2027-01-02) */
-body.con #con #cols .cEnt .cPg small{font:400 12px/1 var(--k-font-display);letter-spacing:.03em;text-transform:uppercase;color:inherit;opacity:.72;margin-right:3px}
-body.con #con #cols .cEnt .cPg{white-space:nowrap}
-body.con #con.npcp #cols .cEnt .cPg small{font-size:11px;margin-right:2px}
+/* the book is a unit on the number, stacked over it as the crew's "0 of 9" is, so the gap is no wider than the number (the owner, 2027-01-02) */
+body.con #con #cols .cEnt>:is(.row,.thead) .cPg{padding:0 6px;line-height:1!important}
+body.con #con #cols .cEnt .cPg>span[aria-hidden]{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:32px;font:500 25px/21px var(--k-font-display);white-space:nowrap;position:relative;top:-2px}
+body.con #con #cols .cEnt .cPg small{font:400 10px/9px var(--k-font-display);letter-spacing:.05em;text-transform:uppercase;color:inherit;opacity:.8;margin:0 0 2px}
