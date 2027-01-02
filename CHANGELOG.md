@@ -4,6 +4,9 @@ One entry per task, newest first. Whoever does the work fills this in and commit
 
 Format: `## <date> <title>`, then what changed as bullets. Notes come from changes/ (tools/changelog.py).
 
+## 2027-01-01 Multi-tasking shows its own text
+- Conn's Multi-tasking (Core p. 158) showed the Edosian talent's text on every page. Each talent now shows its own (tools/names_test.py).
+
 ## 2026-12-31 Fixes from the reviewers (GM, player, designer, book checker)
 
 - First Aid asks who treats the patient, sets up the roll here or on a phone, then revives, treats or heals with one tap.
