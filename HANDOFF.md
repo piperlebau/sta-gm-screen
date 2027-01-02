@@ -362,6 +362,8 @@ History is in CHANGELOG.md. This list holds only what is open.
    that names and jumps to each topic, a rule opens beside them, and what waits shows in the foot by name. Columns show 396 px at 1280x670 (old page 398; the first mockup 200). Then she found it
    insufficiently themed, and the first answer not good enough: it is one frame now (`.rules` in console.css, `#cPB`, `cRules()`). On a page to read, both sides stand in the left list.
    Scrolling through Tasks, Conflict, Starships and Gamemaster: 172.7 screenfuls in all, 171.3 in the old page. Next: NPCs, Notes.
+   **Seen on the Rules page, left for the detail step:** lists drop an ability's "When", so "Succeed at the task without rolling." stands alone; with a rule open, the Starships topic bar
+   takes four lines; a column part way across shows cut off at the left; page numbers don't name their book; the species' "In Star Trek" line runs three facts together (LATER in clutter_test.py).
    **01-02, she asked whether the lead had drifted, and it had.** Rereading this file and DESIGN.md against the mockup found: the guide was hand-made in console.js, with no
    shared template and no kit parts (StepTrail exists); the guide opens on top of a window (rule 14); colored left edges (rule 1); the mockup was shown without running the
    checklist or sending a removed, moved, added list; and the lead told her the app had no advice on running a session without looking (data/gm.json has 20 entries).
