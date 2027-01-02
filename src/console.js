@@ -366,14 +366,14 @@ function cCells(t) {
     cells.forEach((x, j) => x.classList.add(/^[+−-]?\d[\d\u2011–+-]*$/.test(tx[j]) ? "cNumC" : short ? "cKeyC" : "cTxt"));
   });
 }
-// where a rule is printed, small: the book over the word "page", then the number (the owner, 2027-01-01: a bare number doesn't say it is a page, or of what)
+// where a rule is printed, at the end of its bar: the book and the page (the owner, 2027-01-01: a bare number doesn't say it is a page, or of what; and the bar should stay one line)
 const C_BOOK = {core: ["Core", "Core Rulebook"], species: ["Spec", "Species Sourcebook"], c24: ["24C", "24th Century Campaign Guide"], c23: ["23C", "23rd Century Campaign Guide"], qs: ["QS", "Quickstart Guide"], tm: ["Tech", "Technical Manual"], kit: ["Kit", "Game Toolkit"], aa: ["A&A", "Allies and Adversaries"]};
 function cPageMark(e) {
   const from = e && (e.from || (/\(((?:Game Toolkit|Technical Manual) pp?\. [\d and,]+)\)$/.exec(e.summary || "") || [])[1]),
     n = from ? (/pp?\. (\d+)/.exec(from) || [])[1] : e && (e.page || (e.npc && e.npc.page) || (/page (\d+)/.exec(e.source || (e.npc && e.npc.source) || "") || [])[1]),
     k = from ? (/^Game/.test(from) ? "kit" : "tm") : e && (e.book || (e.npc && e.npc.book) || (/^npc-qs-/.test(e.id) ? "qs" : "core")),
     b = C_BOOK[k];
-  return n && b ? html`<span class="cPg" title="${b[1]}, page ${String(n)}"><small aria-hidden="true">${b[0]}<i>page</i></small><span class="sr">${b[1]}, page </span>${String(n)}</span>` : html`<span class="cPg"></span>`;
+  return n && b ? html`<span class="cPg" title="${b[1]}, page ${String(n)}"><span aria-hidden="true">${b[0]} p. ${String(n)}</span><span class="sr">${b[1]}, page ${String(n)}</span></span>` : html`<span class="cPg"></span>`;
 }
 function cRules() {
   document.querySelectorAll("#cols > .panel:not(.npcBar) .pbody").forEach(b => {
@@ -393,7 +393,7 @@ function cRules() {
           [...x.childNodes].filter(n => n.nodeName !== "SPAN").forEach(n => t.append(n));
           x.prepend(t);
         }
-        x.firstElementChild.insertAdjacentHTML("afterend", html`${cPageMark(e)}<span class="cCap"></span>`);
+        x.firstElementChild.insertAdjacentHTML("afterend", html`${cPageMark(e)}`);
         const c = x.querySelector(".cost");
         if (c && e && (e.npc || e.ship)) c.textContent = c.textContent.replace(/ NPC\b/, "");
         if (c && ((e && e.section === "npcs" && c.textContent.trim().length <= 10) || c.textContent.trim().length + x.querySelector("b").textContent.length <= 36)) c.classList.add("in"); // a short cost stands at the other end of the bar

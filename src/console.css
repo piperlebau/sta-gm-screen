@@ -272,5 +272,9 @@ body.con #detail .btn.pri{background:var(--org);color:#000;border:0;border-radiu
 body.con #detail .sb>b{font:500 16px/1.3 var(--k-font-display);text-transform:uppercase;color:var(--tan)}body.con #detail #dbody h3{font:500 19px/1.2 var(--k-font-display);text-transform:uppercase;margin:12px 0 3px}
 #con.npcp #cOther #drawerHead{display:none!important}
 
-/* the book and "page", two small lines in front of the number */
-body.con #con #cols .cEnt .cPg{display:flex;align-items:flex-end;justify-content:flex-end;gap:5px;white-space:nowrap}body.con #con #cols .cPg small{display:flex;flex-direction:column;align-items:flex-end;font:500 12px/12px var(--k-font-display);letter-spacing:.02em;text-transform:uppercase;color:#CFC4B9;padding-bottom:3px}body.con #con #cols .cPg small i{font-style:normal}body.con #con #cols .cEnt .cPg:empty{min-width:0}
+/* the page is the last segment of the rule's own bar, so the line runs from end to end */
+body.con #con #cols .cEnt>:is(.row,.thead){grid-template-columns:minmax(0,1fr) auto;gap:0 3px}
+body.con #con #cols .cEnt>:is(.row,.thead) .cPg{grid-row:1;grid-column:2;display:block;align-content:end;justify-self:stretch;align-self:stretch;min-width:84px;box-sizing:border-box;margin:0;padding:0 14px 6px 10px;background:var(--seg);color:#000!important;border-radius:0 16px 16px 0;font:500 16px/1.1 var(--k-font-display)!important;text-transform:uppercase;text-align:right;white-space:nowrap}
+body.con #con.npcp #cols .cEnt .cPg{min-width:82px}
+body.con #con #cols .cEnt .cPg span{color:#000!important;font:inherit;margin:0;float:none}
+body.con #con.npcp #cols .cEnt .cPg{min-width:72px;padding:0 11px 6px 8px;font-size:15px!important}body.con #con.npcp #cols .cEnt>.row b{padding-left:62px;padding-right:8px;font-size:17.5px!important}body.con #con.npcp #cols .cEnt>.row .cost.in{padding-left:8px;font-size:15px}
