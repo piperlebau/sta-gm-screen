@@ -361,7 +361,8 @@ History is in CHANGELOG.md. This list holds only what is open.
    "The scrolling of the original app" meant the Rules page: side by side columns, each scrolled by itself. Rules is laid out (`.page` in console.css): nothing under the columns, a bar
    that names and jumps to each topic, a rule opens beside them, and what waits shows in the foot by name. Columns show 396 px at 1280x670 (old page 398; the first mockup 200). Then she found it
    insufficiently themed, and the first answer not good enough: it is one frame now (`.rules` in console.css, `#cPB`, `cRules()`). On a page to read, both sides stand in the left list.
-   Scrolling through Tasks, Conflict, Starships and Gamemaster: 172.7 screenfuls in all, 171.3 in the old page. Next: NPCs, Notes.
+   Scrolling through Tasks, Conflict, Starships and Gamemaster: 172.7 screenfuls in all, 171.3 in the old page. NPCs and Notes stand on the same frame now (`cFrame()`; rose and peach): all four
+   pages are laid out and shown to her together. Seen side by side, the Scene page is the plainest: it came first and its middle still has small boxes. Next: her changes to the four, then step 2.
    **Seen on the Rules page, left for the detail step:** lists drop an ability's "When", so "Succeed at the task without rolling." stands alone; with a rule open, the Starships topic bar
    takes four lines; a column part way across shows cut off at the left; page numbers don't name their book; the species' "In Star Trek" line runs three facts together (LATER in clutter_test.py).
    **01-02, she asked whether the lead had drifted, and it had.** Rereading this file and DESIGN.md against the mockup found: the guide was hand-made in console.js, with no

@@ -237,10 +237,7 @@ function renderConsole() {
   // Rules, NPCs and Notes get the whole middle: nothing under them. What waits goes in the foot, by name, in place of the guide's line
   const page = view !== "scene" && !d;
   $("#con").classList.toggle("page", page);
-  const rules = page && view === "rules" && (section !== "npcs" || tokens.length > 0);
-  $("#con").classList.toggle("rules", rules);
-  if (rules && !$("#cPB")) $("#content").insertAdjacentHTML("afterbegin", '<div id="cPB" aria-hidden="true"><i></i><b></b></div>');
-  if ($("#cPB")) ($("#cPB").hidden = !rules), ($("#cPB b").textContent = tokens.length ? "Search" : stepsOn ? "Step by step" : secName[section] || "Rules");
+  cFrame(page);
   $("#cWait").hidden = !(page && cards.length);
   $("#cWait").innerHTML = page ? html`${cards.map(x => (x.dy ? html`<button type="button" class="dying" data-dy="${x.dy}">${x.title}: First Aid</button>` : html`<button type="button" data-towait="1">${x.title}</button>`))}` : "";
   $("#cSay").hidden = page && cards.length > 0;
@@ -302,6 +299,63 @@ function cTopics() {
     if (x.firstChild.textContent !== n) x.firstChild.textContent = n;
   });
 }
+// the frame of a page to read: an elbow whose side is the page's controls, and a large title. Rules' side is its sections, NPCs' its groups, Notes' which notes
+function cFrame(page) {
+  const k = !page ? "" : view === "notes" ? "notep" : view !== "rules" ? "" : section === "npcs" && !tokens.length ? "npcp" : "rules",
+    c = $("#con").classList;
+  c.toggle("fr", !!k);
+  ["rules", "npcp", "notep"].forEach(x => c.toggle(x, x === k));
+  if (!k) return;
+  const host = k === "notep" ? $("#notesView") : $("#content");
+  if (!host.querySelector(".cPB")) host.insertAdjacentHTML("afterbegin", '<div class="cPB" aria-hidden="true"><i></i><b></b></div><nav class="cRail"></nav>');
+  host.querySelector(".cPB b").textContent = k === "notep" ? "Notes" : k === "npcp" ? "NPCs" : tokens.length ? "Search" : stepsOn ? "Step by step" : secName[section] || "Rules";
+  const rail = host.querySelector(".cRail");
+  rail.hidden = k === "rules";
+  if (k === "notep") {
+    const w = con.notes || "";
+    c.toggle("flat", !!state.flatNotes);
+    rail.setAttribute("aria-label", "Which notes");
+    rail.innerHTML = html`${[["", "Both"], ["scene", "This scene"], ["all", "Campaign"]].map(([v, t]) => html`<button type="button" class="btn" data-nview="${v}" aria-current="${String(w === v)}">${t}</button>`)}<button type="button" class="btn lv" data-flat="1" aria-pressed="${String(!!state.flatNotes)}">Line up tables</button>`;
+    const cols = host.querySelectorAll(".notesCol");
+    cols[0].hidden = w === "all";
+    cols[1].hidden = w === "scene";
+    host.querySelector(".notesGrid").classList.toggle("one", !!w);
+    $("#noteSceneL").textContent = cur().name || "This scene";
+  }
+  if (k === "npcp") {
+    rail.setAttribute("aria-label", "Groups");
+    const g = cGroupsOf();
+    rail.innerHTML = html`${g.map((p, i) => html`<button type="button" class="btn" data-ngo="${String(i)}">${p.querySelector("h2").textContent.replace(/ \(.*\)$/, "").replace(/^Quickstart: /, "")}</button>`)}`;
+    cSpy();
+    const bar = $("#cols .npcBar .pbody"),
+      d = bar && bar.querySelector("details");
+    if (bar && !bar.querySelector(".cTypes")) {
+      // the kinds are picked most, so they stand in the bar; the other filters open under it
+      const t = document.createElement("div"),
+        m = document.createElement("button");
+      t.className = "cTypes";
+      bar.querySelectorAll('.frow [data-nf="type"]').forEach(x => t.append(x));
+      bar.querySelectorAll(".frow").forEach(x => x.querySelector(".chip") || x.remove());
+      m.type = "button";
+      m.className = "chip";
+      m.textContent = "More filters";
+      d.open = !!con.filters; // picking a kind shows who matches, not the whole panel of filters
+      m.setAttribute("aria-expanded", String(d.open));
+      m.onclick = () => ((d.open = con.filters = !d.open), m.setAttribute("aria-expanded", String(d.open)));
+      t.append(m, bar.querySelector("[data-nfbook]"));
+      bar.querySelector(".cardBtns").after(t);
+    }
+  }
+}
+const cGroupsOf = () => [...document.querySelectorAll("#cols > .panel:not(.npcBar)")];
+// the group in sight is the bright one
+function cSpy() {
+  const top = $("#cols").getBoundingClientRect().top + 130,
+    g = cGroupsOf();
+  let on = 0;
+  g.forEach((p, i) => p.getBoundingClientRect().top <= top && (on = i));
+  document.querySelectorAll("#content .cRail .btn").forEach((b, i) => b.setAttribute("aria-current", String(i === on)));
+}
 // a rules column as a console: each rule is a segment of the side bar with its page on it, beside the rule; a table's short cells are console readouts
 function cCells(t) {
   const rows = [...t.querySelectorAll("tbody tr")];
@@ -313,7 +367,7 @@ function cCells(t) {
   });
 }
 function cRules() {
-  document.querySelectorAll("#cols:not(.npcs) .pbody").forEach(b => {
+  document.querySelectorAll("#cols > .panel:not(.npcBar) .pbody").forEach(b => {
     if (b.dataset.con) return;
     b.dataset.con = "1";
     let ent = null;
@@ -332,7 +386,8 @@ function cRules() {
         }
         x.firstElementChild.insertAdjacentHTML("afterend", html`<span class="cPg">${e && e.page ? String(e.page) : ""}</span><span class="cCap"></span>`);
         const c = x.querySelector(".cost");
-        if (c && c.textContent.trim().length + x.querySelector("b").textContent.length <= 36) c.classList.add("in"); // a short cost stands at the other end of the bar
+        if (c && e && (e.npc || e.ship)) c.textContent = c.textContent.replace(/ NPC\b/, "");
+        if (c && ((e && e.section === "npcs" && c.textContent.trim().length <= 10) || c.textContent.trim().length + x.querySelector("b").textContent.length <= 36)) c.classList.add("in"); // a short cost stands at the other end of the bar
         ent.append(x);
       } else if (x.tagName === "TABLE" && ent) ent.append(x), cCells(x);
       else ent = null;
@@ -431,6 +486,7 @@ function conStart() {
       true
     )
   );
+  $("#cols").addEventListener("scroll", () => $("#con").classList.contains("npcp") && cSpy());
   new MutationObserver(cTopics).observe($("#colPos .colSeg"), {childList: true});
   // the reading pane: a guide's buttons work there too, and the middle makes room for it
   $("#detail").addEventListener("click", ev => ev.target.closest("[data-gid],[data-gact],[data-grule],[data-gn]") && conClick(ev));
@@ -529,6 +585,13 @@ function conClick(ev) {
   if (b.id === "cSay" || d.gclose) return (state.conGuide = !state.conGuide), (con.gid = ""), (con.gn = null), save(), cRedock();
   if (d.towait) return setView("scene"), (con.tray = true), cRedock();
   if (b.id === "cSay" && view !== "scene" && !$("#dlg").open) return cRead(cGuide().g.id), cRedock();
+  if (d.nview != null) return (con.notes = d.nview), renderConsole();
+  if (d.ngo) {
+    const p = cGroupsOf()[+d.ngo],
+      box = $("#cols"),
+      bar = box.querySelector(".npcBar");
+    return (box.scrollTop += p.getBoundingClientRect().top - box.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0)), cSpy();
+  }
   if (d.tray) return (con.tray = true), cRedock();
   if (d.gpage) return cRead(d.gpage), cRedock();
   if (d.gid === "*") return cRead("*"), cRedock();

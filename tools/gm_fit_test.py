@@ -51,6 +51,17 @@ async def main():
                 got = await pg.evaluate("i => { const c = $('#cols').getBoundingClientRect(), p = [...document.querySelectorAll('#cols > .panel')].filter(y => y.getClientRects().length)[i], r = p.getBoundingClientRect(); return [p.querySelector('h2').textContent === document.querySelectorAll('#colPos [data-seg]')[i].textContent, r.left >= c.left - 2 && r.right <= c.right + 2]; }", i)
                 if not all(got): bad.append("%s %d" % (sec, i + 1))
         print("  %d topic buttons" % n); check("every topic button shows its own column, whole", not bad, bad)
+        # NPCs: everyone is there, and every group button goes to its group. Notes: each side writes to its own notes, and a switch hides neither's words
+        r = await pg.evaluate("""() => { closeDetail(); section = 'npcs'; tokens = []; setView('rules'); showSteps(false); render(); const all = DATA.filter(x => x.section === 'npcs' && !x.hide).map(x => x.id), have = [...document.querySelectorAll('#cols [data-id]')].map(x => x.dataset.id); return [all.length, all.filter(x => !have.includes(x))]; }""")
+        await pg.wait_for_timeout(300); print("  %d NPCs and NPC ships" % r[0]); check("every NPC is on the NPCs page", r[0] > 0 and not r[1], r[1][:5]); bad = []
+        n = await pg.evaluate("document.querySelectorAll('#content .cRail .btn').length")
+        for i in range(n):
+            await pg.click('#content .cRail [data-ngo="%d"]' % i); await pg.wait_for_timeout(60)
+            if not await pg.evaluate("i => { const g = cGroupsOf()[i], r = g.querySelector('h2').getBoundingClientRect(), bar = document.querySelector('#cols .npcBar').getBoundingClientRect(), b = $('#cols').getBoundingClientRect(); return r.top >= bar.bottom - 2 && r.bottom <= b.bottom; }", i): bad.append(i + 1)
+        print("  %d group buttons" % n); check("every group button shows its group", n > 0 and not bad, bad)
+        await pg.click(".cTypes [data-nf=type][data-v=Major]"); await pg.wait_for_timeout(250); check("a kind in the bar filters the list", await pg.evaluate("[...document.querySelectorAll('#cols .cEnt .cost')].every(x => x.textContent.startsWith('Major')) && !document.querySelector('#cols .npcBar details').open && document.querySelectorAll('#cols .cEnt').length > 0")); await pg.click(".cTypes [data-nf=type][data-v=Major]")
+        await pg.evaluate("setView('notes')"); await pg.fill("#noteScene", "scene words"); await pg.fill("#noteAll", "campaign words"); await pg.click('[data-nview="all"]'); check("one kind of notes alone", not await pg.is_visible("#noteScene") and await pg.is_visible("#noteAll")); await pg.click('[data-nview=""]')
+        check("both notes are kept", await pg.evaluate("cur().notes === 'scene words' && state.notes === 'campaign words' && $('#noteScene').value === 'scene words'"))
         check("no page errors", not errs, errs[:3]); await b.close()
     finish("GMFIT")
 if __name__ == "__main__": asyncio.run(main())

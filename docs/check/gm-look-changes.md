@@ -16,6 +16,9 @@ fail, and they come down to the 34 names, which fall under the changes below. Re
 - Help's numbered steps inside a window: the guide.
 - Opposed stays in a roll; reputation, paying with Momentum first, who rolls and the rest are under More options.
 
+- Rules, NPCs and Notes: the other side stands in the left list. NPC groups are at the side; the five kinds are in the bar; the other filters open under More filters.
+- The step counts and pages in the Step by step list: on each guide.
+
 **Reworded**
 - "Notable NPC" on a row: "Notable". "Shields 18 of 18": the number, then "Shields". "turns 0 of 7": "7 of 7 turns left".
 - "any Injury defeats it" is on the minor NPC's card, not on the row. "Add a character": "Bring someone in". "2 need you": the cards themselves.
