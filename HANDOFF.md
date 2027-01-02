@@ -353,6 +353,10 @@ History is in CHANGELOG.md. This list holds only what is open.
    line when a window or a ship battle is on the stage. Text comes only from sheetdata.js (two notes reworded there, which named buttons of the old screen). While people talk it
    offers the ten guides. Known: opened over a window it covers about half of it; the task guide says "the player" when an NPC rolls; practice ("try") lines still name the old
    screen; the pinned guide and the practice scene aren't joined to it yet. "Start taking turns" is now "Start round 1", "Stop taking turns" is "End the rounds".
+   **01-02, she asked whether the lead had drifted, and it had.** Rereading this file and DESIGN.md against the mockup found: the guide was hand-made in console.js, with no
+   shared template and no kit parts (StepTrail exists); the guide opens on top of a window (rule 14); colored left edges (rule 1); the mockup was shown without running the
+   checklist or sending a removed, moved, added list; and the lead told her the app had no advice on running a session without looking (data/gm.json has 20 entries).
+   Proposed, not yet agreed: one guide template first, then layouts only place it. After a chat is condensed, reread section 1 of this file and all of DESIGN.md before working.
    Next (her yes 01-01; she doesn't mind relearning the layout): a mockup of the new look on the real GM screen, on its own branch: Scene page, a character's card,
    the roll window, an attack. Then build, a robot, the text, fresh reviews, then the phones the same way.
    Left: the small looks items, and her choices, one at a time: more actions on phones in a fight; which template next (weapons
