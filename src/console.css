@@ -126,7 +126,7 @@ body.con #cOther>*{min-height:0;height:100%;display:flex;flex-direction:column}
 body.con #cOther>[hidden]{display:none!important}
 #con #cOther button{color:var(--k-ink)}#con #cOther :is(.btn,.chip,.nav):not(.colSeg *){color:#000;background:var(--lav)}#con #cOther .btn.pri{background:var(--org)}#con #cOther [aria-selected=true],#con #cOther [aria-pressed=true]{background:var(--pale);color:#000}
 body.con #cOther .row,body.con #cOther .thead{text-transform:none!important;font-family:var(--k-font-body)!important}
-body.con #cOther .row:nth-child(even),body.con #cOther tbody tr:nth-child(even):not(:last-child) td{background:#221B17!important}
+body.con #cOther .npcs .row:nth-child(even){background:#221B17!important}
 body.con #cOther h2.strip{color:var(--org)}
 .cMenu{position:absolute;z-index:40;background:#000;border:3px solid var(--pale);padding:10px;display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:4px}.cMenu button{min-height:44px;background:var(--lav);padding:0 12px 6px;font-size:17px;display:flex;align-items:flex-end;justify-content:flex-end;text-align:right}.cMenu button.end{background:var(--org)}.cMenu h4{grid-column:1/-1;margin:4px 0 2px;font:500 18px/1.1 var(--k-font-display);text-transform:uppercase;color:var(--org)}
 #cTable{left:212px;bottom:60px}#cScene{left:212px;top:58px}
@@ -193,4 +193,41 @@ body.con #dlg .spRow .btn{background:var(--lav);color:#000;border:0;border-radiu
 #con #cOther #cols{padding-bottom:0;margin-bottom:0;gap:0 12px}#con #cOther :is(.row,.thead):hover{background:#3A2A22!important}
 body.con #con #content{gap:0!important}body.con #con #cols{margin:0!important;padding:0!important}
 body.con #con #cols :is(.row,.thead):hover,body.con #con #cols :is(.row,.thead).sel{background:#3A2A22!important}
-body.con #detail :is(tr,.stack tr):nth-child(even):not(:last-child) td,body.con #detail .stack tr:nth-child(even),body.con #detail tr:nth-child(even) td{background:#221B17!important}
+body.con #detail tr,body.con #detail tr td{background:none!important}
+
+/* ---- the rules as a console (the owner, 2027-01-01: "insufficiently themed"). From her reference pictures: an elbow at the head of each column, its title large;
+   the side bar cut into segments with real numbers on them, here each rule's page; readouts in the display letters; no striped web tables. Blue = read */
+body.con #cols:not(.npcs):not(.list)>.panel{position:relative}
+#con #cOther #cols:not(.npcs):not(.list) h2.strip{height:36px;margin:0 0 4px;padding:0;display:flex;align-items:flex-end;background:none;color:var(--blue);font:500 25px/30px var(--k-font-display);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;position:relative;justify-content:flex-end;gap:10px;overflow:hidden}
+#con #cOther #cols:not(.npcs):not(.list) h2.strip::before{content:"";flex:1 1 60px;min-width:60px;height:36px;order:0;background:radial-gradient(circle at 100% 100%,transparent 17.5px,var(--blue) 18px) 52px 18px/18px 18px no-repeat,linear-gradient(var(--blue),var(--blue)) 0 0/100% 18px no-repeat,linear-gradient(var(--blue),var(--blue)) 0 0/52px 100% no-repeat;border-radius:28px 0 0 0;background-color:transparent}
+#con #cOther #cols:not(.npcs):not(.list) h2.strip::after{content:"";flex:none;width:14px;height:18px;align-self:flex-start;background:var(--org);order:2}
+.cEnt{position:relative;padding:0 0 12px 64px;margin-bottom:4px;min-height:58px}
+body.con #con #cols .cEnt>:is(.row,.thead){position:static;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;padding:3px 0 0;border:0;background:none!important;text-align:left;min-height:0;font-family:var(--k-font-body)}
+body.con #con #cols .cEnt>.row b,body.con #con #cols .cEnt>.thead{font:500 20px/1.15 var(--k-font-display)!important;text-transform:uppercase!important;color:var(--org)!important;letter-spacing:.01em}
+body.con #con #cols .cEnt>.thead>span{display:none}body.con #con #cols .cEnt>.row .cost{font:500 16px/1.4 var(--k-font-display);text-transform:uppercase;color:var(--tan)}body.con #con #cols .cEnt>.row .sum{grid-column:1/-1;font-size:15px;line-height:1.4;color:#F3EDE4;text-transform:none;margin-top:2px}
+/* the segment of the side bar: part of the rule's own button */
+.cEnt>:is(.row,.thead)::before{content:attr(data-pg);position:absolute;left:0;top:0;bottom:0;width:52px;box-sizing:border-box;background:var(--seg,var(--blue));color:#000;font:500 17px/1 var(--k-font-display);display:flex;align-items:flex-start;justify-content:flex-end;padding:8px 8px 0}
+.cEnt:nth-child(4n+2){--seg:#6F8FD0}.cEnt:nth-child(4n+3){--seg:#B7CCF8}.cEnt:nth-child(4n+4){--seg:#8F9BE0}
+body.con #con #cols .cEnt:hover{--seg:var(--org)}body.con #con #cols .cEnt:has(>.sel){--seg:var(--pale)}body.con #con #cols .cEnt:hover>.row b,body.con #con #cols .cEnt:hover>.thead,body.con #con #cols .cEnt>.sel,body.con #con #cols .cEnt>.sel b{color:#fff!important}
+/* the last segment runs to the foot of the column */
+.pbody[data-con]{display:flex;flex-direction:column}.pbody[data-con]>.cEnt{flex:none}.pbody[data-con]>.cEnt:last-child{flex:1 0 auto}
+/* readouts */
+body.con :is(.cEnt,#dbody) table{border-collapse:separate;border-spacing:0 0;width:100%;margin-top:4px;background:none!important}
+body.con :is(.cEnt,#dbody) table :is(td,th){background:none!important;border:0;vertical-align:baseline;padding:4px 12px 4px 0!important}
+body.con :is(.cEnt,#dbody) table th{font:400 14px/1.2 var(--k-font-display);text-transform:uppercase;color:var(--tan);text-align:left;padding-bottom:1px!important}
+body.con :is(.cEnt,#dbody) table td{font-size:15px;line-height:1.35;color:#F3EDE4;border-top:1px solid #27221F}
+body.con :is(.cEnt,#dbody) table .cKeyC{font:500 17px/1.2 var(--k-font-display);text-transform:uppercase;color:var(--pch)}
+body.con :is(.cEnt,#dbody) table .cNumC{font:500 24px/1.05 var(--k-font-display);color:var(--blue);white-space:nowrap}
+/* the topic bar, a little taller now it carries the frame's foot */
+#con #cOther .colSeg .on i{background:var(--blue)}
+/* step by step: the same side bar, with the step's number on it */
+#con #cOther .sheetList .sheetBtn:first-child{border-radius:20px 0 0 0}#con #cOther .sheetList .sheetBtn:last-child{border-radius:0 0 0 20px}
+#con #cOther .sheet h2.fbar{height:34px;background:none;border:0;padding:0;margin:0 0 4px;display:flex;align-items:center;gap:10px;color:var(--blue);font:500 25px/30px var(--k-font-display);text-transform:uppercase;flex-direction:row-reverse}#con #cOther .sheet h2.fbar::after,#con #cOther .sheet h2.fbar::before{content:none}#con #cOther .sheet h2.fbar::after{content:"";flex:1;height:18px;align-self:flex-start;background:var(--blue);border-radius:18px 0 0 0;margin:0}
+#con #cOther .steps{display:flex;flex-direction:column;gap:4px;padding:0;margin:0}#con #cOther .steps li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:0 12px;border:0;padding:0;margin:0;--seg:var(--blue)}#con #cOther .steps li:nth-child(4n+2){--seg:#6F8FD0}#con #cOther .steps li:nth-child(4n+3){--seg:#B7CCF8}#con #cOther .steps li:nth-child(4n+4){--seg:#8F9BE0}
+#con #cOther .steps .num{width:52px;height:auto;min-height:44px;align-self:stretch;border-radius:0;border:0;margin:0;background:var(--seg);color:#000;font:500 25px/1 var(--k-font-display);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 9px 6px;box-sizing:border-box}#con #cOther .steps li>div{padding:2px 0 10px}#con #cOther .steps li>div>p:first-child{margin:0;font-size:16px;font-weight:600;color:#fff}#con #cOther .steps .note{font-size:15px;line-height:1.38;color:var(--ink2);margin:2px 0 0}
+/* the reading pane: the same elbow and bar */
+body.con #detail{background:#000!important}body.con #detail #dhead{border:0!important;padding:0 0 0 14px!important;min-height:44px;align-items:flex-start;position:relative}body.con #detail #dhead::before{content:"";position:absolute;left:0;top:0;right:56px;height:14px;background:var(--blue);border-radius:26px 0 0 0}body.con #detail #dhead h2{font-size:24px;line-height:1.1;padding:20px 0 6px 12px;text-align:left;text-transform:uppercase}body.con #detail::after{content:"";position:absolute;left:0;top:13px;bottom:0;width:14px;background:linear-gradient(var(--blue) 0 36%,#000 36% calc(36% + 4px),#6F8FD0 calc(36% + 4px) 70%,#000 70% calc(70% + 4px),#B7CCF8 calc(70% + 4px))}body.con #detail #dbody{padding-left:26px}body.con #detail #dfoot{margin-left:26px;border:0}
+
+body.con #con #cols:not(.npcs):not(.list) .pbody{flex:1 1 0;min-height:0}body.con #con #cols:not(.npcs):not(.list)>.panel{display:flex;flex-direction:column}
+body.con :is(.cEnt,#dbody) table :is(td,th){vertical-align:top!important}body.con :is(.cEnt,#dbody) table td>span{display:inline;padding:0}body.con :is(.cEnt,#dbody) table .cNumC{line-height:21px;padding-top:3px!important}body.con :is(.cEnt,#dbody) table tr{background:none!important}
+#con #cOther #cols.list h2.strip{height:34px;margin:0 0 4px;background:none;color:var(--blue);font:500 25px/30px var(--k-font-display)}#con #cOther #cols.list>.panel{width:100%}

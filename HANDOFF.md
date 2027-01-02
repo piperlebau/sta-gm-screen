@@ -359,7 +359,8 @@ History is in CHANGELOG.md. This list holds only what is open.
    **01-02, the order, agreed with her** after she said the work felt out of order: (1) lay out every main page roughly (Scene, Rules, NPCs, Notes) and show them together;
    (2) settle how the guide fits across them, pinning included (the mockup dropped it: a picked guide must stay until unpinned); (3) the detail, window by window; (4) the committee.
    "The scrolling of the original app" meant the Rules page: side by side columns, each scrolled by itself. Rules is laid out (`.page` in console.css): nothing under the columns, a bar
-   that names and jumps to each topic, a rule opens beside them, and what waits shows in the foot by name. Columns show 396 px at 1280x670 (old page 398; the first mockup 200). Next: NPCs, Notes.
+   that names and jumps to each topic, a rule opens beside them, and what waits shows in the foot by name. Columns show 396 px at 1280x670 (old page 398; the first mockup 200). Then she found it
+   insufficiently themed: columns are consoles now (`cRules()`, `cCells()` in console.js), and show 384 px. NPCs and Notes need the same treatment. Next: NPCs, Notes.
    **01-02, she asked whether the lead had drifted, and it had.** Rereading this file and DESIGN.md against the mockup found: the guide was hand-made in console.js, with no
    shared template and no kit parts (StepTrail exists); the guide opens on top of a window (rule 14); colored left edges (rule 1); the mockup was shown without running the
    checklist or sending a removed, moved, added list; and the lead told her the app had no advice on running a session without looking (data/gm.json has 20 entries).

@@ -297,6 +297,34 @@ function cTopics() {
     if (x.firstChild.textContent !== t) x.firstChild.textContent = t;
   });
 }
+// a rules column as a console: each rule is a segment of the side bar with its page on it, beside the rule; a table's short cells are console readouts
+function cCells(t) {
+  const rows = [...t.querySelectorAll("tbody tr")];
+  (rows[0] ? [...rows[0].children] : []).forEach((_, i) => {
+    const cells = rows.map(r => r.children[i]).filter(Boolean),
+      tx = cells.map(x => x.textContent.trim()),
+      short = i === 0 && Math.max(...tx.map(x => x.length)) <= 26;
+    cells.forEach((x, j) => x.classList.add(/^[+−-]?\d[\d\u2011–+-]*$/.test(tx[j]) ? "cNumC" : short ? "cKeyC" : "cTxt"));
+  });
+}
+function cRules() {
+  document.querySelectorAll("#cols:not(.npcs) .pbody").forEach(b => {
+    if (b.dataset.con) return;
+    b.dataset.con = "1";
+    let ent = null;
+    for (const x of [...b.children]) {
+      if (x.matches(".row[data-id],.thead[data-id]")) {
+        const e = byId[x.dataset.id];
+        ent = document.createElement("div");
+        ent.className = "cEnt";
+        x.before(ent);
+        x.dataset.pg = e && e.page ? e.page : "";
+        ent.append(x);
+      } else if (x.tagName === "TABLE" && ent) ent.append(x), cCells(x);
+      else ent = null;
+    }
+  });
+}
 function cRedock() {
   renderConsole();
   if ($("#dlg").open) conDock();
@@ -378,6 +406,8 @@ function conStart() {
   new MutationObserver(cTopics).observe($("#colPos .colSeg"), {childList: true});
   // the reading pane: a guide's buttons work there too, and the middle makes room for it
   $("#detail").addEventListener("click", ev => ev.target.closest("[data-gid],[data-gact],[data-grule],[data-gn]") && conClick(ev));
+  new MutationObserver(cRules).observe($("#cols"), {childList: true});
+  new MutationObserver(() => $("#dbody").querySelectorAll("table").forEach(t => t.dataset.con || ((t.dataset.con = "1"), cCells(t)))).observe($("#dbody"), {childList: true});
   // opening a rule narrows the columns: the one it came from stays in sight
   new MutationObserver(() => {
     cRedock();

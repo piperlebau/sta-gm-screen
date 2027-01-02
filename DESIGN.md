@@ -193,6 +193,9 @@ lead writes this way by default, so look for each of these on purpose. Before an
   frame; broken bars between frames; every control a solid colour. Calm comes from plain sentences under the blocks and one meaning for each
   colour (listed at the top of src/builder.html), not from taking the blocks away.
 - **LCARS as a border.** A frame around a web form isn't LCARS. Solid blocks, real numbers in the frame, black between.
+  Again on 2027-01-01: the GM mockup's Rules page had the frame and a striped web table inside it ("insufficiently themed"). What fixed it, from her reference
+  pictures: an elbow and a large title on every column, the side bar cut into segments that carry real numbers (each rule's page), table labels and figures in the
+  display letters, no stripes. Look inside the frame, not only at it, on every page.
 - **Hiding what matters.** A card that describes a choice but not what it gives.
 
 **Examples** (values, pastimes, anything a player writes): only from a book, labelled "Examples from Core p. 96", plain lines and not
