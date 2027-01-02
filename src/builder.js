@@ -978,7 +978,7 @@ function talRow(scope, t, chosen, r, need, focuses) {
   }${on ? raw(talChoiceHtml(scope, t.name, focuses)) : ""}</div>${talCopies(scope, t, chosen, need, focuses)}`;
 }
 // a talent that no longer fits stays in sight, with the reason, until it's unticked
-const misfitRows = (scope, r) => list(r.misfits).map(x => html`<div class="tal got" data-unfit="1"><label><input type="checkbox" ${raw(scope === "fin" ? "data-tal" : "data-atal")}="${x.n}" checked><span class="ab abPick"><span class="abH"><span class="abN">${shortTal(x.n)}</span></span><span class="alert">${x.why} Untick it, or go back and change that.</span></span></label></div>`);
+const misfitRows = (scope, r) => list(r.misfits).map(x => html`<div class="tal got" data-unfit="1"><label><input type="checkbox" ${raw(scope === "fin" ? "data-tal" : "data-atal")}="${x.n}" checked><span class="ab abPick"><span class="abH"><span class="abN">${shortTal(x.n)}</span></span><span class="alert">${x.why} Untick it, or change your earlier steps.</span></span></label></div>`);
 const flawBox = (scope, r, chosen) => (r.species && r.species.name === "Human Augment" && augmentsExtra(r, chosen) > 1 ? txt(scope + ".flaw", "Your flaw", (d[scope] || {}).flaw, "", "Two extra Augment talents come with a trait for a severe flaw or problem, such as Heightened Aggression (Species p. 55).") : "");
 function talentList(r) {
   const chosen = d.fin.talents || [],
