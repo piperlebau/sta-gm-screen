@@ -15,6 +15,9 @@ LOOK = r"""() => { document.querySelectorAll('details').forEach(d => (d.open = t
   const all = s => [d, ...more].flatMap(x => [...x.querySelectorAll(s)]);
   const B = u(all('button, a[href], summary').filter(vis).map(b => T(b.matches('.row') && b.querySelector('b') ? b.querySelector('b').innerText : b.innerText) || b.getAttribute('aria-label'))), F = u(all('input, select, textarea').filter(e => vis(e) || (e.tagName === 'SELECT' && !e.closest('[hidden]'))).map(name));
   return {b: B, f: F, t: [d, ...more].map(x => T(x.innerText)).join(' ') + ' ' + F.join(' ') + ' ' + all('button[aria-label]').map(b => b.getAttribute('aria-label')).join(' ')}; }"""
+# words that stick out of their button (2027-01-01: Ask to roll with a ship, and a long rank on the Scene page, were cut off or printed over each other)
+SPILL = r"""() => { const out = []; document.querySelectorAll('.k-tile, .fPick, .cardBtns .btn, .trkBtns .btn, #rail .nav').forEach(t => { if (!t.getClientRects().length || !t.checkVisibility({opacityProperty: true, visibilityProperty: true})) return; const r = t.getBoundingClientRect();
+  const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); for (const q of g.getClientRects()) if (q.width > 1 && (q.left < r.left - 1 || q.right > r.right + 1)) { out.push(t.textContent.trim().slice(0, 40)); return; } } }); return [...new Set(out)]; }"""
 words = lambda s: set(re.findall(r"[a-z0-9+']+", s.lower()))
 # what changes by itself from one run to the next isn't part of the list
 SKIP = re.compile(r"^[\d\s−+×›‹]*$")
@@ -25,7 +28,9 @@ async def main():
     async with async_playwright() as p:
         b = await launch(p); pg, errs = await G.start(b, page)
         for name, js in G.TOUR:
-            try: await G.go(pg, js); opened[name] = await pg.evaluate(LOOK)
+            try:
+                await G.go(pg, js); opened[name] = await pg.evaluate(LOOK); spill = await pg.evaluate(SPILL)
+                if spill and not rec: check(name + ": words stay inside their buttons", False, spill[:4])
             except Exception as e: check(name + " opens", False, str(e).split("\n")[0][:160])
         check("no page errors", not errs, errs[:3])
         await b.close()

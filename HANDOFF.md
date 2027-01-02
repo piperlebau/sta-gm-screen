@@ -338,6 +338,10 @@ History is in CHANGELOG.md. This list holds only what is open.
    **01-01: every one of those findings checked again** (docs/check/review-1231/recheck-0101.md: fixed, open or partly, and how each was checked).
    Three marked fixed weren't. Say "fixed" only after using the thing. New: tools/gm_tour.py opens all 84 GM views and windows in a sample game and takes
    pictures; docs/rules/gm-windows.json is the GM screen's checklist and gm-inventory.json every button and field (tools/gm_checklist_test.py, in the quick tests).
+   **01-01, the committee on the GM screen before the redesign** (docs/check/committee-0101, two rounds each; gm-windows.json `_committee` lists what they need and where).
+   Main points: give the middle a face for talking (notes, traits, cast) and one for a fight; looking at someone must not give them the turn; one tray for everything
+   from phones; numbers on the card; attacks inside the card; send to phone from Stations; the creator's look, three columns. The GM called unwrapped notes a fault, but
+   she asked for that on 12-15 (ASCII tables): ask her. The phones come after; leave room for what they will send.
    Next (her yes 01-01; she doesn't mind relearning the layout): a mockup of the new look on the real GM screen, on its own branch: Scene page, a character's card,
    the roll window, an attack. Then build, a robot, the text, fresh reviews, then the phones the same way.
    Left: the small looks items, and her choices, one at a time: more actions on phones in a fight; which template next (weapons

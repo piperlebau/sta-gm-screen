@@ -317,6 +317,7 @@ onDlg("so", async b => {
     T = g.tgt ? charById(g.tgt) : null;
   if (k === "agree") {
     addLog((T ? T.name : "They") + " agree to " + c.name + "'s request" + (g.text ? ': "' + g.text + '"' : "") + ". No roll (p. 279).", sc.id);
+    soSettle(g, c, (T ? T.name + " agrees." : "they agree."));
     save();
     return closeDlg();
   }
@@ -417,6 +418,12 @@ function soPayDice(who, n, thr) {
 }
 // the most the asker's side can put into the cost: what they won by, and the pool (or Threat)
 const soMomMax = (c, short) => Math.min(12, Math.max(0, short) + (soSide(c) === "crew" ? state.momentum : state.threat));
+// a request is settled: a player's leaves To handle, and the player who asked hears the answer on their phone
+function soSettle(g, c, answer) {
+  if (g.srq) state.socReqs = list(state.socReqs).filter(x => x.id !== g.srq);
+  renderIncoming();
+  notifyChar(c, "Your request" + (g.text ? " (\u201c" + g.text + "\u201d)" : "") + ": " + answer);
+}
 function soApply() {
   const g = dlg.so,
     c = charById(g.id),
@@ -465,6 +472,7 @@ function soApply() {
     } else return;
   }
   addLog(line, sc.id);
+  soSettle(g, c, won || g.pick !== "comply" ? name + (T ? " refuses." : " refuse.") : name + (T ? " gives in." : " give in."));
   soPickDone(g);
   dlg.so = null;
   closeDlg();
@@ -817,15 +825,19 @@ function socReqItems() {
 function socReqAct(id, v) {
   const x = list(state.socReqs).find(y => y.id === id);
   if (!x) return;
-  state.socReqs = state.socReqs.filter(y => y !== x);
-  save();
-  renderIncoming();
   const c = charById(x.charId);
-  if (v !== "go" || !c) return;
+  // opened, it stays in To handle until it has an answer: Cancel used to lose it (2027-01-01)
+  if (v !== "go" || !c) {
+    state.socReqs = state.socReqs.filter(y => y !== x);
+    save();
+    return renderIncoming();
+  }
   socialDlg(c, x.tgt);
   const g = dlg.so,
     T = x.tgt ? charById(x.tgt) : null;
-  Object.assign(g, {text: x.text, aSucc: x.succ, aHow: "On their phone", pre: true});
-  addLog(c.name + " makes a request" + (T ? " of " + T.name : "") + (x.text ? ': "' + x.text + '"' : "") + ". Rolled on their phone: " + x.succ + (x.succ === 1 ? " success." : " successes."), cur().id);
+  Object.assign(g, {text: x.text, aSucc: x.succ, aHow: "On their phone", pre: true, srq: id});
+  if (!x.said) addLog(c.name + " makes a request" + (T ? " of " + T.name : "") + (x.text ? ': "' + x.text + '"' : "") + ". Rolled on their phone: " + x.succ + (x.succ === 1 ? " success." : " successes."), cur().id);
+  x.said = true;
+  save();
   soDraw();
 }

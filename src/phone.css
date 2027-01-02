@@ -188,6 +188,8 @@ html:has(body.player #dlg[open]){overflow:hidden}
 body.player #dlgBody{overscroll-behavior:contain;max-height:calc(100dvh - 120px)}
 /* a hit that hasn't gone to the GM: its button is the only main one */
 body.player #dlgBody.hitDue .rBar .btn:not(#dlgCancel),body.player #dlgBody.hitDue .rReadBox{display:none}
+/* Send the hit stays in sight above Close, however long the spends are (2027-01-01) */
+body.player #dlgBody.hitDue .atkBox .trkBtns:has(> [data-r=hit],> [data-r=shotsend]){position:sticky;bottom:66px;z-index:3;background:#000;padding:8px 0}
 #pWarn{margin:8px 0 0}
 
 /* Player Reference, My character: its form, drawn like the windows' fields */

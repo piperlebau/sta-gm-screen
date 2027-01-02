@@ -346,6 +346,7 @@ addEventListener("keydown", ev => {
   if (ev.key !== "Escape" || !docked() || !$("#dlg").open || dlg.keep || ev.defaultPrevented) return;
   if ($("#detail") && $("#detail").classList.contains("open")) return;
   ev.preventDefault();
+  if (typeof rollLeave === "function" && !rollLeave()) return; // like Close: a hit or Momentum not dealt with is said first
   closeDlg();
 });
 // whichever opened last is on top: the panel over a rule drawer or the rulebook, or a rule or page opened from the panel over it

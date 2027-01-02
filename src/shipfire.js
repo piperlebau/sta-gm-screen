@@ -773,7 +773,7 @@ function shipBoxCalc() {
           ? x.keep + " Momentum left over will be " + (gm ? "added to Threat" : "saved to the pool") + " when you apply."
           : "Nothing left over.") +
         (x.left > x.keep ? " Unused bonus Momentum is lost." : "");
-  $('[data-r="shiphit"]').disabled = x.left < 0;
+  document.querySelectorAll('[data-r="shiphit"]').forEach(b => (b.disabled = x.left < 0));
 }
 $("#dlgBody").addEventListener("input", ev => {
   if (ev.target.closest(".shipBox")) shipBoxCalc();
@@ -878,6 +878,7 @@ onDlg(["r=shiphit", "r=shipback"], b => {
   save();
   pools();
   renderRoster();
+  renderIncoming();
   if (dlg.shot.redraw) dlg.shot.redraw();
 });
 function shipNotify(ship, out) {
@@ -920,6 +921,15 @@ function openShotDlg(sid) {
     null
   );
   $("#dlgCancel").textContent = "Close";
+  // Apply goes to the foot of the window, with Close, so it is always in sight (2027-01-01)
+  const row = $("#dlgBody .shipBox > .trkBtns"),
+    foot = $("#dlgForm > .trkBtns");
+  if (row && docked()) {
+    $("#dlgBody").append(row);
+    row.classList.add("k-foot");
+    row.append($("#dlgCancel"));
+    foot.hidden = true;
+  }
   if (sp) {
     const set = (id, v) => {
       const el = $("#" + id);
@@ -952,6 +962,7 @@ function playerShot(a, c) {
   save();
   pools();
   renderRoster();
+  renderIncoming();
 }
 function spendLine(sp, f) {
   const names = sp.area.map(id => (charById(id) || {}).name).filter(Boolean);
@@ -984,6 +995,7 @@ function playerShotSpend(a, c) {
   addLog(c.name + " chose how to spend the Momentum on the hit: " + spendLine(p.spend, p.shot) + ".", c.sceneId);
   save();
   renderRoster();
+  renderIncoming();
 }
 function playerOpp(a, c) {
   const n = clamp(parseInt(a.total, 10) || 0, 0, 20);

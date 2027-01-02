@@ -84,7 +84,7 @@ function openRoll(c) {
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
       <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20"><div id="rSqW" hidden><label for="rSqDice">The squad's assist dice, one per member</label><input id="rSqDice" type="text" inputmode="numeric" placeholder="7 12"></div>${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}<div id="rSuiteW" hidden>${field("rADie3", "Ship's second die (Advanced Sensor Suites)", 0, 0, 20)}</div></div></div><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b><span id="rRoA" class="rRoW" hidden></span><span id="rRoD" class="rRoW" hidden></span>
       <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><p id="rBoxSay" class="rBoxSay" hidden></p><div id="rBoxes" class="rBoxes" hidden></div><div class="trkBtns k-foot">
-      <button type="button" class="btn pri" data-r="applyhit" id="rApply" hidden>Apply the hit</button><button type="button" class="btn pri" data-r="done" id="rDone" hidden>Done</button><button type="button" class="btn pri" data-r="reroll" id="rRR" hidden>Re-roll</button>
+      <button type="button" class="btn pri" data-r="applyhit" id="rApply" hidden>Apply the hit</button><button type="button" class="btn pri" data-r="shiphit" id="rHitS" hidden>Apply the hit</button><button type="button" class="btn pri" data-r="done" id="rDone" hidden>Done</button><button type="button" class="btn pri" data-r="reroll" id="rRR" hidden>Re-roll</button>
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="lnk rModeL" data-r="mode" id="rModeL"></button>
       <button type="button" class="btn pri" data-r="again" id="rAgain" hidden>Roll again</button>
       <button type="button" class="btn" data-r="edit" id="rEdit" hidden>Change setup</button>
@@ -660,6 +660,7 @@ function rollInput(ev) {
   $("#rDone").hidden = !plainR || rrOn;
   // an attack that hit: applying it is the foot's main button (mockup G2)
   $("#rApply").hidden = !roll.applied || rrOn || !$("#rResult .atkHit"); // a hit only: an opposed miss has its own box
+  shipFoot();
   if (plainR) $("#rDone").textContent = momLeft(rs.side, gLeft(spendOf(roll.spend || {}))).done;
   // a second attack this turn is a second major action (Core p. 289): Attack again is there, but not the main button
   $("#rAgain").classList.toggle("pri", !plainR && !roll.attack);
@@ -860,6 +861,17 @@ function momLeft(side, left) {
     text: left ? left + " left: the pool goes from " + state.momentum + " to " + (state.momentum + put) + " of 6." + (lost ? " " + lost + " lost: the pool is full." : "") : "None left to save.",
     done: left ? "Done: " + put + " to the pool" + (lost ? ", " + lost + " lost" : "") : "Done"
   };
+}
+// a ship's hit: its button sits at the foot of the window, in sight, not under the spends (2027-01-01); gone once applied
+function shipFoot() {
+  const f = $("#rHitS"),
+    b = $('#rResult .shipBox [data-r="shiphit"]');
+  if (!f) return;
+  f.hidden = !roll || !roll.applied || !!roll.rr || !b;
+  if (!b) return;
+  f.textContent = b.textContent;
+  f.disabled = b.disabled;
+  b.parentNode.hidden = true;
 }
 function rollShow() {
   const s = roll.setup,
@@ -1088,6 +1100,7 @@ function rollShow() {
   $("#rResult").innerHTML = h;
   if (roll.attack) attackCalc();
   if (roll.ship) shipBoxCalc();
+  shipFoot();
 }
 // the awards this result can use (awards.js awardAfter)
 function rollAwards(ok, comps) {
@@ -1663,6 +1676,17 @@ onDlg("r", b => {
 });
 // leaving a roll with Momentum that Done would save: the first Close says so, the second lets it go (as on the phones)
 function rollLeave() {
+  // a hit nobody has taken yet: the first Close says so, the second drops it
+  if ($("#dlg").open && $("#rApply") && roll && !roll.hitWarned && (!$("#rApply").hidden || !$("#rHitS").hidden)) {
+    roll.hitWarned = true;
+    const n = $("#rNote");
+    if (n) {
+      n.className = "alert";
+      n.textContent = "The hit isn't applied yet. Press " + ($("#rApply").hidden ? $("#rHitS") : $("#rApply")).textContent + ", or Close again to drop it.";
+      n.scrollIntoView({block: "nearest"});
+      return false;
+    }
+  }
   if (!$("#dlg").open || !$("#rResult") || !roll || roll.bankDone || roll.leftWarned || !$("#rDone") || $("#rDone").hidden) return true;
   const m = momLeft(roll.setup && roll.setup.side, gLeft(spendOf(roll.spend || {})));
   if (!m.put) return true;
