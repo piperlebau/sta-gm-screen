@@ -79,6 +79,7 @@ body:not(.player) #cols.list{flex-direction:column;overflow:hidden}body:not(.pla
 .row:nth-of-type(even){background:var(--band)}
 .row:hover,.row.sel{background:#2E3C62}
 .row b{font-weight:600}
+.row .sum.facts,.facts{display:grid;gap:5px}.fact{display:grid;grid-template-columns:96px minmax(0,1fr);gap:2px 10px}.fact>i{font-style:normal;color:var(--k-ink-muted,var(--dim))}.fact .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:1px 12px}.fact .fg>span{display:flex;justify-content:space-between}.fact em{font-style:normal;font-weight:700;color:var(--ink)}
 .row .cost{color:var(--apricot);font-weight:500;text-align:right;overflow-wrap:anywhere}.row .sum:empty{display:none}
 .row .sum{grid-column:1/-1;color:var(--dim);font-size:14px}
 .row .where{grid-column:1/-1;color:var(--sky);font-size:13px}
@@ -1279,10 +1280,16 @@ function fitTables(){
   const ro = new ResizeObserver(() => later()); ro.observe($("#dbody"));
 }
 const rowHits = e => tokens.length ? tableNames(e).concat((e.sab || []).map(n => n + " (species ability)")).filter(n => tokens.every(t => n.toLowerCase().includes(t))) : [];
+// labelled lines and numbers in place of a paragraph (the owner, 2027-01-01: the spaceframes were "a mess"). f: [[label, text or {name: number}]]
+function factsHtml(f){
+  return f.map(([l, v]) => '<span class="fact"><i>'+esc(l)+'</i>'+(typeof v === "string" ? '<span>'+hl(v)+'</span>' : '<span class="fg">'+Object.entries(v).map(([k, n]) => '<span>'+esc(k)+' <em>'+esc(n)+'</em></span>').join("")+'</span>')+'</span>').join("");
+}
+// a talent with several choices names them in a list; opened, it gives each one in full
+const choiceSum = (e, t) => { const m = (e.ab && e.ab.more) || []; if(!m.length || !m.every(x => /^[^:]{2,48}:/.test(x)) || !t.includes(m[0])) return t; return t.slice(0, t.indexOf(m[0])) + m.map(x => x.split(/ \(|:/)[0]).join(", ") + "."; };
 function rowHtml(e, showWhere){
   return '<button class="row" data-id="'+esc(e.id)+'"><b>'+hl(e.title)+'</b>' +
     (e.cost ? '<span class="cost">'+hl(e.cost)+'</span>' : '<span></span>') +
-    '<span class="sum">'+hl(e.ab ? e.summary.replace(/^(When: .*? )?Effect: (.*?)( Cost: .*| Note: .*)?$/, "$2") : e.summary)+'</span>' +
+    (e.facts ? '<span class="sum facts">'+factsHtml(e.facts)+'</span>' : '<span class="sum">'+hl(choiceSum(e, e.ab ? e.summary.replace(/^(When: .*? )?Effect: (.*?)( Cost: .*| Note: .*)?$/, "$2") : e.summary))+'</span>') +
     (showWhere && rowHits(e).length ? '<span class="sum">In it: '+hl(rowHits(e).slice(0, 8).join(", "))+'.</span>' : '') +
     (showWhere ? '<span class="where">'+esc(secName[e.section]||e.section)+', '+esc(e.group)+', '+esc(pageOf(e))+'</span>' : '') + '</button>';
 }
@@ -1483,7 +1490,7 @@ function openDetail(id){
   $("#dtitle").textContent = e.title;
   $("#dbody").innerHTML = '<p class="meta">'+esc(secName[e.section]||"")+', '+esc(e.group)+(e.cost?' <strong>'+esc(e.cost)+'</strong>':'')+'</p>' +
     // the summary comes first: the explanation goes on from it, it doesn't repeat it
-    (e.ab && typeof abilityHtml === "function" ? String(abilityHtml(Object.assign({name: e.title, page: e.page, book: e.book, from: e.from, effect: e.summary}, e.ab), null, true)) : '<p'+(e.explain ? ' class="lead"' : '')+'>'+hl(e.summary)+'</p>') + (e.explain ? e.explain.split("\n").map(x => '<p>'+hl(x)+'</p>').join("") : "") +
+    (e.ab && typeof abilityHtml === "function" ? String(abilityHtml(Object.assign({name: e.title, page: e.page, book: e.book, from: e.from, effect: e.summary}, e.ab), null, true)) : e.facts ? '<div class="facts">'+factsHtml(e.facts)+'</div>'+(e.about||[]).map(x => '<p>'+hl(x)+'</p>').join("") : '<p'+(e.explain ? ' class="lead"' : '')+'>'+hl(e.summary)+'</p>') + (e.explain ? e.explain.split("\n").map(x => '<p>'+hl(x)+'</p>').join("") : "") +
     ((e.steps||[]).length ? '<h3>How it runs</h3><ol>'+e.steps.map(d => '<li>'+hl(d)+'</li>').join("")+'</ol>' : '') +
     tableHtml(e.table) +
     speciesAbilities(e) + ((e.details||[]).length ? (e.explain ? '<h3>Also</h3>' : '') + '<ul>'+e.details.filter(d => !(e.section === "species" && (/^Talent, /.test(d) || (e.ability && e.ability.name && d.startsWith(e.ability.name + ": "))))).map(d => '<li>'+hl(d)+'</li>').join("")+'</ul>' : '') +

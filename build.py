@@ -120,6 +120,10 @@ for i in range(0, len(sb), 12):
     for s in chunk: data.append(species_entry(s, "Sourcebook: " + chunk[0]["name"] + " to " + chunk[-1]["name"], "species"))
 for t in opt("talents.json"):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Species talents" if (t.get("category") or "").lower().startswith("species") else (t.get("category") or "General"), "title": t["name"], "cost": t.get("requirement") or "", "summary": t.get("text") or "", "page": t.get("page") or 0, "keywords": ["talent"], "ab": ab_of(t, abil.cat_label(t.get("category"))), **({"book": t["book"]} if t.get("book") else {})})
+# a talent's list line leaves out "or gamemaster's permission": the GM can always allow one (the owner, 2027-01-01). The full wording stays in "req", which the rules read
+def req_split(e):
+    c = e.get("cost") or ""; s = re.sub(r"(,| )\s*or gamemaster's permission", "", c, flags=re.I)
+    if s != c: e["req"] = c; e["cost"] = s
 ids = set()
 for e in data:
     while e["id"] in ids: e["id"] += "-x"
@@ -135,11 +139,13 @@ _sf = opt("spaceframes.json") or {}
 _cap = lambda k: k[:1].upper() + k[1:]
 for f in _sf.get("frames") or []:
     w = ", ".join((x["name"] + (" (Strength " + str(x["strength"]) + ")" if x.get("strength") else "") if x.get("name") else None) or (x["t"] + " " + x["m"] if x["kind"] == "energy" else x["t"] + " Torpedoes" if x["kind"] == "torpedo" else "Tractor Beam (Strength " + str(x["strength"]) + ")") for x in f["weapons"])
-    data.append({"id": "sf-" + f["id"], "section": "starships", "group": "Spaceframes", "title": f["name"] + " class", "cost": "Launched " + str(f["year"]) + ", Scale " + str(f["scale"]),
+    # facts: labelled lines and numbers, drawn by factsHtml (template.html) in place of the summary, which stays for the search
+    facts = [["Systems", {_cap(k): str(v) for k, v in f["systems"].items()}], ["Departments", {_cap(k): "+" + str(v) for k, v in f["depts"].items()}], ["Weapons", w]] + [[l, ", ".join(f[k])] for l, k in (("Talents", "talents"), ("Special rules", "special"), ("Mission profiles", "profiles")) if f.get(k)]
+    data.append({"id": "sf-" + f["id"], "section": "starships", "facts": facts, "about": [x for x in (f.get("about"), f.get("look"), f.get("yearNote")) if x], "group": "Spaceframes", "title": f["name"] + " class", "cost": "Launched " + str(f["year"]) + ", Scale " + str(f["scale"]),
                  "summary": "Systems: " + ", ".join(_cap(k) + " " + str(v) for k, v in f["systems"].items()) + ". Departments: " + ", ".join("+" + str(v) + " " + _cap(k) for k, v in f["depts"].items()) + ". Weapons: " + w + "." + (" Talents: " + ", ".join(f["talents"]) + "." if f["talents"] else "") + (" Special rules: " + ", ".join(f["special"]) + "." if f["special"] else "") + " Usual mission profiles: " + ", ".join(f["profiles"]) + "." + (" " + f["about"] if f.get("about") else "") + (" Looks: " + f["look"] if f.get("look") else "") + (" " + f["yearNote"] if f.get("yearNote") else "") + (" (" + f["book"] + " p. " + str(f["page"]) + ")" if f.get("book") else ""),
                  "page": 0 if f.get("book") else f["page"], "keywords": ["spaceframe", "starship class", "ship class", f["name"]] + f["traits"]})
 for p in _sf.get("profiles") or []:
-    data.append({"id": "mp-" + p["id"], "section": "starships", "group": "Mission profiles", "title": p["name"], "cost": "+1 " + ("to any one system" if p["system"] == "any" else _cap(p["system"])),
+    data.append({"id": "mp-" + p["id"], "section": "starships", "facts": [["Departments", {_cap(k): str(v) for k, v in p["depts"].items()}], ["Pick one talent", ", ".join(p["talents"])]], "group": "Mission profiles", "title": p["name"], "cost": "+1 " + ("to any one system" if p["system"] == "any" else _cap(p["system"])),
                  "summary": "Departments: " + ", ".join(_cap(k) + " " + str(v) for k, v in p["depts"].items()) + ". Pick one talent: " + ", ".join(p["talents"]) + "." + (" (" + p["book"] + " p. " + str(p["page"]) + ")" if p.get("book") else ""), "page": 0 if p.get("book") else p["page"], "keywords": ["mission profile", "starship creation"]})
 for r in _sf.get("records") or []:
     other = r.get("book")  # a Technical Manual record: the page goes in the text, with no page button (as for ship talents)
@@ -147,12 +153,14 @@ for r in _sf.get("records") or []:
 for n, t in abil.ship_rules().items():
     data.append({"id": "sfr-" + n.lower().replace(" ", "-"), "section": "starships", "group": "Spaceframe special rules", "title": n, "cost": "", "summary": t["text"] + (" (" + t["book"] + " pp. ".replace("pp", "pp" if " " in str(t["page"]) else "p") + str(t["page"]) + ")" if t.get("book") else ""), "page": 0 if t.get("book") else t["page"], "ab": ab_of(t, "Ship special rule"), "keywords": ["spaceframe", "special rule"]})
 for p in _sf.get("pods") or []:  # Game Toolkit p. 16: no page button, the page is in the text
-    data.append({"id": "pod-" + p["id"], "section": "starships", "group": "Mission pods", "title": p["name"], "cost": " and ".join(f["name"] for f in _sf.get("frames") or [] if "Mission Pod" in f["special"]) + " classes",
+    data.append({"id": "pod-" + p["id"], "section": "starships", "facts": [["Adds", {_cap(k): "+" + str(v) for k, v in list(p["systems"].items()) + list(p["depts"].items())}], ["Talents", " and ".join(p["talents"])]] + ([["Note", p["note"]]] if p.get("note") else []), "group": "Mission pods", "title": p["name"], "cost": " and ".join(f["name"] for f in _sf.get("frames") or [] if "Mission Pod" in f["special"]) + " classes",
                  "summary": ", ".join("+" + str(v) + " " + _cap(k) for k, v in list(p["systems"].items()) + list(p["depts"].items())) + "; talents " + " and ".join(p["talents"]) + "." + (" " + p["note"] if p.get("note") else "") + " (Game Toolkit p. 16)", "page": 0, "keywords": ["mission pod", "spaceframe", "starship creation"]})
 for t in C24.get("shipTalents") or []:
     data.append({"id": "shiptal-c24-" + t["id"], "section": "starships", "group": "Starship talents (24th Century)", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "ab": ab_of(t, "Ship talent"), "keywords": ["starship talent", "ship talent", "24th century"]})
 for t in abil.filled_file("lifepath.json")["experienceTalents"]:
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "ab": ab_of(t, "Experience talent"), "keywords": ["talent", "lifepath"]})
+for e in data:
+    if e["section"] == "talents": req_split(e)
 # an entry from a book the rulebook viewer doesn't open says so itself ("from"), or it would show as the Core Rulebook
 for e in data:
     if e.get("npc") or e.get("ship"): continue

@@ -648,7 +648,7 @@ function talentReq(req, who) {
   const sm = q.match(/^([A-Za-z' -]+?)(?: female)?, or gamemaster's permission/i);
   // also: the original species of a variant (Blue Orion counts as Orion, Species p. 8)
   const isSp = n => n === sp || (!!sp2 && n === sp2) || list(w.also).some(a => String(a).toLowerCase() === n);
-  if (sm) return isSp(sm[1].toLowerCase()) && !/female/i.test(q) ? {ok: true} : {ok: false, gm: true, why: q};
+  if (sm) return isSp(sm[1].toLowerCase()) && !/female/i.test(q) ? {ok: true} : {ok: false, gm: true, why: q.replace(/(,| )\s*or gamemaster's permission/i, "")};
   const stat = s => {
     const m = s.trim().match(/^(\w+) (\d+)(\+?)$/);
     if (!m) return null;

@@ -14,6 +14,7 @@ SUITES = {
     "ip": ["node", "tools/ip_test.js"],
     "smoke": ["python3", "tools/smoke.py"],
     "gmlist": ["python3", "tools/gm_checklist_test.py"],
+    "clutter": ["python3", "tools/clutter_test.py"],
     "privacy": ["python3", "tools/privacy_test.py"],
     "design": ["python3", "tools/design_test.py", "phone", "gm", "builder", "reference"],
     "steps": ["python3", "tools/steps_test.py"],
@@ -21,7 +22,7 @@ SUITES = {
     "gm": ["python3", "tools/gm_test.py"],
     "phone": ["python3", "tools/phone_test.py"],
 }
-QUICK = ["rules", "books", "suggest", "habits", "layout", "ip", "smoke", "gmlist", "privacy", "design", "steps"]
+QUICK = ["rules", "books", "suggest", "habits", "layout", "ip", "smoke", "gmlist", "clutter", "privacy", "design", "steps"]
 TIERS = {"quick": QUICK, "full": QUICK + ["builder", "gm", "phone"]}
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 names = [n for a in (args or ["quick"]) for n in TIERS.get(a, [a])]
