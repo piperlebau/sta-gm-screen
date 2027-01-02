@@ -29,6 +29,9 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
   only reached the GM screen.
 - **A finding that breaks one of her rules is a failure, whatever size it looks** (01-01). The builder's made-up values were found
   twice and filed as "minor".
+- **The builder's new look is on branch `builder-look`** (folder /home/claude/builder-look, `git worktree add`), 2027-01-01. Species, Environment and
+  Talents were sent to the owner; merge nothing until she says yes. The other steps have the look but their words aren't rewritten yet.
+  docs/rules/builder-steps.json `_gaps` lists 16 things the books give that the builder doesn't do; bring them to her after the look.
 - **A redesign starts from the real page and a checklist, never a blank one** (01-01; she found three mockups had quietly lost the
   descriptions, a table row and more). DESIGN.md, "A new look keeps everything the old one did"; tools/steps_test.py checks it.
 - **docs/page-status.md says what each page has been through.** Read it before saying a page is done, and keep it current.
@@ -331,8 +334,8 @@ History is in CHANGELOG.md. This list holds only what is open.
    choices, each with a thought-through recommendation, quotes and pages. Never say she decided something unless a
    record shows it.
    **12-31: one template for every ability, and four fresh reviewers** (GM, player, designer, book checker): reports in docs/check/review-1231/.
-   Every "Must fix" and most "Should fix" items are done and live since 01-01 with her OK: GM page 1798790638-4e1d, builder 1798790639-c5c2,
-   Player Reference 1798790641-a845; zip sent. New: src/aid.js (First Aid), compDue (incoming.js), footBar (common.js), actDone (roster.js).
+   Every "Must fix" and most "Should fix" items are done and live since 01-01 with her OK: GM page 1798854886-97b1, builder 1798854887-6231,
+   Player Reference 1798854888-f7a4; zip sent. Those are commit 0330ad6 plus one fix (branch live-fix), not main: main and builder-look hold changes she hasn't been asked about going live. To fix a live page alone: a worktree at the live commit, rebuild, check the sha256 against list_files, then the fix. New: src/aid.js (First Aid), compDue (incoming.js), footBar (common.js), actDone (roster.js).
    Left: the small looks items, and her choices, one at a time: more actions on phones in a fight; which template next (weapons
    recommended); one name per thing (Evade / Avoid Injury and others in designer.md 26); the designer's LCARS ideas (designer.md part 3).
 3f. **Cast tracker: built 12-28** (changes/2026-12-28-cast-tracker.md; docs/plan/cast-tracker.md; src/cast.js,
