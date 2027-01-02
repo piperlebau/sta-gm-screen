@@ -3,5 +3,4 @@
 - Builder: Done names the values you haven't written yet.
 - Builder: species follow their own pages: Lanthanites are always Veterans, a Liberated Borg has a second species, an android can name its type, a Horta can have Old as Dirt in place of Veteran, and variants have both traits.
 - Builder: ranks fit the career. Academy graduates are officers, enlisted crew have enlisted ranks first, and civilians can write a title.
-- Conn's Multi-tasking talent (Core p. 158) showed the Edosian talent's text on every page. Each now shows its own.
 - Attack: a Cumbersome weapon reminds you that it needs the Prepare minor action this turn (Core p. 241).
