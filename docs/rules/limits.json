@@ -304,8 +304,8 @@
   {
    "rule": "Extensive Automation",
    "page": "222",
-   "now": "ask",
-   "note": "The ship acting by itself (1 Threat, its own system and department) is only written on the talent. Should the ship's card have a button for it?"
+   "now": "built",
+   "note": "rules.js autoShip: Roll on the ship's card, and the ship by itself in Fire and Station actions; one turn a round, 1 Threat a task (gm_test autoship0102)."
   },
   {
    "rule": "Extensive Shuttlebays",
