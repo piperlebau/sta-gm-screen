@@ -52,13 +52,25 @@ function sheetViewHtml(c, opt) {
       traits.length ? html`<h4 class="svH">Traits</h4><div class="svChips">${traits.map(t => html`<span>${t}${scarsOf(c).some(x => x.name === t) ? " (scar)" : ""}</span>`)}</div>` : ""
     }${atk.length ? html`<h4 class="svH">Weapons</h4><ul class="svAtk">${atk.map(a => html`<li><b>${a.name}</b> ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")}</li>`)}</ul>` : ""}${typeof gearSheetHtml === "function" ? gearSheetHtml(c) : ""}${c.kind === "pc" ? devSheetHtml(c) : ""}${c.notes ? html`<h4 class="svH">Notes</h4><p class="svNotes">${c.notes}</p>` : ""}</div>`;
 }
+// each award and its benefit, one under another
+function awardFolds(c, cls) {
+  const aw = list(c.awards).map(n => AWARDS.find(a => a.n === n) || {n, ben: ""});
+  return html`${aw.map((a, i) => {
+        // whether each one is used this mission, on the GM screen and the phone (awards.js); the second Medal of Honor counts apart
+        const on = typeof awardTap === "function" && c.kind === "pc",
+          used = on && awUsed(c, a.n) > aw.slice(0, i).filter(x => x.n === a.n).length;
+        return html`<details class="${cls || "svTal"}"><summary>${a.n}${on ? html`<span class="sub awSt">${used ? "Used this mission" : "Not used yet"}</span>` : ""}</summary><p>${a.ben}</p>${
+          on ? html`<div class="cardBtns">${!used && a.n === AW.cite ? html`<button type="button" class="btn" data-awt="cite" data-n="${a.n}" data-cid="${c.id}">Roll 1d20</button>` : ""}<button type="button" class="btn" data-awt="${used ? "back" : "use"}" data-n="${a.n}" data-cid="${c.id}">${used ? "Not used after all" : "Mark it used"}</button></div>` : ""
+        }</details>`;
+      })}`;
+}
 // awards and the personal log (Core pp. 166 to 175; develop.js writes them)
 function devSheetHtml(c) {
   const aw = (c.awards || []).map(n => AWARDS.find(a => a.n === n) || {n, ben: ""}),
     log = (c.plog || []).filter(Boolean),
     title = id => (log.find(e => e.id === id) || {}).title || "an earlier adventure",
     mark = u => u.v + " " + (u.how === "+" ? "+" : u.how === "-" ? "\u2013" : "!");
-  return html`${aw.length ? html`<h4 class="svH">Awards</h4>${aw.map(a => html`<details class="svTal"><summary>${a.n}</summary><p>${a.ben}</p></details>`)}` : ""}${
+  return html`${aw.length ? html`<h4 class="svH">Awards</h4>${awardFolds(c)}` : ""}${
     log.length
       ? html`<h4 class="svH">Personal log</h4><ol class="svLog">${log.map(
           e =>

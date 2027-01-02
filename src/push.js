@@ -323,7 +323,7 @@ onDlg("call=send", async b => {
 // let the player choose how to take a hit
 function hitOptions(c, sev) {
   if (uncontrolled(c)) return {avoid: "", note: "Nobody is playing you this scene, so you cannot avoid it."}; // Core p. 145
-  if (c.stress >= c.stressMax) return {avoid: "", note: "You are Fatigued, so you cannot avoid it."};
+  if (c.stress >= c.stressMax) return {avoid: "", note: "You are Fatigued, so you cannot avoid it" + (karagiteOk(c, state.missionNo || 1) ? " with Stress." : "."), extra: hitAwards(c, sev, Infinity)};
   // Familiar with Suffering (Species p. 95) cuts the Stress to 1 once a scene (rules.js stressTaken); Intense Defiance's
   // Threat choice is on the GM screen
   const n = stressTaken(c, sev, {sceneId: c.sceneId, species: speciesName(c)}).n;
@@ -331,8 +331,19 @@ function hitOptions(c, sev) {
   return {
     avoid: c.stress + n <= c.stressMax ? "Evade: take " + n + " Stress" : "Evade: fill your Stress track",
     avoidD: c.stress + n <= c.stressMax ? "Avoid Injury: Stress from " + c.stress + " to " + (c.stress + n) + " of " + c.stressMax + "." : "Avoid Injury, and take a complication.",
-    note: ""
+    note: "",
+    extra: hitAwards(c, sev, n)
   };
+}
+// the awards that help against an Injury, on the phone too: the Decoration of Gallantry halves the Severity, the Karagite Order avoids it
+// for free, Fatigued or not (Core pp. 173 and 174)
+function hitAwards(c, sev, n) {
+  const h = Math.ceil(sev / 2),
+    m = c.stress < c.stressMax && awLeft(c, AW.deco) ? stressTaken(c, h, {sceneId: c.sceneId, species: speciesName(c)}).n : Infinity;
+  return [
+    m < n ? ["half", c.stress + m <= c.stressMax ? "Evade: take " + m + " Stress" : "Evade: fill your Stress track", AW.deco + ", once a mission: Severity " + h + "."] : null,
+    karagiteOk(c, state.missionNo || 1) ? ["kara", "Evade for free", "Karagite Order of Heroism, once a mission. No Stress."] : null
+  ].filter(Boolean);
 }
 async function askHit(c, h) {
   const hid = uid(),
@@ -347,6 +358,7 @@ async function askHit(c, h) {
       from,
       avoid: o.avoid,
       avoidD: o.avoidD || "",
+      extra: o.extra || [],
       note: o.note,
       take: "Take the hit",
       takeD: (h.name ? h.name + " (" + h.type + "). " : h.type + " Injury. ") + (h.type === "Deadly" ? "You're Defeated and dying: you die at the end of the scene without medical attention." : "You're Defeated.")
@@ -376,7 +388,8 @@ function playerHitAnswer(a, c) {
   hitReq.ask = null;
   askDrop("hit", pend.hid);
   hitReq.from = pend.from;
-  applyHit(c, pend.h, a.choice === "avoid" && hitOptions(c, pend.h.sev).avoid ? "avoid" : "take");
+  const o = hitOptions(c, pend.h.sev);
+  applyHit(c, pend.h, a.choice === "avoid" && o.avoid ? "avoid" : list(o.extra).some(x => x[0] === a.choice) ? a.choice : "take");
 }
 function notifyHit(c, h, a) {
   const who = hitReq.from ? hitReq.from + ". " : "You were hit. ";

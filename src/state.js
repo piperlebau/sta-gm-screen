@@ -102,7 +102,7 @@ function normalize(s) {
       c.fvPaid = !!c.fvPaid;
       traumaSync(c, !!(s.campaign && s.campaign.trauma));
     }
-    // once-a-mission and once-an-adventure Determination rules (rules.js detUsed): cleared when the mission ends
+    // once-a-mission and once-an-adventure rules, and the awards used (rules.js detUsed, awards.js): cleared when the mission ends
     c.detUsed = c.detUsed && typeof c.detUsed === "object" && !Array.isArray(c.detUsed) ? c.detUsed : {};
     // positions in a fight (rules.js cleanStance) and the round of an extra major action (rules.js extraMajorUsed)
     // a ship's Reroute Power, Prepare at Tactical, warp core and Secondary Reactors (batch 3, rules.js)

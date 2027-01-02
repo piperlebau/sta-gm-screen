@@ -730,7 +730,7 @@ function hitDlg(c) {
           ? html`<div class="trkBtns"><button type="button" class="btn" data-bwg="go">Because We Feel Like It: gain 1 Determination for being attacked (once an adventure)</button></div>`
           : ""
       }
-      <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 287, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}${passWho(c).length || uncontrolled(c) ? ", 145" : ""}${karagiteOk(c, hitMission()) ? ", 173" : ""}; Chilling${c.kind === "minor" ? ", Tougher than they Look" : ""}${npcRules(c).pff ? ", Personal Force Field" : ""}: Allies and Adversaries${isCrew(c) && (stunImmune(speciesName(c)) || defiant(speciesName(c)) || hasTalent(c, "Adaptive Shielding") || hasTalent(c, "Familiar with Suffering")) ? "; Species Sourcebook" : ""}.</p>`,
+      <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 287, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}${passWho(c).length || uncontrolled(c) ? ", 145" : ""}${karagiteOk(c, hitMission()) ? ", 173" : ""}${awLeft(c, AW.deco) ? ", 174" : ""}; Chilling${c.kind === "minor" ? ", Tougher than they Look" : ""}${npcRules(c).pff ? ", Personal Force Field" : ""}: Allies and Adversaries${isCrew(c) && (stunImmune(speciesName(c)) || defiant(speciesName(c)) || hasTalent(c, "Adaptive Shielding") || hasTalent(c, "Familiar with Suffering")) ? "; Species Sourcebook" : ""}.</p>`,
     null,
     null,
     () => {
@@ -778,10 +778,16 @@ function hitDlg(c) {
               ? hAct(h, "Evade: take " + x.n + " Stress" + (x.defy ? ", add 1 Threat" : ""), (x.defy ? "Intense Defiance. " : "") + "Avoid Injury: Stress from " + c.stress + " to " + (c.stress + x.n) + " of " + c.stressMax + ".", pri)
               : hAct(h, "Evade: fill the Stress track" + (x.defy ? ", add 1 Threat" : ""), (x.defy ? "Intense Defiance. " : "") + "Avoid Injury, and take a complication.", pri),
           // the Karagite Order of Heroism (Core p. 173): once a mission, avoid for free (no Stress, so Fatigued too)
+          // the Decoration of Gallantry (Core p. 174): once a mission, the Severity is halved (rounded up, p. 254) before it is avoided
+          hs = awLeft(c, AW.deco) ? stressOpts(c, Math.ceil(sev / 2), false) : null,
+          half =
+            hs && hs.n < st.n && c.stress < c.stressMax
+              ? hAct("half", c.stress + hs.n <= c.stressMax ? "Evade: take " + hs.n + " Stress" : "Evade: fill the Stress track", AW.deco + ", once a mission: Severity " + Math.ceil(sev / 2) + ". " + (c.stress + hs.n <= c.stressMax ? "Stress from " + c.stress + " to " + (c.stress + hs.n) + " of " + c.stressMax + "." : "Avoid Injury, and take a complication."))
+              : "",
           kara = karagiteOk(c, hitMission()) ? hAct("kara", "Evade for free", "Karagite Order of Heroism, once a mission. No Stress.", c.stress >= c.stressMax) : "";
         if (c.stress >= c.stressMax) note = " Fatigued, so the Injury cannot be avoided" + (kara ? " with Stress." : ".");
         else {
-          o = evade("avoid", st, true) + (dy ? evade("defy", dy, false) : "");
+          o = evade("avoid", st, true) + half + (dy ? evade("defy", dy, false) : "");
           if (st.fws) note = " Familiar with Suffering: the first Stress they suffer this scene is 1.";
         }
         o += kara + take + ff + passWho(c).map(x => hAct("pass-" + x.id, "Pass the Injury", x.name + ", uncontrolled, takes it and is Defeated."));
@@ -871,7 +877,7 @@ onDlg("h", b => {
   }
   applyHit(c, {sev, type, name: $("#hName").value.trim()}, a);
   // the player who landed it hears what it did (not a squad's: its losses show in the scene)
-  if (by && a !== "squad") notifyChar(charById(by), c.name + (c.defeated ? " is Defeated." : a === "avoid" ? " avoided your hit." : a === "take" ? " is Injured, and still standing." : " isn't Injured."), true);
+  if (by && a !== "squad") notifyChar(charById(by), c.name + (c.defeated ? " is Defeated." : /^(avoid|defy|half|kara)$/.test(a) ? " avoided your hit." : a === "take" ? " is Injured, and still standing." : " isn't Injured."), true);
   if (next.length) hitNextOpen(next);
 });
 // an Area attack hits the others one after another, each with its own chance to avoid (Core p. 241)
@@ -905,10 +911,15 @@ function applyHit(c, h, a) {
       x.precUsed = c.sceneId;
       addLog(x.name + "'s Precautions: " + c.name + " takes no Injury (Core p. 157).", c.sceneId);
     }
-  } else if (a === "avoid" || a === "defy") {
+  } else if (a === "avoid" || a === "defy" || a === "half") {
     if (isCrew(c)) {
       // Familiar with Suffering cuts the Stress to 1 once a scene; Intense Defiance takes 1 off for 1 Threat (rules.js)
-      const st = stressOpts(c, sev, a === "defy");
+      const halved = a === "half" && awLeft(c, AW.deco) > 0;
+      if (halved) {
+        awMark(c, AW.deco, 1);
+        addLog(c.name + "'s " + AW.deco + ": Severity " + sev + " is halved to " + Math.ceil(sev / 2) + ", used this mission (Core p. 174).", c.sceneId);
+      }
+      const st = stressOpts(c, halved ? Math.ceil(sev / 2) : sev, a === "defy");
       if (c.stress + st.n > c.stressMax) compDue(c, "They filled the Stress track to avoid an Injury.");
       c.stress = clamp(c.stress + st.n, 0, c.stressMax);
       if (st.fws) {
@@ -987,7 +998,7 @@ function applyHit(c, h, a) {
     c.defeated = true;
     c.injuries.push({name: type === "Deadly" ? "Killed" : "Unconscious", type, sev});
   } else return;
-  if (isCrew(c)) notifyHit(c, h, /^(avoid|defy|take|ff)$/.test(a) ? a.replace("defy", "avoid") : "safe");
+  if (isCrew(c)) notifyHit(c, h, /^(avoid|defy|half|take|ff)$/.test(a) ? a.replace(/defy|half/, "avoid") : "safe");
   if (dlg.hitChar === c) {
     dlg.hitChar = null;
     closeDlg();
@@ -1746,7 +1757,8 @@ onDlg("endx", b => {
   state.reversalUsed = false; // a new adventure may have its own Reversal (Core p. 328)
   castMissionEnd(on("emCast")); // missions noted, Crew Support full again (cast.js)
   state.missionNo = (state.missionNo || 1) + 1; // once-a-mission benefits (Intense Defiance, the Karagite Order) come back
-  state.chars.forEach(c => (c.detUsed = {})); // once-a-mission and once-an-adventure Determination rules (rules.js detUsed)
+  state.cites = [];
+  state.chars.forEach(c => (c.detUsed = {})); // the awards too (awards.js); once-a-mission and once-an-adventure Determination rules (rules.js detUsed)
   // a challenged Trauma comes back, as it was; its rising Stress cost starts again (23rd Century Campaign Guide p. 21)
   if (pcs.some(c => list(c.tcross).length)) did.push("challenged Traumas restored");
   pcs.forEach(c => {

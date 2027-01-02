@@ -3063,6 +3063,76 @@ async def ptspend1225(b):
     check("no page errors (ptspend1225)", not errs, errs[:2])
 
 
+async def awards0101(b):
+    """2027-01-01, Starfleet awards offered when they can be used, once a mission (Core pp. 173 to 175; awards.js)."""
+    pg, errs = await fresh(b, 1280, 900)
+    await pg.evaluate("window.STA_OPEN_ALL = true; state.threat = 4; state.momentum = 6; save(); pools();")
+    H = {"id": "aw", "name": "Nog", "stress": 0, "stressMax": 10, "focuses": ["Warp Theory"], "awards": ["Star Cross", "Legion of Honor", "Starfleet Medal of Honor", "Starfleet Surgeons' Decoration", "Palm Leaf of (X) Peace Mission",
+         "Starfleet Citation for Conspicuous Gallantry", "Starfleet Decoration of Gallantry", "Grankite Order of Tactics", "Christopher Pike Medal of Valor"]}
+    await pg.evaluate(PC, H)
+    await pg.evaluate("Object.assign(charById('aw').attributes, {control: 9, daring: 9, presence: 9}); Object.assign(charById('aw').departments, {engineering: 4, medicine: 3, command: 3}); save()")
+    wait = lambda n=120: pg.wait_for_timeout(n)
+    left = lambda k: pg.evaluate("k => awLeft(charById('aw'), AW[k])", k)
+    async def setup(attr, dept, diff, focus=False, buy=0):
+        await pg.evaluate("closeDlg(); openRoll(charById('aw'))"); await wait()
+        for s, v in (("#rAttr", attr), ("#rDept", dept)): await pg.evaluate("([s, v]) => { $(s).value = v; $(s).dispatchEvent(new Event('input', {bubbles: true})); }", [s, v])
+        await pg.evaluate("([d, f, b]) => { $('#rDiff').value = d; $('#rFocus').checked = f; $('#rBuy').value = b; $('#rDiff').dispatchEvent(new Event('input', {bubbles: true})); }", [diff, focus, buy]); await wait()
+    async def roll(*dice):  # the dice, fixed
+        await pg.evaluate("v => { const q = v.slice(), g = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => (a instanceof Uint32Array && q.length ? ((a[0] = q.shift() - 1), a) : g(a)); window.unfix = () => { crypto.getRandomValues = g; }; }", list(dice)); await pg.click("#rGo"); await wait(); await pg.evaluate("unfix()")
+    box = lambda: pg.evaluate("[...document.querySelectorAll('.awBox [data-r=aw]')].map(x => x.dataset.k).join()")
+    # Star Cross
+    await setup("control", "engineering", 2); check("Star Cross: not without a focus", "Star Cross" not in await pg.inner_text("#rForm"))
+    await setup("control", "engineering", 2, True); t = await pg.inner_text("#rTal"); check("Star Cross: offered with a focus, under Awards", "Star Cross" in t and t.startswith("Awards that may apply") and "Once a mission" in t, t)
+    await pg.locator('#rTal [data-tk]').first.check(); await roll(8, 20)
+    check("dice at or under 8 count 2 with Engineering 4", await pg.evaluate("[roll.setup.sdept, roll.ok].join()") == "8,true"); check("used, and the log says so", await left("cross") == 0 and "Awards used: Star Cross" in await pg.evaluate("roll.logText"))
+    # after that roll: bonus Momentum, and the complication
+    check("a success with a complication: both medals, and ignoring it", await box() == "honor,legion,legcomp", await box())
+    await pg.click('.awBox [data-k="legcomp"]'); await wait(); check("the Legion of Honor ignores the complication", await pg.locator("#rResult .rComp").count() == 0 and await left("legion") == 0 and await box() == "honor", await box())
+    await pg.click('.awBox [data-k="honor"]'); await wait(); t = await pg.inner_text(".rMom"); check("the Medal of Honor: 2 bonus Momentum to spend now", "2 bonus" in t.lower() and await left("honor") == 0 and await box() == "", t)
+    m0 = await pg.evaluate("state.momentum = 2; pools(); state.momentum"); await pg.evaluate("rollInput()"); await pg.click("#rDone"); await wait(); check("unspent bonus Momentum isn't saved", await pg.evaluate("state.momentum") == m0, await pg.evaluate("state.momentum"))
+    await setup("control", "engineering", 2, True); check("none of them is offered again this mission", "Star Cross" not in await pg.inner_text("#rForm")); await roll(1, 20); check("nor after the roll", await box() == "", await box())
+    # a re-roll that fails gives the award back
+    await pg.evaluate("awMark(charById('aw'), AW.legion, -1)"); await setup("control", "engineering", 1); await roll(5, 19); await pg.click('.awBox [data-k="legion"]'); await wait(); u = await left("legion")
+    await pg.evaluate("roll.rr = true; roll.picked = [0]; roll.rrWhy = 'aim'; window._g = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => { a[0] = 18; return a; }; rollShow(); rollInput()"); await pg.click("#rRR"); await wait(); check("a re-roll that turns it into a failure: the Legion of Honor isn't used", u == 0 and await left("legion") == 1 and not await pg.evaluate("roll.ok"), await pg.evaluate("roll.dice"))
+    await pg.reload(); await wait(500); await pg.evaluate("window.STA_OPEN_ALL = true")
+    # Surgeons' Decoration
+    await setup("control", "medicine", 4); await pg.locator('#rTal [data-tk]').first.check(); await wait(); check("Surgeons' Decoration: Difficulty 4 to 2", "Difficulty 2" in await pg.inner_text("#rRead"), await pg.inner_text("#rRead"))
+    await roll(5, 6); check("used", await left("surgeon") == 0)
+    # the Citation
+    await pg.evaluate("state.momentum = 0; state.threat = 4; pools()"); await setup("control", "engineering", 1, False, 1); await roll(5, 6, 7); check("the Citation: offered when dice were bought with Threat", "cite" in await box(), await box())
+    th = await pg.evaluate("state.threat"); await pg.evaluate("window._g = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => { a[0] = 2; return a; }; 0"); await pg.click('.awBox [data-k="cite"]'); await wait(); await pg.evaluate("void (crypto.getRandomValues = _g)")
+    check("3 against Daring 9: 1 Threat out, used", await pg.evaluate("state.threat") == th - 1 and await left("cite") == 0 and "rolled 3 against Daring 9" in await pg.evaluate("state.log.map(x => x.text).join('|')"))
+    await pg.evaluate("closeDlg(); awMark(charById('aw'), AW.cite, -1); citeDue(charById('aw')); save(); renderIncoming()"); check("an Immediate spend outside a roll: it waits in Incoming", await pg.evaluate("citeItems().length") == 1 and "Conspicuous Gallantry" in await pg.evaluate("$('#inList').textContent"))
+    await pg.evaluate("citeAct(state.cites[0].id, 'no')"); check("Not now: it's gone, and not used", await pg.evaluate("state.cites.length") == 0 and await left("cite") == 1)
+    # the Palm Leaf
+    await pg.evaluate("state.momentum = 1; pools()"); await setup("presence", "command", 3); check("the Palm Leaf: not without the Momentum", await pg.is_hidden("#rPalmW"))
+    await pg.evaluate("state.momentum = 5; pools()"); await setup("presence", "engineering", 3); check("offered on a social task, with what it costs", "3 Momentum" in await pg.inner_text("#rPalmW"))
+    await pg.check("#rPalm"); await wait(); check("the button says what happens", "spend 3 momentum" in (await pg.inner_text("#rGo")).lower(), await pg.inner_text("#rGo"))
+    th = await pg.evaluate("state.threat"); await pg.click("#rGo"); await wait(); check("it succeeds with no dice: 3 Momentum, no Threat, none gained", await pg.evaluate("[roll.ok, roll.dice.length, state.momentum, roll.mom].join()") == "true,0,2,0" and await pg.evaluate("state.threat") == th and await left("palm") == 0)
+    check("the log says how", "succeeds without a roll, for 3 Momentum" in await pg.evaluate("roll.logText"))
+    await setup("control", "science", 2); check("not offered on other tasks", await pg.is_hidden("#rPalmW")); await pg.evaluate("closeDlg()")
+    # the Decoration of Gallantry
+    await pg.click('#roster .card[data-id="aw"] [data-c="hit"]'); await pg.fill("#hSev", "5"); await pg.dispatch_event("#hSev", "input"); t = await pg.inner_text('[data-h="half"]')
+    check("the Decoration of Gallantry: Severity 5 halved, rounded up, is 3 Stress", "3 stress" in t.lower() and "Severity 3" in t, t); await pg.click('[data-h="half"]'); await wait()
+    check("3 Stress, no Injury, used", await pg.evaluate("[charById('aw').stress, charById('aw').injuries.length].join()") == "3,0" and await left("deco") == 0)
+    # the Grankite Order: on the trait, and on a trait bought with Momentum
+    await pg.evaluate("cur().traits.push({id: 'tt', name: 'Pincer movement', potency: 1}); save(); renderScene(); traitDlg('tt')"); await pg.click('[data-trp="g"]'); await wait()
+    check("the Grankite Order: 1 more Potency on the trait, once", await pg.evaluate("cur().traits.find(t => t.id === 'tt').potency") == 2 and await left("grankite") == 0 and await pg.is_hidden('[data-trp="g"]'))
+    await pg.evaluate("closeDlg(); awMark(charById('aw'), AW.grankite, -1); state.momentum = 4; pools()"); await setup("control", "engineering", 0); await roll(3, 4); await pg.click('[data-r="sp"][data-k="trait"][data-d="1"]'); await pg.fill("#rSpT", "Ambush set"); await pg.check("#rGrank"); await pg.evaluate("rollShow()"); await pg.click("#rDone"); await wait()
+    check("a trait bought with Momentum is Potency 2", await pg.evaluate("(cur().traits.find(t => t.name === 'Ambush set') || {}).potency") == 2 and await left("grankite") == 0)
+    # the Pike Medal: the leader's die on a Directed roll
+    await pg.evaluate(PC, {"id": "ally", "name": "Ezri"}); await pg.evaluate("closeDlg(); state.momentum = 3; openRoll(charById('ally'))"); await wait()
+    await pg.evaluate("$('#rDir').value = 'aw'; rollFill(); $('#rAttr').value = 'control'; $('#rDept').value = 'science'; $('#rDiff').value = 1; rollInput()"); await roll(5, 6, 14)
+    check("the Pike Medal: offered with the leader's name and their die", await box() == "pike" and "nog" in (await pg.inner_text(".awBox")).lower() and "not 14" in await pg.inner_text(".awBox"), await box())
+    await pg.click('.awBox [data-k="pike"]'); await wait(); check("the die counts as a 1, used by the leader", await pg.evaluate("[roll.assist, roll.assist2].filter(Boolean).join()") == "1" and await left("pike") == 0)
+    await pg.evaluate("closeDlg()")
+    # the sheet, and the end of the mission
+    await pg.evaluate("awMark(charById('aw'), AW.cross, -1); openSheet(charById('aw'))"); await wait(); t = await pg.evaluate("[...document.querySelectorAll('details.svTal')].map(x => x.textContent).filter(x => /Star Cross|Citation/.test(x)).join(' | ')"); check("the sheet says which are used", "Not used yet" in t, t)
+    await pg.evaluate("document.querySelector('[data-awt=\"use\"][data-n=\"Star Cross\"]').click()"); await wait(); check("marked used from the sheet", await left("cross") == 0); await pg.evaluate("document.querySelector('[data-awt=\"back\"][data-n=\"Star Cross\"]').click()"); await wait(); check("and back", await left("cross") == 1)
+    await pg.evaluate("state.chars.forEach(c => (c.detUsed = {}))"); check("ending the mission brings them all back", await pg.evaluate("list(charById('aw').awards).every(n => awLeft(charById('aw'), n) === 1)"))
+    check("no page errors (awards0101)", not errs, errs[:3])
+
+
 async def mods1225(b):
     """2026-12-25 rule modifiers, group D: avoiding Injury (Intense Defiance, Familiar with Suffering, Perfect Soldier,
     Adaptive Shielding, Tougher than they Look, uncontrolled characters, the Karagite Order, Xirel's force field) and ship

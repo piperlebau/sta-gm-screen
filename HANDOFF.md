@@ -335,7 +335,7 @@ History is in CHANGELOG.md. This list holds only what is open.
    record shows it.
    **12-31: one template for every ability, and four fresh reviewers** (GM, player, designer, book checker): reports in docs/check/review-1231/.
    Every "Must fix" and most "Should fix" items are done and live since 01-01 with her OK: GM page 1798854886-97b1, builder 1798854887-6231,
-   Player Reference 1798854888-f7a4; zip sent. Those are commit 0330ad6 plus one fix (branch live-fix), not main: main and builder-look hold changes she hasn't been asked about going live. To fix a live page alone: a worktree at the live commit, rebuild, check the sha256 against list_files, then the fix. New: src/aid.js (First Aid), compDue (incoming.js), footBar (common.js), actDone (roster.js).
+   Player Reference 1798854888-f7a4; zip sent. Those are commit 0330ad6 plus one fix (branch live-fix), not main: main and builder-look hold changes she hasn't been asked about going live. To fix a live page alone: a worktree at the live commit, rebuild, check the sha256 against list_files, then the fix. New: src/awards.js (Starfleet awards, 2027-01-01, not live yet: what can be offered and when; GM side in play.js, phone side in player.js), src/aid.js (First Aid), compDue (incoming.js), footBar (common.js), actDone (roster.js).
    Left: the small looks items, and her choices, one at a time: more actions on phones in a fight; which template next (weapons
    recommended); one name per thing (Evade / Avoid Injury and others in designer.md 26); the designer's LCARS ideas (designer.md part 3).
 3f. **Cast tracker: built 12-28** (changes/2026-12-28-cast-tracker.md; docs/plan/cast-tracker.md; src/cast.js,

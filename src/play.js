@@ -783,6 +783,81 @@ onDlg("tr", b => {
 const SPIRIT = "Spirit of Discovery"; // a Determination benefit only its holders have (Core p. 152)
 const OVERSEER = "Overseer"; // the Vorta talent's benefit (Species p. 113): normal requirements apply, so a value is needed
 const COCHRANE = "Cochrane Medal of Excellence"; // rules.js AWARDS
+// ---- awards on the GM screen (awards.js says what can be offered)
+// the Citation for Conspicuous Gallantry (Core p. 174): a d20 at or under Daring takes 1 Threat back out of the pool
+function citeRoll(c, v) {
+  if (!awLeft(c, AW.cite)) return;
+  const dar = (c.attributes || {}).daring || 0,
+    ok = v <= dar,
+    was = state.threat;
+  awMark(c, AW.cite, 1);
+  state.cites = list(state.cites).filter(x => x.by !== c.id);
+  if (ok) state.threat = Math.max(0, state.threat - 1);
+  addLog(c.name + "'s " + AW.cite + ": rolled " + v + " against Daring " + dar + ". " + (ok ? (was ? "1 Threat is taken out." : "There is no Threat to take out.") : "No Threat is taken out.") + " Used this mission (Core p. 174).", c.sceneId);
+  save();
+  pools();
+  renderRoster();
+  renderIncoming();
+}
+// an Immediate spend outside a roll was paid with Threat: the holder may roll (Incoming)
+function citeDue(c) {
+  if (!awLeft(c, AW.cite) || list(state.cites).some(x => x.by === c.id)) return;
+  state.cites = list(state.cites).concat({id: uid(), by: c.id});
+}
+function citeItems() { // a function, so Incoming can draw before this file has run
+  return list(state.cites)
+    .map(x => {
+      const c = charById(x.by);
+      return c && awLeft(c, AW.cite)
+        ? {type: "Award", title: c.name + ": " + AW.cite, text: "They paid for an Immediate spend by adding Threat. Once a mission, they can roll 1d20: Daring (" + ((c.attributes || {}).daring || 0) + ") or less takes 1 Threat out.", btns: [["Roll 1d20", "cite", "go", x.id, 1], ["Not now", "cite", "no", x.id]]}
+        : null;
+    })
+    .filter(Boolean);
+}
+function citeAct(id, how) {
+  const x = list(state.cites).find(y => y.id === id);
+  if (!x) return;
+  if (how === "go") return citeRoll(charById(x.by), d20());
+  state.cites = state.cites.filter(y => y !== x);
+  save();
+  renderIncoming();
+}
+// a phone used an award: k "use", "back" (the re-roll failed after all), "cite" (v: the d20), "pike" (by: the leader), "mark" (from the sheet, d 1 or -1)
+function playerAward(a, c) {
+  const n = String(a.n || ""),
+    who = a.k === "pike" ? charById(String(a.by || "")) : c;
+  if (!c || !who || !AWARDS.some(x => x.n === n)) return;
+  if (a.k === "cite") return citeRoll(c, clamp(parseInt(a.v, 10) || 20, 1, 20));
+  if (a.k === "back" || (a.k === "mark" && +a.d < 0)) awMark(who, n, -1);
+  else {
+    if (!awLeft(who, n)) return;
+    awMark(who, n, 1);
+    // bonus Momentum on a ship's shot from a station: the hit's own (shipfire.js)
+    const p = a.sid && (state.shots || {})[a.sid];
+    if (p && p.shot && p.shot.charId === c.id && (n === AW.legion || n === AW.honor)) p.shot.aw = (p.shot.aw || 0) + 2;
+    addLog(who.name + ": " + n + ", used this mission.", who.sceneId);
+  }
+  save();
+  renderRoster();
+}
+// the sheet's own buttons (sheetview.js): mark an award used, or not used after all
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-awt]"),
+    c = b && charById(b.dataset.cid);
+  if (!c) return;
+  awardTap(c, b.dataset.n, b.dataset.awt);
+  if ($("#dbody").contains(b)) openSheet(c);
+});
+function awardTap(c, n, k) {
+  if (k === "cite") citeRoll(c, d20());
+  else {
+    awMark(c, n, k === "back" ? -1 : 1);
+    addLog(c.name + ": " + n + (k === "back" ? " is not used after all." : ", used this mission."), c.sceneId);
+  }
+  save();
+  renderRoster();
+  renderScene();
+}
 // the "value" moment's talents (talentfx.js TALENT_MOMENTS): Faith of the Heart, and the Tamarian Sokath, His Eyes Uncovered
 // (Species p. 36: referring back to an earlier use of one of their values adds 1 Momentum)
 const valueTal = (c, n) => !!c && c.kind === "pc" && talentMoment([c], "value", speciesName, 1).some(r => r.n === n);
@@ -912,7 +987,10 @@ $("#initBar").addEventListener("click", ev => {
   const k = b.dataset.init;
   if (k !== "pass") {
     if (k === "m") state.momentum -= 2;
-    else if (k === "t") state.threat += 2;
+    else if (k === "t") {
+      state.threat += 2;
+      citeDue(charById(i.id)); // an Immediate spend paid with Threat (awards.js)
+    }
     else if (k === "s") {
       if (!strafeFree(sc)) return;
       sc.strafe = null;

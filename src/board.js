@@ -259,9 +259,14 @@ function traitDlg(id) {
   openDlg(
     "Trait: " + t.name,
     html`<div class="trkBtns traitPot"><button type="button" class="btn" data-trp="-" aria-label="Lower the Potency"${t.potency <= 1 ? raw(" disabled") : ""}>−</button><b class="tpotN" aria-live="polite">Potency ${String(t.potency)}</b><button type="button" class="btn" data-trp="+" aria-label="Raise the Potency">+</button></div>
-      <p class="sub">Potency is how many copies of the trait it counts as.</p><div class="trkBtns"><button type="button" class="btn" data-trp="x">Remove the trait</button></div>`
+      <p class="sub">Potency is how many copies of the trait it counts as.</p>${grankHere().map(
+        c => html`<button type="button" class="btn hAct" data-trp="g" data-id="${c.id}"><b>${AW.grankite} (${c.name})</b><small>They created this trait for a strategy or tactic: 1 more Potency. Once a mission.</small></button>`
+      )}<div class="trkBtns"><button type="button" class="btn" data-trp="x">Remove the trait</button></div>`
   );
   $("#dlgCancel").textContent = "Done";
+}
+function grankHere() {
+  return state.chars.filter(c => c.sceneId === cur().id && !c.defeated && awLeft(c, AW.grankite) > 0);
 }
 onDlg("trp", el => {
   const t = cur().traits.find(x => x.id === dlg.trait);
@@ -275,10 +280,17 @@ onDlg("trp", el => {
     renderScene();
     return closeDlg();
   }
-  t.potency += a === "+" ? 1 : -1;
+  if (a === "g") {
+    const c = charById(el.dataset.id);
+    if (!awLeft(c, AW.grankite)) return;
+    awMark(c, AW.grankite, 1);
+    addLog(c.name + "'s " + AW.grankite + ": " + t.name + " is Potency " + (t.potency + 1) + ", used this mission (Core p. 173).", cur().id);
+  }
+  t.potency += a === "-" ? -1 : 1;
   save();
   renderScene();
   $("#dlgBody .tpotN").textContent = "Potency " + t.potency;
+  if (a === "g") el.hidden = true;
   $('#dlgBody [data-trp="-"]').disabled = t.potency <= 1;
 });
 // the scene's notes in full, in the action panel; the board's box and the Notes view stay in step

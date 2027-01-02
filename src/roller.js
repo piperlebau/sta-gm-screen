@@ -57,7 +57,7 @@ function openRoll(c) {
       <div class="rR"><span>${numStep("rDiff", "Difficulty", 1, 0, 9)}</span><span>${numStep("rBuy", "Buy dice", 0, 0, 3)}</span></div></div>
       <p class="hint" id="rGroup" hidden></p>${oppHtml()}${
         sceneTraitsHtml("rTraits", "rt")
-      }<div id="rTal" hidden></div><div id="rCrewOnly">${chk("rUseM", "Pay for bought dice with Momentum first, then add Threat", true)}</div>
+      }<div id="rTal" hidden></div><div id="rPalmW" hidden>${chk("rPalm", '<span id="rPalmL"></span>', false)}</div><div id="rCrewOnly">${chk("rUseM", "Pay for bought dice with Momentum first, then add Threat", true)}</div>
       <div id="rGuide" hidden></div>
       <div id="rMore"><h3 class="fbar rLess">Less often</h3>
       <div class="two" id="rSqW" hidden><span><label for="rSqA">Squad assists with</label><select id="rSqA"><option value="">The leader's attribute</option>${opt(ATTR)}</select></span><span><label for="rSqD">Department</label><select id="rSqD"><option value="">The leader's department</option>${opt(DEPT)}</select></span></div>
@@ -254,6 +254,20 @@ function oldAsDirtSync(id) {
   w.hidden = !ok;
   if (!ok) $("#rOld").checked = false;
 }
+// the Palm Leaf (awards.js): offered on a plain task when the group has the Momentum its Difficulty asks for (Momentum only: not an Immediate spend)
+function palmSync() {
+  const w = $("#rPalmW");
+  if (!w) return;
+  const c = rollWho(),
+    fits = !roll.applied && !roll.attack && !roll.ship && !roll.shipAct && !roll.aid && palmOk(c, $("#rAttr").value, repOn() ? "" : $("#rDept").value),
+    was = $("#rPalm").checked;
+  $("#rPalm").checked = false;
+  const s = fits ? rollSetup() : null,
+    ok = !!s && s.diff > 0 && !s.fat.fails && state.momentum >= s.diff + s.xm.cost;
+  w.hidden = !ok;
+  $("#rPalm").checked = ok && was;
+  if (ok) $("#rPalmL").textContent = palmText(s.diff);
+}
 // the Ship assisting list: ships here first, then ships in other scenes, each marked if it can't act
 function shipOpts(here, away) {
   const o = x => html`<option value="${x.id}">${x.name}${sysDamage(x, "").critical ? " (critical damage)" : ""}</option>`,
@@ -384,10 +398,12 @@ function rollSetup() {
     fat = fatigueTask(who, $("#rAttr").value, 0),
     side = rollSide(),
     // a squad buys one die at most; its assist dice don't count (Allies and Adversaries p. 11)
-    buy0 = who && who.squad ? Math.min(1, num("rBuy", 0)) : num("rBuy", 0),
+    buy0 = $("#rPalm") && $("#rPalm").checked ? 0 : who && who.squad ? Math.min(1, num("rBuy", 0)) : num("rBuy", 0),
     db0 = diceBuy(num("rFree", 0), buy0),
     xm = rollExtra(who, side),
     // the Momentum left for dice once a Direct or a second major action is paid
+    // the Palm Leaf: no dice, so none are bought
+    palm = !!($("#rPalm") && $("#rPalm").checked && !$("#rPalmW").hidden),
     useM0 = side === "crew" && $("#rUseM").checked ? Math.min(Math.max(0, state.momentum - xm.cost), db0.cost) : 0,
     // Fatigued +1 (Core p. 278); within Reach of an enemy +1 unless it's a melee attack (p. 286); a second major action +1 (p. 289)
     base =
@@ -413,10 +429,11 @@ function rollSetup() {
     xa = tm.freeAssist ? 0 : extraAssists(!!($("#rShip") && $("#rShip").value), num("rAT", 0), num("rAT2", 0)),
     // bonus Momentum with no success condition pays for bought dice first (Core p. 260; talentfx.js pre): it can't be saved
     bon = side !== "crew" || $("#rUseM").checked ? Math.min(tm.pre, db.cost) : 0,
-    cost = db.cost - bon + tm.cost + xa + xm.cost,
+    palmC = palm ? tm.diff : 0,
+    cost = db.cost - bon + tm.cost + (palm ? 0 : xa) + xm.cost + palmC,
     // a Direct or a second major action comes out of Momentum and never becomes Threat (pp. 264, 289; ruling R184); the
     // rest from Momentum first only when "Pay with Momentum first" is ticked
-    dirC = xm.cost,
+    dirC = xm.cost + palmC,
     useM = side === "crew" ? Math.min(state.momentum, dirC + ($("#rUseM").checked ? cost - dirC : 0)) : 0,
     dept0 = clamp(num("rDeptV", 0), 0, 5),
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : dept0, // Collaboration: the ally's department rating
@@ -434,8 +451,9 @@ function rollSetup() {
     // Old as Dirt (Species p. 53): Determination for a success with no dice
     old = !!($("#rOld") && $("#rOld").checked && !$("#rOldW").hidden && !$("#rPO").checked);
   return {
-    n: old ? 0 : Math.max(1, db.n - tm.drop),
+    n: old || palm ? 0 : Math.max(1, db.n - tm.drop),
     old,
+    palm,
     deptKey: repOn() ? "" : $("#rDept").value,
     buy: db.buy,
     cost,
@@ -466,11 +484,11 @@ function rollSetup() {
     arange: (sh => (sh && protoAssist(sh) && (roll.as2 || !($("#rAsst") && $("#rAsst").value)) ? clamp(num("rRange", 1) + tm.range + 2, 1, MAX_RANGE) : 0))(
       $("#rShip") && charById($("#rShip").value)
     ),
-    at: clamp(num("rAT", 0), 0, 20),
+    at: palm ? 0 : clamp(num("rAT", 0), 0, 20),
     ad,
     sad: tm.shipCrit ? ad * 2 : ad, // Hands-On Pilot: the same for the ship's die
     af: $("#rAF").checked,
-    at2: clamp(num("rAT2", 0), 0, 20),
+    at2: palm ? 0 : clamp(num("rAT2", 0), 0, 20),
     ad2: clamp(num("rAD2", 0), 0, 5),
     af2: $("#rAF2").checked,
     as2: !!roll.as2, // the character assisting has the second die (Voice of Authority makes that one a 1)
@@ -482,7 +500,7 @@ function rollSetup() {
     po: $("#rPO").checked && !$("#rPO").disabled,
     one: tm.one,
     // Extraordinary Attribute X (Core p. 350): X automatic successes on tasks using that attribute
-    auto: old ? tm.diff : tm.auto + extraOf(who, $("#rAttr").value),
+    auto: old || palm ? tm.diff : tm.auto + extraOf(who, $("#rAttr").value),
     ex: extraOf(who, $("#rAttr").value),
     assistOne: tm.assistOne,
     // the squad's members standing assist the leader, each with its own ratings (Allies and Adversaries p. 11)
@@ -544,6 +562,7 @@ function rollInput(ev) {
   if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept", "rAsst", "rAsA", "rAsD", "rDir", "rRep", "rLat"].includes(id)) rollFill();
   oppInput(id); // an opposed task: the resister's successes set the Difficulty (opposed.js)
   oldAsDirtSync(id);
+  palmSync();
   const s = rollSetup(),
     c = rollWho(),
     need = c && !isShip(c) && (!$("#rAttr").value || (!$("#rDept").value && !repOn())),
@@ -556,6 +575,7 @@ function rollInput(ev) {
   $("#rGroup").hidden = !gn;
   $("#rManual").hidden = !s.manual;
   if (id === "rSpT") roll.spTrait = $("#rSpT").value;
+  if (id === "rGrank") roll.grank = $("#rGrank").checked;
   // Perfect Opportunity (Core p. 262): a player character's Determination names what they draw on before the roll
   const poPC = !!((($("#rPO") && $("#rPO").checked && !$("#rPO").disabled) || s.old) && c && c.kind === "pc"),
     poVals = poPC ? detValues(c) : [];
@@ -568,6 +588,7 @@ function rollInput(ev) {
   const poNeed = poPC && !roll.poVal && !roll.applied;
   const miss = diceBoxes(s, c);
   $("#rGo").textContent = poNeed ? "Pick what they draw on" : s.manual ? (miss.lead ? miss.lead + (miss.lead === 1 ? " die" : " dice") + " to go" : miss.as ? "Count without " + miss.as + "'s die" : "Count the dice") : "Roll";
+  if (s.palm && !poNeed) $("#rGo").textContent = "Spend " + s.diff + " Momentum: it succeeds";
   $("#rModeL").textContent = s.manual ? "Roll here" : "Type real dice";
   $("#rModeL").hidden = roll.applied;
   $("#rGo").hidden = roll.applied;
@@ -830,7 +851,7 @@ function rollShow() {
     lead = T.lead,
     aS = T.aS,
     total = T.total,
-    comps = T.comps * (s.reroute ? 2 : 1), // Reroute Power: each complication counts as two (Core p. 185)
+    comps = Math.max(0, T.comps * (s.reroute ? 2 : 1) - (roll.awComp || 0)), // the Legion of Honor ignores one (awards.js); Reroute Power: each complication counts as two (Core p. 185)
     ok = (roll.ok = T.ok),
     // Determination and the rules that read it after the roll (rules.js detRoll): Wrote the Book doubles the Momentum
     rw = rollWho(),
@@ -859,10 +880,11 @@ function rollShow() {
       (ok ? "success" + (mom > drawn ? ", " + (mom - drawn) + " Momentum" : "") : "failure") +
       (comps ? ", " + comps + (comps === 1 ? " complication" : " complications") : "") +
       "." +
-      (s.tm && s.tm.used.length ? " Talents used: " + s.tm.used.join(", ") + "." : "") +
+      usedWords(s.tm) +
       (s.xm && s.xm.second ? " A second major action." : s.xm && s.xm.dir ? " Directed by " + s.xm.dir.name + "." : "") +
       (repOn() ? " Reputation in place of a department." : "");
   }
+  if (s.palm) roll.logText = (rollWho() || {name: "The crew member"}).name + " succeeds without a roll, for " + s.diff + " Momentum: the Palm Leaf, used this mission (Core p. 174)." + usedWords(s.tm);
   // the result, answer first (mockups E2 to E4): the verdict, then each die with what it scored and why, then what to decide
   const who = rollWho(),
     pname = who ? who.name : s.side === "gm" ? "The NPC" : "The crew member",
@@ -966,6 +988,7 @@ function rollShow() {
       h += roll.oonBack
         ? html`<p class="sub">Out of Necessity: the 1 Threat for this Deadly attack came back. Used for this mission.</p>`
         : html`<div class="rSec"><button type="button" class="btn" data-r="oon">Out of Necessity: take back the 1 Threat for Deadly (once a mission)</button></div>`;
+    h += awardBox(rollAwards(ok, comps));
     if (roll.shipAct) h += shipActBox(ok || cost, mom);
     if (roll.aid) h += aidBox(ok || cost);
     // the failure first: succeeding at a cost adds a complication below
@@ -1006,7 +1029,7 @@ function rollShow() {
       )}</span><span class="sub">${(spent ? spent + " spent. " : "") + m.text}</span><button type="button" class="lnk" data-r="spends">What can it buy?</button></div><div class="rSpends">${SPENDS.map(
         ([k, n, each, d, mx]) =>
           html`<div class="rSpend${sp[k] ? " on" : ""}"><span><b>${n}</b><small>${d}</small></span><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="-1" aria-label="One less ${n}"${sp[k] ? "" : " disabled"}>−</button><output aria-label="${n}">${sp[k]}</output><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="1" aria-label="One more ${n}"${left >= each && !(mx && sp[k] >= mx) ? "" : " disabled"}>+</button></div>`
-      )}</div>${sp.trait ? html`<input id="rSpT" type="text" maxlength="60" placeholder="The new trait, such as Sensor lock" aria-label="The trait Momentum creates" value="${roll.spTrait || ""}">` : ""}</div>`;
+      )}</div>${sp.trait ? html`<input id="rSpT" type="text" maxlength="60" placeholder="The new trait, such as Sensor lock" aria-label="The trait Momentum creates" value="${roll.spTrait || ""}">${s.side === "crew" && awLeft(who, AW.grankite) ? html`<label class="chk"><input id="rGrank" type="checkbox"${roll.grank ? " checked" : ""}> Grankite Order of Tactics: the trait is a strategy or tactic, so 1 more Potency. Once a mission.</label>` : ""}` : ""}</div>`;
     }
   }
   h += '<div class="trkBtns">';
@@ -1033,6 +1056,53 @@ function rollShow() {
   $("#rResult").innerHTML = h;
   if (roll.attack) attackCalc();
   if (roll.ship) shipBoxCalc();
+}
+// the awards this result can use (awards.js awardAfter)
+function rollAwards(ok, comps) {
+  const s = roll.setup,
+    c = rollWho(),
+    dir = s.xm && s.xm.dir,
+    die = dir ? (s.as2 ? roll.assist2 : roll.assist) || 0 : 0;
+  if (!roll.applied || s.side !== "crew" || roll.bankDone || (roll.ship && roll.ship.done)) return [];
+  return awardAfter(c, {ok, comps, mom: !roll.cost, honored: !!roll.awHonor, threat: s.cost > s.useM && s.buy > 0, pike: awLeft(dir, AW.pike) > 0, dirName: dir ? dir.name : "", dirDie: die});
+}
+// one of them is used. k: awardAfter's
+function rollAward(k) {
+  const s = roll.setup,
+    c = rollWho(),
+    x = rollAwards(roll.ok, 9).find(y => y.k === k);
+  if (!x) return;
+  if (k === "cite") {
+    citeRoll(c, d20());
+    return rollShow();
+  }
+  awMark(k === "pike" ? s.xm.dir : c, x.n, 1);
+  if (k === "pike") {
+    if (s.as2) roll.assist2 = 1;
+    else roll.assist = 1;
+  } else if (k === "legcomp") roll.awComp = (roll.awComp || 0) + 1;
+  else {
+    awBonus(s.tm, x.n);
+    roll.awB = list(roll.awB).concat(x.n);
+    if (k === "honor") roll.awHonor = true;
+    if (roll.ship) roll.ship.aw = (roll.ship.aw || 0) + 2;
+  }
+  addLog((k === "pike" ? s.xm.dir.name : c.name) + ": " + x.n + ", used this mission. " + (k === "pike" ? "The assisting die counts as a 1." : k === "legcomp" ? "One complication is ignored." : "2 bonus Momentum, to spend now.") + " (Core p. " + (k === "pike" ? 173 : 174) + ")", cur().id);
+  save();
+  renderRoster();
+  rollShow();
+  rollInput();
+  addLog(roll.logText, cur().id, roll.logId);
+}
+// a re-roll turned the success into a failure: the bonus Momentum was never gained, so the award isn't used
+function rollAwardBack() {
+  if (roll.ok || !list(roll.awB).length) return;
+  roll.awB.forEach(n => awMark(rollWho(), n, -1));
+  awUnbonus(roll.setup.tm);
+  if (roll.ship) roll.ship.aw = 0;
+  roll.awB = [];
+  roll.awHonor = false;
+  save();
 }
 // after a success, Momentum from the pool may be spent with the roll's own (Core p. 261), and an adversary's side may use
 // Threat (p. 265). It is taken as it is added; what isn't spent goes back when the roll ends (drawBack)
@@ -1110,6 +1180,7 @@ onDlg("r", b => {
     closeDlg();
     return openRoll(c);
   }
+  if (a === "aw") return rollAward(b.dataset.k);
   if (a === "setdept") {
     const c = rollWho();
     playerDefine({what: "dept", dept: $("#rDept").value, n: +b.dataset.n}, c);
@@ -1143,7 +1214,7 @@ onDlg("r", b => {
       assist = null,
       assist2 = null,
       assist3 = null; // Advanced Sensor Suites: the ship's second die
-    if (s.old) dice = []; // Old as Dirt: no dice, the success is automatic (rollSetup's auto)
+    if (s.old || s.palm) dice = []; // Old as Dirt and the Palm Leaf: no dice, the success is automatic (rollSetup's auto)
     else if (s.manual) {
       dice = ($("#rDice").value.match(/\d+/g) || [])
         .map(Number)
@@ -1183,6 +1254,8 @@ onDlg("r", b => {
       state.momentum -= s.useM;
       state.threat = Math.max(0, state.threat + s.addT - s.spendT + sx.add - sx.spend);
       rollGain(rollWho(), s);
+      s.tm.aw.forEach(n => awMark(rollWho(), n, 1)); // the awards ticked before the roll (awards.js)
+      if (s.palm) awMark(rollWho(), AW.palm, 1);
       if (roll.attack) roll.attack.talSev = (s.tm && s.tm.sev) || 0; // To Battle!
       if (roll.attack) roll.attack.sqSev = rollWho() && rollWho().squad ? sqBonus(rollWho()) : 0; // a squad (A&A p. 11)
       // the Deadly cost is in s.addT or s.spendT (Killer's Instinct and the like waive it: rollSetup)
@@ -1356,6 +1429,7 @@ onDlg("r", b => {
     pools();
     renderRoster();
     rollShow();
+    rollAwardBack();
     // No Idle Threat: the attempt succeeded after all, so the Threat that came back is spent again (R143)
     if (roll.refunded && roll.ok) {
       roll.refunded = false;
@@ -1499,8 +1573,10 @@ onDlg("r", b => {
       addLog(name + " spends " + spent + " Momentum: " + SPENDS.filter(([k]) => sp[k]).map(([k, n]) => n + (sp[k] > 1 ? " ×" + sp[k] : "")).join(", ") + ".", cur().id);
     const tn = (roll.spTrait || "").trim();
     if (sp.trait && tn) {
-      cur().traits.push({id: uid(), name: tn.slice(0, 60), potency: 1});
-      addLog(tn + " is now a trait in the scene.", cur().id);
+      const gk = !!roll.grank && awLeft(c, AW.grankite) > 0; // the Grankite Order (Core p. 173)
+      cur().traits.push({id: uid(), name: tn.slice(0, 60), potency: gk ? 2 : 1});
+      if (gk) awMark(c, AW.grankite, 1);
+      addLog(tn + " is now a trait in the scene" + (gk ? ", Potency 2: " + c.name + "'s Grankite Order of Tactics, used this mission." : "."), cur().id);
     }
     if (s.side === "gm" && m.put) {
       state.threat += m.put;

@@ -1248,6 +1248,49 @@ async def direct1231(b):
         check("no page errors (direct1231)", not errs, errs[:3])
 
 
+async def awards0101(b):
+    """2027-01-01, Starfleet awards on a phone (Core pp. 173 to 175; awards.js): offered when they can be used, and the GM screen keeps count."""
+    with Server(8877 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        aw = ["Star Cross", "Legion of Honor", "Palm Leaf of (X) Peace Mission", "Starfleet Citation for Conspicuous Gallantry", "Starfleet Decoration of Gallantry", "Karagite Order of Heroism"]
+        await gm.evaluate("aw => { const c = charById('pc1'); c.awards = aw; c.stress = 0; c.stressMax = 10; c.attributes.daring = 20; c.departments.command = 3; c.focuses = ['Tactics']; state.momentum = 4; state.threat = 3; save(); pools(); renderRoster(); }", aw); await settle(900)
+        left = lambda n: gm.evaluate("n => awLeft(charById('pc1'), n)", n)
+        t = await pl.evaluate("$('#me').textContent"); check("phone: the sheet lists the awards and that they aren't used", "Star Cross" in t and "Not used yet" in t)
+        async def roll(attr, dept, diff, dice, tick="", focus=False, buy=0):
+            await pl.evaluate("document.querySelector('#dlg').close()"); await pl.click("#rollBtn")
+            await pl.click(f'[data-pickfor="rAttr"] [data-pk="{attr}"]'); await pl.click(f'[data-pickfor="rDept"] [data-pk="{dept}"]'); await pl.fill("#rDiff", str(diff)); await pl.dispatch_event("#rDiff", "input")
+            if focus: await pl.select_option("#rFocusSel", "Tactics")
+            if buy: await pl.evaluate("n => { $('#rBuy').value = n; $('#rUseM').checked = false; $('#rBuy').dispatchEvent(new Event('input', {bubbles: true})); }", buy)
+            if tick: await pl.check(tick); await settle(150)
+            if dice: await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", dice); await pl.dispatch_event("#rDice", "input")
+            await pl.click("#rGo"); await settle(900)
+        box = lambda: pl.evaluate("[...document.querySelectorAll('.awBox [data-r=aw]')].map(x => x.dataset.k).join()")
+        await roll("control", "command", 1, "6 20", '#rTal [data-tk]', True)
+        check("phone: Star Cross doubles the focus range and is used on the GM screen", await left("Star Cross") == 0 and await pl.evaluate("roll.s.sdept") == 6, await pl.evaluate("roll.s.sdept"))
+        check("phone: the Legion of Honor offers both of its uses", await box() == "legion,legcomp", await box())
+        await pl.click('.awBox [data-k="legcomp"]'); await settle(900); check("phone: the complication is ignored, and used", await left("Legion of Honor") == 0 and await pl.evaluate("roll.comps") == 0 and await box() == "", await box())
+        await gm.evaluate("awMark(charById('pc1'), AW.legion, -1); save(); renderRoster()"); await settle(900); await roll("control", "command", 0, "6 7"); await pl.click('.awBox [data-k="legion"]'); await settle(900)
+        check("phone: 2 bonus Momentum to spend now", "2 bonus" in (await pl.inner_text("#rResult")).lower() and await left("Legion of Honor") == 0)
+        await roll("control", "command", 1, "6 7 8", buy=1); check("phone: the Citation after dice bought with Threat", await box() == "cite", await box())
+        th = await gm.evaluate("state.threat"); await pl.click('.awBox [data-k="cite"]'); await settle(900); check("phone: at or under Daring, 1 Threat comes out", await gm.evaluate("state.threat") == th - 1 and await left("Starfleet Citation for Conspicuous Gallantry") == 0 and "1 Threat is taken out" in await pl.inner_text("#rResult"))
+        await gm.evaluate("state.momentum = 3; save(); pools()"); await settle(900); th = await gm.evaluate("state.threat"); await roll("presence", "command", 2, "", "#rPalm")
+        check("phone: the Palm Leaf succeeds for 2 Momentum with no dice or Threat", await gm.evaluate("[state.momentum, state.threat].join()") == "1,%d" % th and await pl.evaluate("[tally().ok, roll.dice.length].join()") == "true,0" and await left("Palm Leaf of (X) Peace Mission") == 0)
+        check("the GM's log says how", "the Palm Leaf" in await gm.evaluate("state.log.map(x => x.text).join('|')")); await pl.evaluate("document.querySelector('#dlg').close()")
+        await gm.evaluate("hitDlg(charById('pc1')); $('#hSev').value = 5; askHit(charById('pc1'), {sev: 5, type: 'Stun', name: ''})"); await settle(900); t = await pl.inner_text("#dlgBody")
+        check("phone: a hit offers the Decoration of Gallantry and the Karagite Order", "take 3 stress" in t.lower() and "evade for free" in t.lower(), t); await pl.click('[data-hit="half"]'); await settle(900)
+        check("half the Severity in Stress, and used", await gm.evaluate("charById('pc1').stress") == 3 and await left("Starfleet Decoration of Gallantry") == 0)
+        await gm.evaluate("charById('pc1').stress = 10; askHit(charById('pc1'), {sev: 2, type: 'Stun', name: ''})"); await settle(900); await pl.click('[data-hit="kara"]'); await settle(900)
+        check("phone: Fatigued, the Karagite Order still avoids it", await gm.evaluate("[charById('pc1').stress, charById('pc1').injuries.length, charById('pc1').defeated].join()") == "10,0,false")
+        await pl.evaluate("[...document.querySelectorAll('[data-awt=back]')].find(x => x.dataset.n === 'Star Cross').click()"); await settle(900); check("phone: the sheet can put one back", await left("Star Cross") == 1)
+        # the leader's Pike Medal, used from the ally's phone
+        await gm.evaluate("""() => { const c = charById('pc1'), k = Object.assign(JSON.parse(JSON.stringify(c)), {id: 'cap', name: 'Kira', kind: 'pc', rank: 'Captain', awards: [AW.pike], acted: false, detUsed: {}}); c.rank = 'Lieutenant'; c.stress = 0; c.acted = false; c.xMaj = 0; state.chars.push(k); state.momentum = 3; save(); renderRoster(); }"""); await settle(300)
+        await gm.evaluate("(() => { playerDirect(charById('cap'), {to: 'pc1'}); save(); pools(); renderRoster(); })()"); await settle(900)
+        await pl.click("#rollBtn"); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="command"]'); await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "5 6"); await pl.fill("#rADie2", "14"); await pl.dispatch_event("#rADie2", "input"); await pl.click("#rGo"); await settle(900)
+        check("phone: the leader's Pike Medal is offered", await box() == "pike" and "kira" in (await pl.inner_text(".awBox")).lower(), await box())
+        await pl.click('.awBox [data-k="pike"]'); await settle(900); check("phone: their die is a 1, and their medal is used", await pl.evaluate("roll.assist2") == 1 and await gm.evaluate("awLeft(charById('cap'), AW.pike)") == 0)
+        check("no page errors (awards0101)", not errs, errs[:3])
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:

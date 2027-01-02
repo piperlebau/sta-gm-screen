@@ -144,7 +144,7 @@ function draw() {
   document.body.dataset.alert = (pub.ship && !pub.ship.defeated && pub.ship.alert !== "none" && pub.ship.alert) || "";
   $("#rollBtn").hidden = false;
   $("#rollBtn").disabled = !!c.defeated; // a Defeated character can't take actions (Core p. 292); the turn block says so
-  $("#me").innerHTML = html`${turnHtml(c)}${pImpHtml(c)}${helpOn() ? helpHtml() : ""}${whoHtml(c)}${condHtml(c)}${adHtml(c)}${valuesHtml(c)}${focusHtml(c)}${talentHtml(c)}${moreHtml(c)}${gearPHtml(c)}${shipHtml(pub.ship)}${logHtml()}<details class="pStation">
+  $("#me").innerHTML = html`${turnHtml(c)}${pImpHtml(c)}${helpOn() ? helpHtml() : ""}${whoHtml(c)}${condHtml(c)}${adHtml(c)}${valuesHtml(c)}${focusHtml(c)}${talentHtml(c)}${awardsHtml(c)}${moreHtml(c)}${gearPHtml(c)}${shipHtml(pub.ship)}${logHtml()}<details class="pStation">
     <summary>Bridge station: ${(STATIONS.find(s => s[0] === myStation) || STATIONS[0])[1]}</summary>
     <label for="pStation" class="sub">Which station you sit at, for the On your turn list in Rules</label><select id="pStation" class="pSel">
     ${STATIONS.map(s => html`<option value="${raw(s[0])}"${s[0] === myStation ? " selected" : ""}>${raw(s[1])}</option>`)}</select>
@@ -769,7 +769,7 @@ function openRoll(call, atk) {
           : ""
       }<div class="two"><span>
       ${numStep("rDiff", "Difficulty (ask the GM)", 1, 0, 9)}</span><span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div>
-      ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<div id="rTal" hidden></div><details id="rMore">
+      ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<div id="rTal" hidden></div><div id="rPalmW" hidden>${chk("rPalm", '<span id="rPalmL"></span>', false)}</div><details id="rMore">
       <summary>More options: Determination, talents, complication range</summary><div class="two"><span>
       ${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>${numStep("rRange", "Complication range", (call && call.range) || 1, 1, 5)}</span></div>
       ${chk("rPO", "Spend 1 Determination on a value or Directive that fits: one die is set to 1", false, !(holdsDet(c) && c.det > 0 && (detUsable(c, !!pub.trauma).length || (pub.directives || []).length)))}${
@@ -815,7 +815,8 @@ function setup() {
   const c = pub.me,
     call = roll && roll.call,
     as = call && call.assist,
-    buy0 = num("rBuy", 0),
+    palm = !!($("#rPalm") && $("#rPalm").checked), // the Palm Leaf (awards.js): no dice, Momentum equal to the Difficulty
+    buy0 = palm ? 0 : num("rBuy", 0),
     db0 = diceBuy(num("rFree", 0), buy0),
     po = $("#rPO").checked && !$("#rPO").disabled,
     xmaj = !!($("#rXMaj") && $("#rXMaj").checked && !$("#rXMaj").disabled && (roll.applied || pub.momentum >= extraMajorCost(c, pAtk()))), // Momentum only, never Threat (pp. 260, 264; ruling R184)
@@ -862,8 +863,9 @@ function setup() {
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
     // bonus Momentum with no success condition pays for bought dice first (Core p. 260; talentfx.js pre)
     bon = $("#rUseM").checked ? Math.min(tm.pre, db.cost) : 0,
-    cost = db.cost - bon + tm.cost + xmC,
-    useM = Math.min(pub.momentum, $("#rUseM").checked ? cost : xmC),
+    palmC = palm ? tm.diff : 0,
+    cost = db.cost - bon + tm.cost + xmC + palmC,
+    useM = Math.min(pub.momentum, $("#rUseM").checked ? cost : xmC + palmC),
     rep = pRepOn() ? repOf(c) : null, // Reputation in place of the department (Core p. 169)
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : rep != null ? rep : (c.departments || {})[$("#rDept").value] || 0; // Collaboration: the ally's rating
   // Aim before this attack (p. 288): a re-roll like a talent's, one die (two with Accurate, none with Inaccurate)
@@ -874,7 +876,8 @@ function setup() {
     if (num("rBuy", 0) > db.maxBuy) $("#rBuy").value = String(db.maxBuy);
   }
   return {
-    n: Math.max(1, db.n - tm.drop),
+    n: palm ? 0 : Math.max(1, db.n - tm.drop),
+    palm,
     cost,
     bon,
     useM,
@@ -893,7 +896,8 @@ function setup() {
     manual: $("#rMode").value === "manual",
     po,
     one: tm.one,
-    auto: tm.auto,
+    auto: palm ? tm.diff : tm.auto,
+    buyT: db.cost > 0 && cost > useM, // dice bought by adding Threat (the Citation, awards.js)
     xmaj,
     reach: call && (call.opp || call.soc) ? 0 : reachDiff(c, melee),
     tm,
@@ -901,7 +905,20 @@ function setup() {
   };
 }
 const pRepOn = () => !!($("#rRep") && $("#rRep").checked);
+// the Palm Leaf (awards.js): offered on a plain task when the group has the Momentum its Difficulty asks for (never Threat: it isn't an Immediate spend)
+function pPalmSync() {
+  const w = $("#rPalmW"),
+    call = roll && roll.call,
+    was = $("#rPalm").checked;
+  $("#rPalm").checked = false;
+  const s = !roll.applied && !roll.atk && !(call && (call.opp || call.soc || call.shot || call.aid)) && palmOk(pub.me, $("#rAttr").value, pRepOn() ? "" : $("#rDept").value) ? setup() : null,
+    ok = !!s && s.diff > 0 && !s.fat.fails && pub.momentum >= s.diff + (s.xmaj ? extraMajorCost(pub.me, pAtk()) : 0);
+  w.hidden = !ok;
+  $("#rPalm").checked = ok && was;
+  if (ok) $("#rPalmL").textContent = palmText(s.diff);
+}
 function rollInfo() {
+  pPalmSync();
   const s = setup(),
     need = !$("#rAttr").value || (!$("#rDept").value && !pRepOn());
   talentSync(need ? [] : s.rows, roll.tal);
@@ -919,7 +936,7 @@ function rollInfo() {
     ca = roll.call && roll.call.assist,
     ca2 = roll.call && roll.call.assist2;
   let miss = {lead: 0, as: ""};
-  if (s.manual && !roll.applied && !need) {
+  if (s.manual && !s.palm && !roll.applied && !need) {
     const slots = [];
     if (ca && $("#rADie")) slots.push(["rADie", ca.name]);
     if (pSuite(ca) && $("#rADie3")) slots.push(["rADie3", ca.name + ", second"]);
@@ -931,6 +948,7 @@ function rollInfo() {
     bw.innerHTML = "";
   }
   $("#rGo").textContent = s.manual ? (miss.lead ? miss.lead + (miss.lead === 1 ? " die" : " dice") + " to go" : miss.as ? "Count without " + miss.as + "'s die" : "Count my dice") : "Roll";
+  if (s.palm) $("#rGo").textContent = "Spend " + s.diff + " Momentum: you succeed";
   const plain = !roll.atk && !(roll.call && (roll.call.shot || roll.call.opp));
   $("#rDone").hidden = !roll.applied || !plain || !!roll.rerolling;
   if (roll.applied && plain) $("#rDone").textContent = pDoneText();
@@ -1021,7 +1039,7 @@ function rollInfo() {
     });
   }
   // typed dice: Count my dice waits for the dice, with the reason in the pinned bar (independent review)
-  if (s.manual && !roll.applied && !/\d/.test($("#rDice").value)) {
+  if (s.manual && !s.palm && !roll.applied && !/\d/.test($("#rDice").value)) {
     $("#rGo").disabled = true;
     $("#rCost").textContent = "Type the dice you rolled to count them." + (s.cost ? " " + $("#rCost").textContent : "");
   }
@@ -1047,7 +1065,8 @@ function tally() {
     arange: as && as.proto ? s.range + 2 : 0, // Experimental Vessel (p. 216): the ship's die 2 wider
     auto: s.auto || 0
   });
-  if (as && as.reroute) t.comps *= 2; // Reroute Power: each complication counts as two (Core p. 185)
+  if (roll.awComp) t.comps = Math.max(0, t.comps * (as && as.reroute ? 2 : 1) - roll.awComp); // the Legion of Honor ignores one (awards.js)
+  else if (as && as.reroute) t.comps *= 2; // Reroute Power: each complication counts as two (Core p. 185)
   // defending in an opposed task while Fatigued: 1 less success, or none with the shut-down attribute (Core pp. 256 and 278)
   if (roll.call && roll.call.opp) t.total = defendSuccesses(t.total, pub.me, s.attr);
   if (socFirst()) t.total = Math.max(0, defendSuccesses(t.total, pub.me, s.attr) - reachDiff(pub.me, false)); // and 1 less within Reach (p. 286)
@@ -1110,6 +1129,77 @@ function pDoneText() {
 }
 // a hit that is rolled but not sent: the GM has the roll, not the hit
 const pHitDue = () => !!(roll && roll.applied && roll.dice && roll.dice.length && (roll.atk || (roll.call && roll.call.shot)) && !roll.hitSent && roll.s && tally().ok);
+// the awards this result can use (awards.js awardAfter): the bonus Momentum only where this screen can spend it
+function pAwards(t) {
+  const c = pub.me,
+    call = roll.call,
+    d = roll.dir && c.directed && c.directed.id === roll.dir ? c.directed : roll.dirWho;
+  if (d) roll.dirWho = d;
+  if (roll.rerolling || roll.hitSent || roll.banked || socRole()) return [];
+  return awardAfter(c, {
+    ok: t.ok,
+    comps: t.comps,
+    mom: !(call && call.opp),
+    honored: !!roll.awHonor,
+    threat: !!roll.s.buyT,
+    pike: !!(d && d.pike && !roll.awPike),
+    dirName: d ? d.name : "",
+    dirDie: roll.assist2 || 0
+  });
+}
+async function pAward(k, b) {
+  const x = pAwards(tally()).find(y => y.k === k);
+  if (!x) return;
+  const v = k === "cite" ? d20() : 0,
+    sid = roll.call && roll.call.shot ? roll.call.shot.sid : "";
+  b.disabled = true;
+  if (!(await send({t: "award", n: x.n, k: k === "cite" || k === "pike" ? k : "use", v, sid, by: k === "pike" ? roll.dirWho.by : ""}))) {
+    b.disabled = false;
+    return;
+  }
+  if (k === "cite") {
+    const dar = (pub.me.attributes || {}).daring || 0;
+    roll.awSay = "You rolled " + v + " against Daring " + dar + ": " + (v <= dar ? "1 Threat is taken out." : "no Threat is taken out.");
+  } else if (k === "pike") {
+    roll.assist2 = 1;
+    roll.awPike = true;
+  } else if (k === "legcomp") roll.awComp = (roll.awComp || 0) + 1;
+  else {
+    awBonus(roll.s.tm, x.n);
+    roll.awB = list(roll.awB).concat(x.n);
+    if (k === "honor") roll.awHonor = true;
+    if (sid) roll.call.shot.vers = (roll.call.shot.vers || 0) + 2;
+  }
+  awMark(pub.me, k === "pike" ? "" : x.n, 1); // the next update says the same
+  showResult();
+  if (k === "pike" || k === "legcomp") sendResult("used " + x.n + ", after rolling");
+}
+// a re-roll turned the success into a failure: the bonus Momentum was never gained, so the award isn't used
+function pAwardBack() {
+  if (!list(roll.awB).length || tally().ok) return;
+  roll.awB.forEach(n => {
+    send({t: "award", n, k: "back"});
+    awMark(pub.me, n, -1);
+  });
+  awUnbonus(roll.s.tm);
+  roll.awB = [];
+  roll.awHonor = false;
+}
+// the sheet's own buttons: mark an award used, or not used after all
+async function awardTap(c, n, k, b) {
+  const v = k === "cite" ? d20() : 0;
+  b.disabled = true;
+  if (!(await send({t: "award", n, k: k === "cite" ? "cite" : "mark", d: k === "back" ? -1 : 1, v}))) {
+    b.disabled = false;
+    return noteBar("Not sent: the GM screen isn't open.");
+  }
+  if (k === "cite") noteBar("You rolled " + v + " against Daring " + ((c.attributes || {}).daring || 0) + ": " + (v <= ((c.attributes || {}).daring || 0) ? "1 Threat is taken out." : "no Threat is taken out."));
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-awt]");
+  if (b && pub && pub.me) awardTap(pub.me, b.dataset.n, b.dataset.awt, b);
+});
+const awardsHtml = c => (list(c.awards).length ? html`<div class="pHd"><h2>Awards</h2></div>${awardFolds(c, "ab abF")}` : "");
 function showResult() {
   const s = roll.s,
     t = tally(),
@@ -1157,6 +1247,7 @@ function showResult() {
   if ((roll.assist || roll.assist2) && t.lead === 0 && t.aS)
     h += '<p class="sub">The ship\'s die succeeded, but it only counts when you score at least one success yourself.</p>';
   if (s.tm) h += talentResult(s.tm, t.ok, s.diff, s.bon);
+  h += awardBox(pAwards(t)) + (roll.awSay ? html`<p class="sub">${roll.awSay}</p>` : "");
   if (t.comps) {
     roll.ctraded = roll.ctraded || [];
     h += html`<div class="rSec"><p class="k-group-label">${t.comps}${t.comps === 1 ? " complication: something goes wrong" : " complications: things go wrong"}</p><p class="sub">The GM names the problem, and it becomes a trait. Or trade it: the GM gains 2 Threat instead.</p>${Array.from(
@@ -1448,7 +1539,7 @@ function sendResult(verb) {
       "): " +
       lineOf(t) +
       (t.comps ? " " + t.comps + " complication" + (t.comps === 1 ? "." : "s.") : "") +
-      (s.tm && s.tm.used.length ? " Talents used: " + s.tm.used.join(", ") + "." : "")
+      usedWords(s.tm)
   }).then(ok => {
     r.sent = ok ? "ok" : "fail";
     if (roll === r) paintSent();
@@ -1519,6 +1610,7 @@ onDlg("r", async b => {
     }
     return rollInfo();
   }
+  if (a === "aw") return pAward(b.dataset.k, b);
   if (a === "new") return openRoll();
   if (a === "again") {
     roll = Object.assign(roll, {applied: false, dice: [], assist: null, assist2: null, assist3: null, mom: 0, picked: [], repeat: a === "again", detSpent: false, uyDone: false, deepDone: false});
@@ -1535,7 +1627,8 @@ onDlg("r", async b => {
       assist = null,
       assist2 = null,
       assist3 = null; // Advanced Sensor Suites: the ship's second die
-    if (s.manual) {
+    if (s.palm) dice = []; // the Palm Leaf: no roll
+    else if (s.manual) {
       dice = ($("#rDice").value.match(/\d+/g) || [])
         .map(Number)
         .filter(v => v >= 1 && v <= 20)
@@ -1569,9 +1662,11 @@ onDlg("r", async b => {
       const dt = roll.atk && roll.atk.deadly && !(s.tm && s.tm.deadlyFree) ? 1 : 0, // Killer's Instinct: no Threat for Deadly
         et = (roll.atk && roll.atk.esc) || 0;
       roll.deadT = dt; // Out of Necessity can take it back
-      if (s.cost || s.addT || s.po || dt || s.xmaj || et || s.gain || s.pair)
+      const aw = s.tm.aw.concat(s.palm ? [AW.palm] : []); // awards used with this roll
+      if (s.cost || s.addT || s.po || dt || s.xmaj || et || s.gain || s.pair || aw.length)
         await send({
           t: "roll",
+          aw,
           gain: s.gain || 0,
           pair: s.pair || "",
           useM: s.useM,
@@ -1591,7 +1686,7 @@ onDlg("r", async b => {
     roll.assist2 = assist2;
     roll.assist3 = assist3;
     showResult();
-    sendResult("rolled");
+    sendResult(s.palm ? "succeeds for " + s.diff + " Momentum (the Palm Leaf), with no dice" : "rolled");
     rollInfo();
     return;
   }
@@ -1666,6 +1761,7 @@ onDlg("r", async b => {
     else roll.rerolled = true;
     roll.reTal = null;
     roll.picked = [];
+    pAwardBack();
     showResult();
     sendResult(tr ? "used " + tr.name + " and re-rolled to" : "re-rolled to");
     return;
@@ -2204,7 +2300,7 @@ function onPush(d) {
         <div class="hHead"><span class="hSevN">${String(d.sev)}<i>Sev</i></span><span class="hSevT"><b>${d.type}${d.name ? ": " + d.name : ""}</b></span></div>
         ${d.from ? html`<p class="out">${d.from}.</p>` : ""}
         ${d.note ? html`<p class="alert">${d.note}</p>` : ""}<div class="hOpts">
-        ${d.avoid ? html`<button type="button" class="btn hAct pri" data-hit="avoid"><b>${d.avoid}</b>${d.avoidD ? html`<small>${d.avoidD}</small>` : ""}</button>` : ""}
+        ${d.avoid ? html`<button type="button" class="btn hAct pri" data-hit="avoid"><b>${d.avoid}</b>${d.avoidD ? html`<small>${d.avoidD}</small>` : ""}</button>` : ""}${list(d.extra).map(([k, n, t]) => html`<button type="button" class="btn hAct" data-hit="${k}"><b>${n}</b><small>${t}</small></button>`)}
         <button type="button" class="btn hAct" data-hit="take"><b>${d.take}</b>${d.takeD ? html`<small>${d.takeD}</small>` : ""}</button></div>
         <p class="sub">To avoid the Injury costs Stress equal to the severity. Any Injury you take defeats you (Core p. 292).</p>`, "combat"
     );

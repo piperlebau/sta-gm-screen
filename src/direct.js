@@ -39,7 +39,7 @@ function playerDirect(c, a) {
   if (local && list(local.chars).includes(T.id)) {
     state.momentum -= cost;
     T.xMaj = charRound(T);
-    T.directed = {id: uid(), by: c.id, name: rankName(c), at: ((c.attributes || {}).control || 0) + ((c.departments || {}).command || 0), ad: (c.departments || {}).command || 0, round: charRound(T)};
+    T.directed = {id: uid(), by: c.id, name: rankName(c), at: ((c.attributes || {}).control || 0) + ((c.departments || {}).command || 0), ad: (c.departments || {}).command || 0, round: charRound(T), pike: awLeft(c, AW.pike) > 0}; // pike: the Pike Medal can make that die a 1 (awards.js)
     addLog(c.name + " Directs " + T.name + (cost ? ": 1 Momentum" : ": no cost (" + freeDirect(c) + ")") + ". " + T.name + " takes one major action now, and " + c.name + "'s die assists (Control + Command; Core p. 289).", sc.id);
     crewActed(c);
     turnDone(c);
