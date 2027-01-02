@@ -8,7 +8,7 @@ const canImprove = c => !!c && !noImprove(c) && Object.keys(IMP).some(k => impLe
 // ---- talents gained in play (pp. 146 and 167): checked against the talent list's requirement (rules.js talentReq), never
 // blocked for the GM (who can allow it)
 // a Species Sourcebook species' talents are in its own entry (build.py: tal), so they are looked up there
-const spTal = t => ({title: t.name, summary: t.text, cost: t.req, page: t.page, book: "species", section: "talents", group: "Species talents"});
+const spTal = t => ({title: t.name, summary: t.text, req: t.req, cost: t.req, page: t.page, book: "species", section: "talents", group: "Species talents"});
 const talEntry = n => {
   if (!n) return null;
   const e = DATA.find(x => x.section === "talents" && talentKey(x.title) === talentKey(n));
@@ -19,7 +19,7 @@ const talEntry = n => {
 function talReqOf(c, n) {
   const e = talEntry(n);
   if (!c || !e) return {ok: true};
-  return talentReq(e.cost, {species: speciesName(c), species2: c.heritage || "", at: c.attributes, dp: c.departments, support: c.kind === "support", values: list(c.values).length, talents: list(c.special).filter(x => talEntry(x.name) && talentKey(x.name) !== talentKey(n)).length, inPlay: true});
+  return talentReq(e.req || e.cost, {species: speciesName(c), species2: c.heritage || "", at: c.attributes, dp: c.departments, support: c.kind === "support", values: list(c.values).length, talents: list(c.special).filter(x => talEntry(x.name) && talentKey(x.name) !== talentKey(n)).length, inPlay: true});
 }
 // talents they could take when brought back: a different one each time (p. 146); their own species' talents too
 const backTalents = c => {
