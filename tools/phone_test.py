@@ -921,6 +921,9 @@ async def social1217(b):
         await gm.click('[data-so="resist"]'); await gm.wait_for_timeout(100)
         await gm.fill("#rN", "1"); await gm.click('[data-so="typed"][data-sop="r"]'); await gm.wait_for_timeout(100)
         check("Q8: Vrel failed to resist", "failed to resist" in (await gm.inner_text("#dlgTitle")).lower())
+        await gm.click("#dlgCancel"); await settle(300); check("closed without an answer, the request still waits (2027-01-01)", "makes a request" in (await gm.inner_text("#inList")).lower())
+        await gm.click('[data-srq="go"]'); await gm.wait_for_timeout(200); await gm.click('[data-so="agree"]'); await settle(1200)
+        check("answered: it leaves To handle, is logged once, and the player's phone says how it came out", await gm.evaluate("state.socReqs.length") == 0 and await gm.evaluate("state.log.filter(x => /makes a request.*Let us through/.test(x.text)).length") == 1 and "Vrel agrees" in await pl.evaluate("($('#pNoteBar') || {}).textContent || ''"), await pl.evaluate("($('#pNoteBar') || {}).textContent || ''"))
         check("no page errors (phone social1217)", not errs, errs[:2])
 
 async def gear1218(b):
@@ -1246,6 +1249,35 @@ async def direct1231(b):
         check("used once", await gm.evaluate("!charById('pc1').directed") and "directs you" not in await pl.inner_text("#me"))
         await pl.evaluate("document.querySelector('#dlg').close()"); await pl.click("#rollBtn"); check("phone: the next roll has no such die", await pl.locator("#rADie2").count() == 0)
         check("no page errors (direct1231)", not errs, errs[:3])
+
+
+async def shiphit0101(b):
+    """2027-01-01, the committee's lost ship hits: a player's hit with the ship's weapons waits in To handle on the GM screen until it is applied, even if the
+    player closes the phone's window; the phone's Send button and the GM's Apply button are in sight; the GM's own shot warns before it is dropped."""
+    with Server(8881 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        fix = lambda pg, d: pg.evaluate("v => { const q = v.slice(), g = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => (a instanceof Uint32Array && q.length ? ((a[0] = q.shift() - 1), a) : g(a)); window.unfix = () => { crypto.getRandomValues = g; }; }", d)
+        await gm.evaluate("""() => { const s = state.chars.find(x => x.name === 'USS Calloway'); s.sceneId = cur().id; s.disarmed = false; const e = fromShip({id: 'x', name: 'Raider', scale: 4, systems: {communications: 9, computers: 10, engines: 10, sensors: 11, structure: 9, weapons: 10}, departments: {command: 3, conn: 2, engineering: 3, medicine: 1, science: 3, security: 3}, weapons: [{name: 'Phaser banks', range: 'Medium', damage: 8}]}, 'Raider', 'gm');
+          e.id = 'rd'; e.sceneId = cur().id; e.hidden = false; e.shieldsDown = false; e.shields = e.shieldsMax; state.chars.push(e); save(); renderRoster(); fireDlg(s); }"""); await settle(600)
+        await gm.evaluate("(() => { const s = $('#fBy'); if (s) { s.value = 'pc1'; s.dispatchEvent(new Event('input', {bubbles: true})); } })()"); await gm.click("#fPhone"); await settle(900)
+        check("phone: the shot arrives", await pl.evaluate("$('#dlg').open"), await pl.evaluate("document.body.innerText.slice(0, 300)"))
+        await fix(pl, [2, 2, 2, 2]); await pl.click("#rGo"); await pl.evaluate("unfix()"); await settle(900)
+        seen = "s => { const b = document.querySelector(s), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.bottom <= innerHeight && (e === b || b.contains(e)); }"
+        check("phone: Send the hit is in sight without scrolling", await pl.evaluate(seen, '[data-r="shotsend"]'))
+        t = await gm.evaluate("$('#inList').innerText"); check("the GM has a card for the hit at once", "hit Raider" in t and "need you" in (await gm.inner_text("#needBtn")).lower(), t)
+        for _ in range(3):  # the player closes the window and its warning
+            if await pl.evaluate("$('#dlg').open"): await pl.click("#dlgCancel"); await settle(200)
+        check("the player dropped it, and the GM still has it", not await pl.evaluate("$('#dlg').open") and "hit Raider" in await gm.evaluate("$('#inList').innerText"))
+        sh = await gm.evaluate("charById('rd').shields"); await gm.click("[data-shot=go]"); await settle(300); check("Apply is at the foot of the window, in sight", await gm.evaluate(seen, '#dlg [data-r="shiphit"]'))
+        await gm.click('#dlg [data-r="shiphit"]'); await settle(500); check("applied: shields drop, and the card goes", await gm.evaluate("charById('rd').shields") < sh and "hit Raider" not in await gm.evaluate("$('#inList').innerText"), [sh, await gm.evaluate("charById('rd').shields")])
+        await gm.evaluate("closeDlg()")
+        for how in ("close", "esc"):  # the GM's own shot
+            await gm.evaluate("charById('rd').turns = 0; charById('rd').acted = false; fireDlg(charById('rd'))"); await settle(200); await fix(gm, [2, 2, 2, 2]); await gm.click("[data-f=now]"); await gm.evaluate("unfix()"); await settle(300)
+            check("GM's shot: Apply is in sight (" + how + ")", await gm.evaluate(seen, "#rHitS")); go = (lambda: gm.click("#dlgCancel")) if how == "close" else (lambda: gm.keyboard.press("Escape"))
+            await go(); check("the first " + how + " says the hit isn't applied", await gm.evaluate("$('#dlg').open") and "isn't applied yet" in await gm.inner_text("#rNote"))
+            if how == "close": await gm.click("#rHitS"); await settle(300); check("Apply goes once it is done", not await gm.is_visible("#rHitS"))
+            await go(); await settle(100); check("then it closes", not await gm.evaluate("$('#dlg').open"))
+        check("no page errors (shiphit0101)", not errs, errs[:3])
 
 
 async def recheck0101(b):

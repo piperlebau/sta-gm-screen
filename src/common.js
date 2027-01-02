@@ -159,6 +159,16 @@ function tileFit(box) {
       cs = t && getComputedStyle(t);
     if (t && t.clientWidth && w.getBoundingClientRect().width > t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) w.classList.remove("nw");
   }
+  // fewer to a line until every word fits inside its tile ("Astrophysics" was cut off at four to a line, 2027-01-01)
+  const spills = () =>
+    [...box.querySelectorAll(".k-tile")].some(t => {
+      const r = document.createRange(),
+        cs = getComputedStyle(t);
+      r.selectNodeContents(t);
+      return t.clientWidth && [...r.getClientRects()].some(q => q.width > 1 && q.left < t.getBoundingClientRect().left + Math.min(4, parseFloat(cs.paddingLeft)));
+    });
+  for (let n = parseInt(box.style.getPropertyValue("--k-cols"), 10) || 0; n > 1 && spills(); ) box.style.setProperty("--k-cols", --n);
+  box.dataset.fit = box.clientWidth;
 }
 function tileSelects(root) {
   if (!root) return;
@@ -221,10 +231,11 @@ function tileSelects(root) {
           return html`<button type="button" class="k-tile${num ? " k-has-num" : ""}" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}>${raw(num)}<b>${nm}</b>${d ? html`<small>${d}</small>` : ""}</button>`;
         })
         .join("");
-      // ...unless it is wider than its tile ("Hand-to-Hand Combat" in a third of a dialog): then it may break at a hyphen.
-      // Measured once laid out (the dialog may still be opening)
-      requestAnimationFrame(() => tileFit(box));
+      box.dataset.fit = "";
     }
+    // ...unless it is wider than its tile ("Hand-to-Hand Combat" in a third of a dialog): then it may break at a hyphen.
+    // Measured once laid out (the dialog may still be opening, or the tiles are in a part opened later)
+    if (box.dataset.fit !== String(box.clientWidth || "-")) requestAnimationFrame(() => box.clientWidth && tileFit(box));
     for (const b of box.querySelectorAll(".k-tile")) b.setAttribute("aria-pressed", String(b.dataset.tileVal === s.value));
   }
 }
@@ -308,13 +319,15 @@ const html = (strings, ...vals) =>
 // A character without one shows the plain name. Trek words (owner, 12-11).
 const RANK_SHORT = {
   "Fleet Admiral": "Fleet Adm.", "Admiral": "Adm.", "Vice Admiral": "V. Adm.", "Rear Admiral": "R. Adm.", "Commodore": "Cmdre.",
-  "Captain": "Capt.", "Commander": "Cmdr.", "Lieutenant Commander": "Lt. Cmdr.", "Lieutenant": "Lt.", "Lieutenant Junior Grade": "Lt. jg",
+  "Captain": "Capt.", "Commander": "Cmdr.", "Lieutenant Commander": "Lt. Cmdr.", "Lieutenant": "Lt.", "Lieutenant (junior grade)": "Lt. jg",
   "Ensign": "Ens.", "Cadet": "Cdt.", "Chief Petty Officer": "CPO", "Petty Officer": "PO", "Crewman": "Crew."
 };
 const rankOf = c => String((c && (c.rank || (c.fin && c.fin.rank))) || "").trim();
+// however the rank was typed: "Lieutenant Junior Grade", "Lieutenant (Junior Grade)" (the builder writes "(junior grade)")
+const rankShort = r => RANK_SHORT[r] || (/^lieutenant,? \(?junior grade\)?$/i.test(r) ? "Lt. jg" : r);
 const rankName = (c, full) => {
   const r = rankOf(c);
-  return r && c && c.name ? (full ? r : RANK_SHORT[r] || r) + " " + c.name : (c && c.name) || "";
+  return r && c && c.name ? (full ? r : rankShort(r)) + " " + c.name : (c && c.name) || "";
 };
 // Uniform colours by department, from the character's role (or its one top department), for the PADD header and the
 // scene list. The colours follow Technical Manual p. 41 by campaign year (ruling R90): from the 2350s (and with no campaign

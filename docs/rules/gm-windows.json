@@ -1,4 +1,144 @@
 {
+ "_committee": {
+  "_about": "What the GM, designer and player seats said the new screen needs (2027-01-01, docs/check/committee-0101). where: always in sight, in a fight, one tap, tucked away, or a rule for the whole screen. Not tested yet: for the mockup. The owner hasn't agreed to these yet.",
+  "needs": [
+   {
+    "must": "Threat and Momentum",
+    "where": "always",
+    "from": "GM"
+   },
+   {
+    "must": "The scene's name and its traits; they never scroll away",
+    "where": "always",
+    "from": "GM"
+   },
+   {
+    "must": "Everyone here by name: crew with Stress, ships with shields and breaches; hurt, defeated and dying people loudly",
+    "where": "always",
+    "from": "GM"
+   },
+   {
+    "must": "What waits for the GM, two cards at once, each whole with its buttons; it stays until dealt with. Oldest stays put, new ones join under it, dying goes first",
+    "where": "always",
+    "from": "GM"
+   },
+   {
+    "must": "Who the GM is waiting on",
+    "where": "always",
+    "from": "GM, designer"
+   },
+   {
+    "must": "The last result, large, until cleared or replaced",
+    "where": "always",
+    "from": "GM"
+   },
+   {
+    "must": "Several lines of notes",
+    "where": "always",
+    "from": "GM"
+   },
+   {
+    "must": "A running track and how full it is",
+    "where": "always",
+    "from": "GM"
+   },
+   {
+    "must": "Undo, saying what it will undo; search",
+    "where": "always",
+    "from": "GM, designer"
+   },
+   {
+    "must": "Whose side is up, the round, next round, who has acted, an enemy ship's turns left",
+    "where": "in a fight",
+    "from": "GM"
+   },
+   {
+    "must": "Stand down",
+    "where": "in a fight",
+    "from": "GM"
+   },
+   {
+    "must": "A character's numbers, focuses, values and weapons without giving them the turn",
+    "where": "one tap",
+    "from": "GM, player"
+   },
+   {
+    "must": "Give someone the turn, and say their turn is done, as two plain controls",
+    "where": "one tap",
+    "from": "GM, player"
+   },
+   {
+    "must": "Roll, ask to roll, attack, request, take a hit, use a value, First Aid",
+    "where": "one tap",
+    "from": "GM"
+   },
+   {
+    "must": "Three or four common Threat spends, then the full list",
+    "where": "one tap",
+    "from": "GM"
+   },
+   {
+    "must": "Stations, fire, damage; each station roll can go to the phone of whoever sits there",
+    "where": "one tap",
+    "from": "GM, player"
+   },
+   {
+    "must": "Bring someone in, reveal or hide, start the next prepared scene, end the scene",
+    "where": "one tap",
+    "from": "GM"
+   },
+   {
+    "must": "A few words on each NPC: what they want, what they hide",
+    "where": "one tap",
+    "from": "GM"
+   },
+   {
+    "must": "Who has a phone, who sits at which station",
+    "where": "one tap",
+    "from": "GM, designer"
+   },
+   {
+    "must": "Campaign settings, saving, join code, real dice, help, clock and stardate, Directives; edit, duplicate, remove; starting Threat; Position, Move, change sides; the ship code; the guides",
+    "where": "tucked away",
+    "from": "GM"
+   },
+   {
+    "must": "Cards from phones: a hit on a person, a ship's hit, a request, a lie check, a value complied with, gear, a question or trait paid for with Momentum",
+    "where": "always",
+    "from": "GM"
+   },
+   {
+    "must": "A half-made roll or ask survives an interruption, Escape, Join code and Campaign",
+    "where": "rule",
+    "from": "GM, designer"
+   },
+   {
+    "must": "Rules, notes and search open beside the work, not behind a window",
+    "where": "rule",
+    "from": "designer"
+   },
+   {
+    "must": "A phone never changes what a button on the GM screen is about to do",
+    "where": "rule",
+    "from": "GM, designer"
+   },
+   {
+    "must": "With nobody taking turns, the middle shows notes, traits and the cast",
+    "where": "rule",
+    "from": "GM"
+   },
+   {
+    "must": "Small jobs, such as naming a complication, are done in the card they arrived in",
+    "where": "rule",
+    "from": "GM"
+   },
+   {
+    "must": "Stop mid-scene and pick up exactly there",
+    "where": "one tap",
+    "from": "GM"
+   }
+  ]
+ },
  "_about": "What every view and window of the GM screen must show and let the GM do, so a new look can't lose anything. Started 2027-01-01 from the live screen (commit e322b05) and the pages named. tools/gm_checklist_test.py opens each one in a sample game (tools/gm_tour.py) and checks every item, by words, so it works for any layout. It also checks that every button and field the screen had is still there (gm-inventory.json). To drop or rename something the owner agreed to, add it to _agreed with the date. It can't tell whether a page is clear or good-looking, or whether a button does the right thing: gm_test.py checks what they do.",
  "_agreed": {},
  "_gaps": [

@@ -64,6 +64,18 @@ function incomingItems() {
       btns: [["Resolve hit", "ph", "go", h.id, 1], ["Ignore", "ph", "no", h.id]]
     });
   }
+  // a player's hit with the ship's weapons (shipfire.js): it waited only as a chip on the ship's card, and was easily missed
+  for (const [sid, p] of Object.entries(state.shots || {})) {
+    const T = ch(p.shot.targetId);
+    if (!p.res || !p.res.ok || p.shot.done || !T) continue;
+    out.push({
+      type: "Hit",
+      need: true,
+      title: p.shot.by + " hit " + T.name,
+      text: p.spend ? p.shot.by + " chose: " + spendLine(p.spend, p.shot) + "." : p.shot.by + " is choosing how to spend the Momentum. You can apply the hit without waiting.",
+      btns: [["Apply hit", "shot", "go", sid, 1]]
+    });
+  }
   // First Aid rolled on a phone that worked (aid.js)
   for (const A of (state.aidCalls || []).filter(x => x.ok && ch(x.pid)))
     out.push({type: "First Aid", need: true, title: A.by + "'s " + A.n.replace(/^Heal/, "healing roll") + " worked", text: cap(aidWorks(A, ch(A.pid))), btns: [[aidVerb(A, ch(A.pid)), "aidc", "go", A.id, 1], ["Ignore", "aidc", "no", A.id]]});
@@ -154,6 +166,7 @@ $("#inList").addEventListener("click", ev => {
     return renderIncoming();
   }
   if (d.ph) return hitAct(d.id, d.ph);
+  if (d.shot) return openShotDlg(d.id);
   if (d.aidc) return aidAct(d.id, d.aidc);
   if (d.rq) return reqAct(d.id, d.rq);
   if (d.spu) return spendAct(d.spu);
