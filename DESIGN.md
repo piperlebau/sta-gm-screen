@@ -48,7 +48,7 @@ step 3 puts the kit into the code.
 ## The new look (branches builder-look and gm-look; Piper, 2027-01-01 and 01-02)
 
 **Colors mean one thing each.** Light purple: you can pick it. Near white: picked. Orange: the next step. Tan: back out. Blue: read. Brick: frame.
-Rose: the other side. Peach: notes. Where this differs from rule 13, this is the new look's rule.
+Rose: the other side. Peach: notes. An action has its own color: Roll sky blue, Attack red, Request yellow. Where this differs from rule 13, this is the new look's rule.
 
 **The frame is the controls.** One big frame for a page. Its side is the sections or the actions, its second bar the topics, its large title says where you are or who
 you're looking at. Nothing is framed inside it. Ask of every page: what does the frame do here?

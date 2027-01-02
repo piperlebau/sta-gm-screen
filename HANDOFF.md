@@ -9,8 +9,10 @@ Read this section and DESIGN.md at the start of a chat, and again after a chat i
 **One batch at a time** (Piper, 2027-01-02, after two redesigns were open at once and she had seen about 20 small mockup rounds in a day)
 - Finish a batch, test it, show it once, then ask about going live. Don't open a second redesign.
 - Mockups only for new screens or layout changes. Show other work as screenshots.
-- **The mockup board holds what she picked** (artifact 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171, design/canvas-a, rows A to U). Before you change a screen, read its row, the notes beside it and its
-  CHANGELOG entry. If the change undoes a pick of hers, ask her first. A new mockup is a new row on the board, not a picture in the chat.
+- **No drift without a decision** ("I don't want to drift again without there being intention behind it"). Before each batch, tell her in three lines: which step of the plan it is, which of her picks
+  (docs/picks.md) it touches, and what done looks like. Work that isn't in that step goes on the list, not in the batch. Changing the order or a pick needs her yes, written down with its date.
+- **The mockup board holds what she picked** (artifact 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171, design/canvas-a, rows A to V). Before you change a screen, read its row, the notes beside it and its
+  CHANGELOG entry. A new mockup is a new row on the board, not a picture in the chat.
 - Stop her only for a real choice. Don't send a picture for each tweak.
 - Finish the work in progress, report briefly, then wait. Ask before anything big.
 - Run the full suite before you call a batch done. Stay in one chat across batches.
@@ -45,7 +47,7 @@ Read this section and DESIGN.md at the start of a chat, and again after a chat i
 **Her table:** the Enterprise-D (Galaxy class) in 2364; a Saurian, a Klingon, a Vulcan and an android. Sunday evenings. The app must work for any table.
 
 ## 2. Now (2027-01-02)
-- **The batch:** the GM screen's new look, branch `gm-look`. Plan and next step: docs/plan/gm-look.md. The four main pages are laid out. Next is the guide and pinning.
+- **The batch:** the GM screen's new look, branch `gm-look`. Plan and next step: docs/plan/gm-look.md. The four main pages are laid out. Waiting for her eight picks on the mockup board, row V. Then the guide and pinning. Her picks: docs/picks.md.
 - **Waiting its turn:** the builder's new look, branch `builder-look`. Species, Environment and Talents were shown to her. The other steps have the look, but their
   words aren't rewritten. docs/rules/builder-steps.json `_gaps` lists what the books give and the builder doesn't. Merge nothing until she says yes.
 - **Finished on main, not live, not asked about yet:** Starfleet awards (src/awards.js), the players' ship acting by itself (Extensive Automation), the GM screen faults
@@ -126,7 +128,7 @@ Ask her first, every time. Show finished pages before they go live.
    It must hold no GM data (smoke.py checks).
 
 Other artifacts:
-- Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to U; row T is the ship list mockup she hasn't marked up yet, row U the cast tracker). Its pages and generators are in
+- Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to V; row T is the ship list mockup she hasn't marked up yet, row U the cast tracker). Its pages and generators are in
   design/canvas-a/ (README there). Publish changed pages with mode "patch".
 - Parts kit: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78 (its project/ is design/kit/). Send changed files, then
   design-system.json last, with lastChange updated.
