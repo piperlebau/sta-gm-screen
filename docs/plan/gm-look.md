@@ -6,17 +6,18 @@ How each choice was made: docs/archive/handoff-2027-01-02.md, item 3e.
 **How it works:** the crew stands down the left edge and the other side down the right. What the GM is doing is between them. Four pages share one
 frame: Scene, Rules, NPCs, Notes. Looking at someone doesn't give them the turn. The orange block in the foot is the one next step.
 
-**Her earlier picks, back in the new look (2027-01-02).** The new look had undone six December picks; the lead hadn't read the mockup board before drawing. Five are back in the code. Each
+**Her earlier picks, back in the new look (2027-01-02).** The new look had undone these; the lead hadn't read the mockup board before drawing. All but the sixth are back in the code. Each
 is a pair on the board, row V: a = her December pick, b = how the new look had it. **Waiting for her picks:**
 1. Rules: a thin topic bar (a) or a row of topic buttons (b). In the code: a.
 2. Notes: one width and no wrapping (a) or wrapped (b). In the code: a, with a Wrap lines button. The lead recommends wrapping unless the notes hold a table.
 3. Scene: the last roll, earlier rolls, running tracks and Directives in sight (a) or only the last roll (b). In the code: a. A card from a phone takes the room of the rolls and Directives.
-4. Attack: red (a) or purple (b). In the code: a.
+4. Action buttons: Roll blue, Attack red, Request yellow (a) or all purple (b). In the code: a.
 5. A name tapped on a page to read: a small card (a) or the whole card (b). In the code: a. A ship still opens its whole card.
 6. The attack window: a row of targets (a) or the names at the sides (b). In the code: b.
+7. Talents and special rules: on the card (a) or behind More (b). In the code: a.
+8. Stress and Shields: a number and a bar (a) or a number (b). In the code: a.
 
-**Also different from the December screen,** seen side by side on 2027-01-02, not decided: an NPC's talents and special rules, Position, Use a value and Adversary are behind More; there is no Roll button that is
-always in sight; Help, Real dice and the session clock moved under Table; Stress is a number with no bar; Momentum is a number with no blocks; buttons no longer have colors of their own.
+**Also different from the December screen,** seen side by side on 2027-01-02, not decided: Position, Use a value (for an NPC) and Adversary are behind More; no Roll button that is always in sight; Help, Real dice and the session clock are under Table; Momentum is a number with no blocks.
 
 Compared with the new look: the notes on every row, pictures of 18 of the 81 frames (rows E, G, J, K, N, P, Q, R, S), and the CHANGELOG entries for rows C, E, H, J, K and N to P. Not compared: the phones (F, T, U).
 

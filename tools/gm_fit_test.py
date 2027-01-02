@@ -111,6 +111,13 @@ async def main():
         check("notes keep their lines, in one width", await pg.evaluate("(() => { const s = getComputedStyle($('#cNote')); return s.whiteSpace === 'pre' && /mono/i.test(s.fontFamily); })()"))
         await pg.evaluate(RESET); await pg.evaluate(G.BACK); await pg.evaluate("() => { " + TALK + "; cur().tracks = [{id: 'tk', name: 'Open the sealed container', kind: 'x', size: 12, done: 5, res: 1, diff: 2, bt: true}]; tracks = cur().tracks; renderConsole(); }")
         see = (await pg.inner_text("#cMid") + await pg.inner_text("#cTray")).upper(); check("tracks, rolls and Directives are in sight", all(x in see for x in ("OPEN THE SEALED CONTAINER", "ILEN TORRAK ROLLED", "THE PRIME DIRECTIVE")), see[-300:])
+        await pg.evaluate(RESET); await pg.evaluate(G.BACK); await pg.evaluate("() => { " + FIGHT + "; renderConsole(); }")
+        n = await pg.evaluate("[document.querySelectorAll('.cTal button').length, charById('kv').special.length]"); check("an NPC's talents are on the card", n[0] == n[1] > 0, n)
+        for i in range(n[0]):
+            await pg.click('.cTal [data-talent="%d"]' % i); await pg.wait_for_timeout(80); got = await pg.evaluate("i => [$('#dtitle').textContent, charById('kv').special[i].name, !!$('#dbody .abL dd')]", i); check("talent %d opens beside the work" % (i + 1), got[0] == got[1] and got[2], got)
+        await pg.evaluate("closeDetail(); renderConsole()")
+        cols = await pg.evaluate("['roll', 'attack', 'request', 'hit'].map(k => getComputedStyle($('#cSR [data-do=' + k + ']')).backgroundColor)"); check("roll, attack and request each have a color", len(set(cols)) == 4, cols)
+        seg = await pg.evaluate("[...document.querySelectorAll('#cUs .cWho')].map(x => { const c = charById(x.dataset.look); return [x.querySelectorAll('.seg i.on').length, c.stress]; })"); check("Stress shows as a bar for everyone in the crew", seg and all(x[0] == x[1] for x in seg), seg)
         # the last result is the last roll that was made
         await pg.evaluate("() => { openRoll(charById('p3')); for (const k of ['reason', 'science']) document.querySelector('[data-num=' + k + ']').click(); }"); await pg.wait_for_timeout(100); await pg.click("#cNext"); await pg.wait_for_timeout(200)
         last = await pg.evaluate("[state.conLast.dice.map(x => x[0]).join(), roll.dice.join(), state.conLast.ok === roll.ok, state.conLast.mom === roll.mom]"); check("the last result is the real last roll", last[0] == last[1] and last[2] and last[3], last)

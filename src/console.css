@@ -336,3 +336,12 @@ body.con #con #cols .cEnt .cPg small{font:400 10px/9px var(--k-font-display);let
 .cAside{flex:0 0 210px;display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden}#con.scn #cIn:has(.cKeep){grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#con.scn #cTray .cKeep{height:112px}
 #con .cKeep>button[data-pane=tracks]{height:auto;min-height:28px}#con .cKeep>button[data-pane=tracks] span{font-size:16px;line-height:1;padding:5px 10px 4px}
 #con.scn.reading #cIn:has(.cKeep){grid-template-columns:minmax(0,1fr)}#con.scn.reading #cIn .cKeep+.cKeep{display:none}
+/* actions have colors of their own, as in December: a roll sky blue, an attack red, a request yellow */
+#con .btn.rl{background:#6CCBE8!important}#con .btn.rq{background:#F2CF5B!important}#con button.cAct.atk{--seg:var(--atk)}
+/* Stress and shields as bars, in the lists and on the card */
+.cWho .seg{display:flex;gap:2px;width:100%;margin-top:3px;flex:none}.cWho .seg i{flex:1;height:5px;background:#0000002b}.cWho .seg i.on{background:#000}.cWho.out .seg{display:none}
+#con .cTrack .seg{flex:0 0 110px;max-width:110px}#con .cTrack .seg i{height:14px}#cPop .cTrack .seg{flex-basis:80px}
+/* what they can do that others can't: tap one to read it */
+.cTal{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0}#con .cTal button{height:26px;padding:0 10px 3px;background:var(--blue);font-size:15px;line-height:1;display:flex;align-items:flex-end;letter-spacing:0}#con .cTal button:last-child{border-radius:0 13px 13px 0}
+#con.scn .cFacts{line-height:1.26;gap:2px 10px}#con.scn .cTwo{margin-top:0}#con.scn:not(.thin) .cCard{gap:6px}#con.scn .cAbout{gap:4px}
+#con.scn .cNotes:not(.flat) textarea{line-height:1.38}

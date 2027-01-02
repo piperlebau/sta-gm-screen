@@ -29,7 +29,7 @@ function cWho(arr, fight) {
     <span class="n">${n[0]}${n[1] ? html`<small>${n[1]}</small>` : ""}</span><span class="t"><b>${arr.length > 1 ? c.name.replace(/\s+\d+$/, "") : cShort(c)}</b>${
       arr.length > 1
         ? html`<span class="pips">${arr.map((x, i) => html`<i class="${x.defeated ? "x" : x.acted ? "d" : ""}">${String(i + 1)}</i>`)}</span>`
-        : html`<small>${turn ? "Has the turn" : line}</small>`
+        : html`<small>${turn ? "Has the turn" : line}</small>${isShip(c) && !c.shieldsDown ? cSeg(c.shields, c.shieldsMax, 12) : usesStress(c) ? cSeg(c.stress, c.stressMax, 12) : ""}`
     }</span><span class="e"></span></button>`;
 }
 function cGroups(arr) {
@@ -46,7 +46,7 @@ const cNum = (o, keys, c) => keys.map(k => html`<button type="button" data-num="
 const cWeapons = c => list(c.attacks).map(w => html`<div class="cWp"><b>${w.name}</b> ${[w.type, (w.injury || "") + " " + (w.severity || ""), w.qualities].map(x => String(x || "").trim()).filter(Boolean).join(", ")}</div>`);
 function cSub(c) {
   const ph = isCrew(c) && list(state.conPhones).includes(c.id),
-    tracks = html`${usesStress(c) ? html`<div class="cTrack">Stress <b>${String(c.stress)}</b><button type="button" data-do="s-" aria-label="Less Stress">−</button><button type="button" data-do="s+" aria-label="More Stress">+</button></div>` : ""}${isCrew(c) && holdsDet(c) ? html`<div class="cTrack">Determination <b>${String(c.det)}</b></div>` : ""}${!isCrew(c) && c.pthreatMax ? html`<div class="cTrack">Personal Threat <b>${String(c.pthreat)}</b></div>` : ""}`;
+    tracks = html`${usesStress(c) ? html`<div class="cTrack">Stress <b>${String(c.stress)}</b>${cSeg(c.stress, c.stressMax, 12)}<button type="button" data-do="s-" aria-label="Less Stress">−</button><button type="button" data-do="s+" aria-label="More Stress">+</button></div>` : ""}${isCrew(c) && holdsDet(c) ? html`<div class="cTrack">Determination <b>${String(c.det)}</b></div>` : ""}${!isCrew(c) && c.pthreatMax ? html`<div class="cTrack">Personal Threat <b>${String(c.pthreat)}</b></div>` : ""}`;
   return html`<div class="cSubL"><span>${[isCrew(c) ? [speciesName(c), c.role].filter(Boolean).join(", ") : cState(c)[1], c.protection ? "Protection " + c.protection : "", c.kind === "minor" ? "Any Injury defeats them" : ""].filter(Boolean).join(". ")}</span>${isCrew(c) && !ph ? html`<span class="cNoPh">No phone</span>` : ""}${tracks}</div>`;
 }
 function cCard(c, wide, slim, notes) {
@@ -62,7 +62,7 @@ function cCard(c, wide, slim, notes) {
     ${
       slim
         ? ""
-        : html`<div class="cTwo"><div class="cAbout">${!isCrew(c) && !fight ? html`<label class="sr" for="cNoteOn">Notes on ${c.name}</label><textarea id="cNoteOn" rows="2" placeholder="What they want, and what they hide" class="cWrite">${c.notes || ""}</textarea>` : ""}
+        : html`${list(c.special).length ? html`<div class="cTal" role="group" aria-label="Talents and abilities">${c.special.map((x, i) => html`<button type="button" data-talent="${String(i)}">${x.name}</button>`)}</div>` : ""}<div class="cTwo"><div class="cAbout">${!isCrew(c) && !fight ? html`<label class="sr" for="cNoteOn">Notes on ${c.name}</label><textarea id="cNoteOn" rows="2" placeholder="What they want, and what they hide" class="cWrite">${c.notes || ""}</textarea>` : ""}
       <dl class="cFacts">${list(c.injuries).length ? html`<dt>Injuries</dt><dd class="warn">${c.injuries.map(j => j.name).join(", ")}</dd>` : ""}
       ${list(c.focuses).length ? html`<dt>Focuses</dt><dd>${c.focuses.join(", ")}</dd>` : ""}${list(c.values).length ? html`<dt>Values</dt><dd>${c.values.join(". ")}</dd>` : ""}${fight && list(c.attacks).length ? html`<dt>Weapons</dt><dd>${cWeapons(c)}</dd>` : ""}</dl></div>${notes || ""}</div>`
     }</section>`;
@@ -85,7 +85,7 @@ function cShipFace(us, them) {
     acts = STATION_ACTS.filter(a => a.st === st && !a.rare && !a.held && (!a.show || a.show(us)) && !a.go);
   return html`<section class="cCard wide"><div class="cShips">${cShipCol(us)}${them ? cShipCol(them, true) : ""}</div>
     <h4 class="cStH">${st}<small>${who ? cShort(who) + (who.acted ? ", acted" : "") : "Nobody is at this station"}</small></h4>
-    <div class="cSt2">${st === "Tactical" ? html`<button type="button" class="cBarH cAct all" data-fire="1"><span>Fire<small>Control + Security, with the ship's Weapons + Security</small></span><i></i></button>` : ""}${acts.map(
+    <div class="cSt2">${st === "Tactical" ? html`<button type="button" class="cBarH cAct all atk" data-fire="1"><span>Fire<small>Control + Security, with the ship's Weapons + Security</small></span><i></i></button>` : ""}${acts.map(
       a => html`<button type="button" class="cBarH cAct" data-sact2="${a.k}"><span>${a.n}<small>${a.roll ? cap(a.roll[0]) + " + " + cap(a.roll[1]) : "No roll"}</small></span>${a.roll ? html`<em><small>Difficulty</small>${String(a.diff(us))}</em>` : ""}<i></i></button>`
     )}</div></section>`;
 }
@@ -94,7 +94,7 @@ function cShipFace(us, them) {
 const cB = (d, v, t, cls, sub) => html`<button type="button" class="btn ${cls || ""}" data-${raw(d)}="${v}">${t}${sub ? html`<small>${sub}</small>` : ""}</button>`;
 function cDo(c, fight) {
   const turn = fight && canAct(c) ? (cur().acting === c.id ? cB("do", "done", "Turn done", "go") : cB("do", "give", "Give the turn", "tn")) : "";
-  return html`${turn}${isCrew(c) ? html`${cB("do", "ask", "Ask to roll", "phone")}${cB("do", "attack", "Attack", "atk")}${cB("do", "request", "Request")}${cB("do", "hit", "Take a hit")}${cB("do", "value", "Value")}` : html`${cB("do", "attack", "Attack", "atk")}${cB("do", "roll", "Roll")}${cB("do", "request", "Request")}${cB("do", "hit", "Take a hit")}${cB("do", "veil", c.hidden ? "Show to players" : "Hide")}`}${cB("full", c.id, "More")}`;
+  return html`${turn}${isCrew(c) ? html`${cB("do", "ask", "Ask to roll", "phone rl")}${cB("do", "attack", "Attack", "atk")}${cB("do", "request", "Request", "rq")}${cB("do", "hit", "Take a hit")}${cB("do", "value", "Value")}` : html`${cB("do", "attack", "Attack", "atk")}${cB("do", "roll", "Roll", "rl")}${cB("do", "request", "Request", "rq")}${cB("do", "hit", "Take a hit")}${cB("do", "veil", c.hidden ? "Show to players" : "Hide")}`}${cB("full", c.id, "More")}`;
 }
 // a name tapped on Rules, NPCs or Notes: a small card beside the list, its buttons in one row, the page still in sight (the owner, 12-15, board row P)
 function cPop() {
@@ -668,6 +668,15 @@ function conClick(ev) {
   }
   if (b.id === "cBack") return $("#dlgCancel").click();
   if (b.id === "cAlso") return cStep().also.click(), setTimeout(renderConsole, 60);
+  // a talent opens beside the work; one with a choice still to make opens the board's own window for it
+  if (d.talent && c) {
+    const x = list(c.special)[+d.talent];
+    if (!x) return;
+    if (!TALENT_CHOICE[talChoiceKey(x.name)]) return showDrawer(x.name, html`<p class="meta">${c.name}</p>${abilityHtml(x, c, true)}`, ""), cRedock();
+    (focusId = c.id), renderRoster();
+    const q = $('#focus [data-c="ab' + d.talent + '"]');
+    return q && q.click(), renderConsole();
+  }
   if (d.num) {
     if (!$("#dlg").open && c) openRoll(c);
     const s = ATTR.includes(d.num) ? $("#rAttr") || $("#cAttr") : $("#rDept") || $("#cDept");

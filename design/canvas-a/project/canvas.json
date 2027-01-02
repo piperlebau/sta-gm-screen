@@ -613,14 +613,14 @@
   },
   "V4a-attack.dc.html": {
    "h": 670,
-   "title": "V4a Attack: its color: red",
+   "title": "V4a Action buttons: their colors: their own colors",
    "w": 1280,
    "x": 0,
    "y": 27660
   },
   "V4b-attack.dc.html": {
    "h": 670,
-   "title": "V4b Attack: its color: purple",
+   "title": "V4b Action buttons: their colors: all purple",
    "w": 1280,
    "x": 1360,
    "y": 27660
@@ -652,6 +652,34 @@
    "w": 1280,
    "x": 1360,
    "y": 29260
+  },
+  "V7a-talents.dc.html": {
+   "h": 670,
+   "title": "V7a Talents and special rules: on the card",
+   "w": 1280,
+   "x": 0,
+   "y": 30060
+  },
+  "V7b-talents.dc.html": {
+   "h": 670,
+   "title": "V7b Talents and special rules: behind More",
+   "w": 1280,
+   "x": 1360,
+   "y": 30060
+  },
+  "V8a-bars.dc.html": {
+   "h": 670,
+   "title": "V8a Stress and Shields: bars",
+   "w": 1280,
+   "x": 0,
+   "y": 30860
+  },
+  "V8b-bars.dc.html": {
+   "h": 670,
+   "title": "V8b Stress and Shields: numbers only",
+   "w": 1280,
+   "x": 1360,
+   "y": 30860
   }
  },
  "createdOnFiles": {
@@ -836,7 +864,7 @@
   "rowV": {
    "kind": "title1",
    "maxW": 4200,
-   "text": "V: the GM screen's new look (01-02). Six picks: a or b?",
+   "text": "V: the GM screen's new look (01-02). Eight picks: a or b?",
    "x": 0,
    "y": 24960
   },
@@ -870,7 +898,7 @@
    "w": 460,
    "x": 2720,
    "y": 27660,
-   "text": "4. Attack: its color\n\na: red.\nb: purple, like the other actions.\n\nYour December pick: a. My pick: a."
+   "text": "4. Action buttons: their colors\n\na: Roll is blue, Attack is red, Request is yellow.\nb: all of them are purple.\n\nDecember: a. You picked the red Attack on its own. My pick: a."
   },
   "cueV5": {
    "fill": "purple",
@@ -887,6 +915,22 @@
    "x": 2720,
    "y": 29260,
    "text": "6. Attack: choosing the target\n\na: a row of targets in the window. You scroll to reach the rest.\nb: tap a name at the side. An orange ring shows the target, and the window is shorter.\n\nYour December pick: a. My pick: b."
+  },
+  "cueV7": {
+   "fill": "purple",
+   "size": "m",
+   "w": 460,
+   "x": 2720,
+   "y": 30060,
+   "text": "7. Talents and special rules\n\na: their names are on the card. Tap a name to read it beside the card, as the picture shows.\nb: tap More to see them.\n\nDecember: a. My pick: a."
+  },
+  "cueV8": {
+   "fill": "purple",
+   "size": "m",
+   "w": 460,
+   "x": 2720,
+   "y": 30860,
+   "text": "8. Stress and Shields\n\na: a number and a bar, in the lists and on the card.\nb: a number.\n\nDecember: a. My pick: a."
   }
  },
  "order": [
@@ -982,7 +1026,11 @@
   "V5a-name.dc.html",
   "V5b-name.dc.html",
   "V6a-target.dc.html",
-  "V6b-target.dc.html"
+  "V6b-target.dc.html",
+  "V7a-talents.dc.html",
+  "V7b-talents.dc.html",
+  "V8a-bars.dc.html",
+  "V8b-bars.dc.html"
  ],
  "pages": [],
  "title": "STA GM screen: LCARS pop-ups (option a)"

@@ -45,7 +45,7 @@ Read this section and DESIGN.md at the start of a chat, and again after a chat i
 **Her table:** the Enterprise-D (Galaxy class) in 2364; a Saurian, a Klingon, a Vulcan and an android. Sunday evenings. The app must work for any table.
 
 ## 2. Now (2027-01-02)
-- **The batch:** the GM screen's new look, branch `gm-look`. Plan and next step: docs/plan/gm-look.md. The four main pages are laid out. Waiting for her six picks on the mockup board, row V. Then the guide and pinning.
+- **The batch:** the GM screen's new look, branch `gm-look`. Plan and next step: docs/plan/gm-look.md. The four main pages are laid out. Waiting for her eight picks on the mockup board, row V. Then the guide and pinning.
 - **Waiting its turn:** the builder's new look, branch `builder-look`. Species, Environment and Talents were shown to her. The other steps have the look, but their
   words aren't rewritten. docs/rules/builder-steps.json `_gaps` lists what the books give and the builder doesn't. Merge nothing until she says yes.
 - **Finished on main, not live, not asked about yet:** Starfleet awards (src/awards.js), the players' ship acting by itself (Extensive Automation), the GM screen faults
