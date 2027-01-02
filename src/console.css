@@ -180,3 +180,17 @@ body.con #dlg .spRow .btn{background:var(--lav);color:#000;border:0;border-radiu
 #con #cFull :is(.chip,.btn){color:#000;background:var(--lav)}#con #cFull .pill,#con #cFull .sub{color:var(--ink2)}
 #con #cTrt button{flex:none}#con #cTrt .cTk{flex:0 1 auto;min-width:90px;overflow:hidden;text-overflow:ellipsis;text-align:left}
 #con #cFull .term{color:var(--blue);background:none;text-transform:none}#con #cFull .chip *{color:#000!important}#cFull>section>:is(h2,h3),#cFull #focus .fHead{margin-right:92px}
+
+/* ---- a page to read: Rules, NPCs, Notes. The whole middle, top to bottom */
+.page #cBand,.page #cTray{display:none}.page #cMid{grid-row:3/6}.page #cOther{padding:0;overflow:hidden}
+#cWait{flex:1;min-width:0;display:flex;gap:4px;overflow:hidden}#cFoot>#cWait{padding:0;justify-content:flex-start;align-items:stretch}#cWait button{background:var(--org);padding:0 14px 6px;font-size:16px;display:flex;align-items:flex-end;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden}#cWait .dying{background:var(--hurt);flex:none}#cWait button:last-child{border-radius:0 20px 20px 0}
+#con #cOther #drawerHead{display:flex;gap:4px;margin:0 0 4px;flex:none}#con #cOther #drawerHead .btn{flex:1 1 auto;min-height:34px;height:34px;padding:0 8px 4px;border:0;border-radius:0;font:500 17px/1 var(--k-font-display);letter-spacing:.02em;text-transform:uppercase;justify-content:center;align-items:flex-end;display:flex;background:var(--lav);color:#000}#con #cOther #drawerHead .btn:first-child{border-radius:17px 0 0 17px}#con #cOther #drawerHead .btn:last-child{border-radius:0 17px 17px 0}#con #cOther #drawerHead .btn[aria-selected=true]{background:var(--pale)}
+#con #cOther #cols h2.strip{margin-bottom:2px;height:24px}
+#con #cOther #colPos{height:22px;margin:4px 0 0;flex:none}#con #cOther .colSeg button{height:22px;min-width:0}#con #cOther .colSeg i{height:22px;font:500 14px/21px var(--k-font-display);font-style:normal;text-transform:uppercase;color:#F3EDE4;background:#3A2A22;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}#con #cOther .colSeg .on i{background:var(--pale);color:#000}#con #cOther .colSeg .hov i{background:var(--org);color:#000}
+/* step by step */
+#con #cOther .sheetBtn{min-height:42px;padding:4px 12px 5px;border:0;border-radius:0;background:var(--lav);color:#000;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;text-align:right}#con #cOther .sheetBtn b{font:500 17px/1.08 var(--k-font-display);color:#000}#con #cOther .sheetBtn span{display:none}#con #cOther .sheetBtn[aria-current=true]{background:var(--pale)}#con #cOther .sheetList{gap:4px;padding:0}
+#con #cOther .sheetTools{gap:4px;flex-wrap:nowrap;margin:4px 0}#con #cOther .sheetTools .btn,#con #cOther .steps .btn{min-height:34px;height:34px;padding:0 12px 4px;border:0;border-radius:0 17px 17px 0;font:500 15px/1 var(--k-font-display);text-transform:uppercase;display:flex;align-items:flex-end;white-space:nowrap}
+#con #cOther #cols{padding-bottom:0;margin-bottom:0;gap:0 12px}#con #cOther :is(.row,.thead):hover{background:#3A2A22!important}
+body.con #con #content{gap:0!important}body.con #con #cols{margin:0!important;padding:0!important}
+body.con #con #cols :is(.row,.thead):hover,body.con #con #cols :is(.row,.thead).sel{background:#3A2A22!important}
+body.con #detail :is(tr,.stack tr):nth-child(even):not(:last-child) td,body.con #detail .stack tr:nth-child(even),body.con #detail tr:nth-child(even) td{background:#221B17!important}

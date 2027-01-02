@@ -232,13 +232,21 @@ function renderConsole() {
   $("#cLast").innerHTML = L
     ? html`<b class="${L.ok ? "" : "no"}">${L.ok ? "Success" + (L.mom ? " +" + L.mom : "") : "Failure"}</b><p>${L.text}</p><div class="dice">${list(L.dice).map(x => html`<i class="${x[1] ? "ok" : ""}">${String(x[0])}</i>`)}</div>`
     : html`<b style="font-size:22px;color:#A89A8E">No rolls yet</b>`;
+  // Rules, NPCs and Notes get the whole middle: nothing under them. What waits goes in the foot, by name, in place of the guide's line
+  const page = view !== "scene" && !d;
+  $("#con").classList.toggle("page", page);
+  $("#cWait").hidden = !(page && cards.length);
+  $("#cWait").innerHTML = page ? html`${cards.map(x => (x.dy ? html`<button type="button" class="dying" data-dy="${x.dy}">${x.title}: First Aid</button>` : html`<button type="button" data-towait="1">${x.title}</button>`))}` : "";
+  $("#cSay").hidden = page && cards.length > 0;
+  cTopics();
   // the guide: its line in the foot, and the band above it when it is open
   const G = gmHelp ? cGuide() : null;
-  $("#cSay").innerHTML = G ? guideLine(G.g, G.i, state.conGuide) : "";
+  $("#cSay").innerHTML = G ? guideLine(G.g, G.i, state.conGuide && !page) : "";
   $("#cSay").disabled = !G;
-  $("#cSay").setAttribute("aria-expanded", String(!!(G && state.conGuide)));
-  $("#cGuide").hidden = !(G && state.conGuide);
-  $("#cGuide").innerHTML = G && state.conGuide ? guideBand(G.g, G.i, G.o) : "";
+  const band = !!(G && state.conGuide && !page);
+  $("#cSay").setAttribute("aria-expanded", String(band));
+  $("#cGuide").hidden = !band;
+  $("#cGuide").innerHTML = band ? guideBand(G.g, G.i, G.o) : "";
   // with a window or the guide open, what came in folds to one line of names; a tap opens it again
   $("#con").classList.toggle("thin", (d || !!(G && state.conGuide)) && !con.tray);
   if ($("#detail").classList.contains("open")) $("#cFull").hidden = true;
@@ -279,6 +287,16 @@ function cFit() {
   }
 }
 // a window sits in the stage, under the person's numbers
+// the bar under the rules columns jumps to a topic: it says each topic's name when there is room
+function cTopics() {
+  const b = [...document.querySelectorAll("#colPos .colSeg button")];
+  b.forEach(x => {
+    const n = x.getAttribute("aria-label").replace(/^Topic \d+: /, "");
+    if (x.title !== n) x.title = n;
+    const t = b.length <= 9 ? n : "";
+    if (x.firstChild.textContent !== t) x.firstChild.textContent = t;
+  });
+}
 function cRedock() {
   renderConsole();
   if ($("#dlg").open) conDock();
@@ -304,7 +322,7 @@ function conStart() {
     <section id="cTray" aria-label="What came in"><div id="cThin"></div><div id="cLast"></div><div id="cIn"></div></section>
     <div id="cGuide" hidden></div><aside id="cFull" aria-label="Everything about them" hidden><button type="button" data-fullx="1">Close</button></aside>
     <footer id="cFoot"><button type="button" class="nav2" data-view="scene">Scene</button><button type="button" class="nav2" data-view="rules">Rules</button><button type="button" class="nav2" data-view="npcs">NPCs</button><button type="button" class="nav2" data-view="notes">Notes</button><button type="button" class="nav2 tb" id="cTbl">Table</button>
-    <button type="button" id="cSay" aria-expanded="false"></button><button type="button" id="cBack" hidden></button><button type="button" id="cAlso" hidden></button><button type="button" id="cNext"></button></footer>`;
+    <button type="button" id="cSay" aria-expanded="false"></button><div id="cWait" aria-label="Waiting for you" hidden></div><button type="button" id="cBack" hidden></button><button type="button" id="cAlso" hidden></button><button type="button" id="cNext"></button></footer>`;
   document.body.prepend(el);
   $("#cQ").replaceWith($("#q"));
   $("#cTitle").replaceWith($("#sceneName")); // the scene's name is its own field: type over it
@@ -357,9 +375,15 @@ function conStart() {
     if (ev.target.id === "cNoteOn" && charById(con.look)) (charById(con.look).notes = ev.target.value), save();
   });
   el.addEventListener("click", conClick);
+  new MutationObserver(cTopics).observe($("#colPos .colSeg"), {childList: true});
   // the reading pane: a guide's buttons work there too, and the middle makes room for it
   $("#detail").addEventListener("click", ev => ev.target.closest("[data-gid],[data-gact],[data-grule],[data-gn]") && conClick(ev));
-  new MutationObserver(cRedock).observe($("#detail"), {attributes: true, attributeFilter: ["class"]});
+  // opening a rule narrows the columns: the one it came from stays in sight
+  new MutationObserver(() => {
+    cRedock();
+    const r = view !== "scene" && $("#detail").classList.contains("open") && document.querySelector("#cols .sel");
+    if (r) requestAnimationFrame(() => r.scrollIntoView({block: "nearest", inline: "nearest"}));
+  }).observe($("#detail"), {attributes: true, attributeFilter: ["class"]});
   addEventListener("resize", () => $("#dlg").open && conDock());
   renderConsole();
 }
@@ -439,6 +463,8 @@ function conClick(ev) {
     return renderConsole();
   }
   if (b.id === "cSay" || d.gclose) return (state.conGuide = !state.conGuide), (con.gid = ""), (con.gn = null), save(), cRedock();
+  if (d.towait) return setView("scene"), (con.tray = true), cRedock();
+  if (b.id === "cSay" && view !== "scene" && !$("#dlg").open) return cRead(cGuide().g.id), cRedock();
   if (d.tray) return (con.tray = true), cRedock();
   if (d.gpage) return cRead(d.gpage), cRedock();
   if (d.gid === "*") return cRead("*"), cRedock();
