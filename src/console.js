@@ -39,7 +39,9 @@ function cGroups(arr) {
   }
   return [...g.values()];
 }
-const cNum = (o, keys, c) => keys.map(k => html`<button type="button" data-num="${k}" class="${con.pick && con.pick.includes(k) ? "on" : ""}" aria-label="${cap(k)} ${(o || {})[k] || 0}"><span>${cap(k)}</span><b>${String((o || {})[k] || 0)}</b></button>`);
+// the numbers on the card are the picks for an open roll: the two hidden pickers follow them
+const cPicks = () => ($("#dlg").open ? [$("#rAttr") || $("#cAttr"), $("#rDept") || $("#cDept")] : []).map(x => x && x.value).filter(Boolean);
+const cNum = (o, keys, c) => keys.map(k => html`<button type="button" data-num="${k}" class="${cPicks().includes(k) ? "on" : ""}" aria-label="${cap(k)} ${(o || {})[k] || 0}"><span>${cap(k)}</span><b>${String((o || {})[k] || 0)}</b></button>`);
 const cWeapons = c => list(c.attacks).map(w => w.name + " (" + [w.type, (w.injury || "") + " " + (w.severity || ""), w.qualities].map(x => String(x || "").trim()).filter(Boolean).join(", ") + ")").join("; ");
 function cCard(c, wide, slim) {
   const fight = cFace(cur()) !== "talk",
@@ -47,10 +49,10 @@ function cCard(c, wide, slim) {
     ph = isCrew(c) && list(state.conPhones).includes(c.id),
     tracks = html`${usesStress(c) ? html`<div class="cTrack">Stress <b>${String(c.stress)}</b><button type="button" data-do="s-" aria-label="Less Stress">−</button><button type="button" data-do="s+" aria-label="More Stress">+</button></div>` : ""}${isCrew(c) && holdsDet(c) ? html`<div class="cTrack">Determination <b>${String(c.det)}</b></div>` : ""}${!isCrew(c) && c.pthreatMax ? html`<div class="cTrack">Personal Threat <b>${String(c.pthreat)}</b></div>` : ""}`;
   return html`<section class="cCard${wide ? " wide" : ""}" aria-label="${c.name}">
-    <div class="cName"><span>${c.name}</span><span class="r">${
-      slim ? "" : fight && canAct(c) ? (turn ? html`<button type="button" data-do="done" style="background:var(--org);border-radius:0 19px 19px 0">Turn done</button>` : html`<button type="button" data-do="give" style="background:var(--tan);border-radius:0 19px 19px 0">Give the turn</button>`) : ""
+    <div class="cName"><span>${c.name}</span>${isCrew(c) && !ph && !slim ? html`<span class="cNoPh">No phone</span>` : ""}<span class="r">${
+      slim ? (($("#rAttr") || $("#cAttr")) ? html`<span class="cHint">${cPicks().length > 1 ? html`Target <b>${String((c.attributes[cPicks()[0]] || 0) + (c.departments[cPicks()[1]] || 0))}</b>` : "Tap an attribute and a department"}</span>` : "") : fight && canAct(c) ? (turn ? html`<button type="button" data-do="done" style="background:var(--org);border-radius:0 19px 19px 0">Turn done</button>` : html`<button type="button" data-do="give" style="background:var(--tan);border-radius:0 19px 19px 0">Give the turn</button>`) : ""
     }</span></div>
-    ${slim ? "" : html`<div class="cSubL"><span>${[isCrew(c) ? [speciesName(c), c.role].filter(Boolean).join(", ") : cState(c)[1], isCrew(c) ? (ph ? "Has a phone" : "No phone") : "", c.protection ? "Protection " + c.protection : ""].filter(Boolean).join(". ")}</span>${tracks}</div>`}
+    ${slim ? "" : html`<div class="cSubL"><span>${[isCrew(c) ? [speciesName(c), c.role].filter(Boolean).join(", ") : cState(c)[1], c.protection ? "Protection " + c.protection : ""].filter(Boolean).join(". ")}</span>${tracks}</div>`}
     <div class="cNums">${cNum(c.attributes, ATTR)}${cNum(c.departments, DEPT)}</div>
     ${
       slim
@@ -60,7 +62,7 @@ function cCard(c, wide, slim) {
       ${list(c.focuses).length ? html`<dt>Focuses</dt><dd>${c.focuses.join(", ")}</dd>` : ""}${list(c.values).length ? html`<dt>Values</dt><dd>${c.values.join(". ")}</dd>` : ""}${fight && list(c.attacks).length ? html`<dt>Weapons</dt><dd>${cWeapons(c)}</dd>` : ""}</dl>
       <div class="cActs">${
         isCrew(c)
-          ? html`<button type="button" class="phone" data-do="ask">Ask for a roll</button><button type="button" data-do="attack">Attack</button><button type="button" data-do="request">Request</button><button type="button" data-do="hit">Take a hit</button><button type="button" data-do="value">Use a value</button><button type="button" data-do="more">More</button>`
+          ? html`<button type="button" class="phone" data-do="ask">Ask to roll</button><button type="button" data-do="attack">Attack</button><button type="button" data-do="request">Request</button><button type="button" data-do="hit">Take a hit</button><button type="button" data-do="value">Value</button><button type="button" data-do="more">More</button>`
           : html`<button type="button" data-do="attack">Attack</button><button type="button" data-do="roll">Roll</button><button type="button" data-do="request">Request</button><button type="button" data-do="hit">Take a hit</button><button type="button" data-do="veil">${c.hidden ? "Show to players" : "Hide"}</button><button type="button" data-do="more">More</button>`
       }</div>`
     }</section>`;
@@ -121,15 +123,18 @@ function renderConsole() {
   const head = (el, up, a, b) => ((el.className = "cHead" + (up ? " up" : "")), (el.innerHTML = html`<span>${a}</span><small>${b}</small>`));
   const ready = x => x.filter(c => canAct(c) && !c.acted).length;
   head($("#cUs .cHead"), t === "crew", t === "crew" ? "Crew's turn" : "The crew", fight ? ready(us) + " still to act" : "");
-  head($("#cThem .cHead"), t === "gm", t === "gm" ? "Your turn" : fight ? "Against them" : "Also here", fight ? ready(them) + " still to act" : "");
+  head($("#cThem .cHead"), t === "gm", t === "gm" ? "Your turn" : fight ? "The other side" : "Also here", fight ? ready(them) + " still to act" : "");
   const order = a => [...a.filter(c => !isShip(c)), ...a.filter(isShip)];
   $("#cUs .cList").innerHTML = html`${cGroups(order(us)).map(g => cWho(g, fight))}`;
   $("#cThem .cList").innerHTML = html`${cGroups(face === "ships" ? [...them.filter(isShip), ...them.filter(c => !isShip(c))] : order(them)).map(g => cWho(g, fight))}`;
   $("#cNow").innerHTML = html`<span id="cAlert">Red alert</span>${fight ? html`<span>Round ${String(sc.round || 1)}</span>` : html`<button type="button" data-start="1">Start taking turns</button>`}`;
+  $("#cStage").hidden = view !== "scene" && !d;
+  $("#cOther").hidden = view === "scene" || d;
   const c = charById(con.look),
     look = c && c.sceneId === sc.id ? c : null,
-    actor = fight ? look || charById(sc.acting) : look,
-    notes = html`<div class="cNotes"><label for="cNote"><span>Notes for this scene</span><button type="button" data-view="notes">All notes</button></label><textarea id="cNote" placeholder="Clues, names, what happened here">${sc.notes || ""}</textarea></div>`,
+    inDlg = d && charById(($("#rWho") || $("#kA") || {}).value), // the card is whoever rolls or attacks
+    actor = inDlg || (fight ? look || charById(sc.acting) : look),
+    notes = html`<div class="cNotes${state.flatNotes ? " flat" : ""}"><label for="cNote"><span>Notes</span><span><button type="button" data-flat="1">${state.flatNotes ? "Wrap lines" : "Line up tables"}</button><button type="button" data-view="notes">All notes</button></span></label><textarea id="cNote" placeholder="Clues, names, what happened here">${sc.notes || ""}</textarea></div>`,
     keep = document.activeElement && document.activeElement.id === "cNote";
   if (!keep)
     $("#cStage").innerHTML = d
@@ -161,7 +166,7 @@ function renderConsole() {
   const foeUp = charById(sc.acting) && !cOurs(charById(sc.acting)) && !isShip(charById(sc.acting));
   nx.disabled = !(s.main && !s.main.disabled) && !(!d && (waiting || !fight || foeUp));
   nx.textContent = d ? (s.main ? s.main.textContent : "Choose above") : waiting ? "Start round " + ((sc.round || 1) + 1) : !fight ? "Ask for a roll" : t === "crew" && !sc.acting ? "The crew choose who goes" : foeUp ? "Attack" : sc.acting ? "Waiting for " + (charById(sc.acting) || {}).name : "Choose who goes: tap a name";
-  document.querySelectorAll("#cFoot .nav2[data-view]").forEach(b => b.setAttribute("aria-current", view === b.dataset.view ? "page" : "false"));
+  document.querySelectorAll("#cFoot .nav2[data-view]").forEach(b => b.setAttribute("aria-current", (view === "rules" && section === "npcs" ? "npcs" : view) === b.dataset.view ? "page" : "false"));
   con.busy = false;
 }
 // a window sits in the stage, under the person's numbers
@@ -181,13 +186,19 @@ function conStart() {
     <div id="cR2"><div id="cTraits"></div><span id="cQ"></span><button type="button" id="cUndo" data-press="#undoBtn">Undo</button></div></div></header>
     <div id="cBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <nav class="cSide" id="cUs" aria-label="The crew"><div class="cHead"></div><div class="cList"></div><div class="cFill"><button type="button" data-add="1">Bring someone in</button></div></nav>
-    <main id="cMid"><div id="cBand"><i></i><i></i><div id="cNow"></div></div><div id="cStage"></div></main>
+    <main id="cMid"><div id="cBand"><i></i><i></i><div id="cNow"></div></div><div id="cStage"></div><div id="cOther" hidden></div></main>
     <nav class="cSide" id="cThem" aria-label="Everyone else"><div class="cHead"></div><div class="cList"></div><div class="cFill"><button type="button" data-add="1">Add an NPC</button></div></nav>
     <section id="cTray" aria-label="What came in"><div id="cLast"></div><div id="cIn"></div></section>
     <footer id="cFoot"><button type="button" class="nav2" data-view="scene">Scene</button><button type="button" class="nav2" data-view="rules">Rules</button><button type="button" class="nav2" data-view="npcs">NPCs</button><button type="button" class="nav2" data-view="notes">Notes</button><button type="button" class="nav2 tb" id="cTbl">Table</button>
     <button type="button" id="cBack" hidden></button><button type="button" id="cAlso" hidden></button><button type="button" id="cNext"></button></footer>`;
   document.body.prepend(el);
   $("#cQ").replaceWith($("#q"));
+  $("#cOther").append($("#content"), $("#notesView"), $("#startView"));
+  const sv = setView;
+  setView = v => {
+    sv(v);
+    renderConsole();
+  };
   $("#q").placeholder = "Rules, NPCs, ships";
   dockDlg = conDock;
   const again = f => {
@@ -227,6 +238,48 @@ function conStart() {
     if (!b) return;
     const d = b.dataset,
       c = charById(con.look) || charById(cur().acting);
+    const menu = b.closest(".cMenu");
+    document.querySelectorAll(".cMenu").forEach(m => m.remove());
+    $("#cMenuBtn").setAttribute("aria-expanded", "false");
+    if (menu) return b._go.click(), renderConsole();
+    if (b.id === "cTbl" || b.id === "cMenuBtn") {
+      const m = document.createElement("div"),
+        add = (t, els, end) => {
+          els = els.filter(x => x && !x.hidden);
+          if (!els.length) return;
+          m.insertAdjacentHTML("beforeend", html`<h4>${t}</h4>`);
+          els.forEach(x => {
+            const n = document.createElement("button");
+            n.type = "button";
+            n.textContent = (x.id === "sessClock" ? "Session clock" : x.innerText || x.textContent).replace(/(help|dice)(on|off)$/i, "$1: $2").replace(/\s+/g, " ").trim() || x.getAttribute("aria-label");
+            n._go = x;
+            if (end) n.className = "end";
+            m.append(n);
+          });
+        };
+      m.className = "cMenu";
+      if (b.id === "cTbl") (m.id = "cTable"), add("This table", [$("#sessClock"), ...document.querySelectorAll("#rail button")].filter((x, i, a) => x && a.indexOf(x) === i && (x.id === "sessClock" || /start here|help|real dice|join|campaign/i.test(x.textContent))));
+      else {
+        m.id = "cScene";
+        add("Other scenes", [...document.querySelectorAll("#sceneTabs button")]);
+        add("This scene", [$("#alertBtn"), $("#addTrack"), $("#groupStress"), ...document.querySelectorAll("#sceneActs button")]);
+        add("Finish", [$("#newScene")], true);
+        if (cFace(cur()) !== "talk") {
+          const off = document.createElement("button");
+          off.textContent = "Stop taking turns";
+          off.onclick = () => ((cur().face = "talk"), (cur().acting = ""), save());
+          add("The fight", [off]);
+        }
+        b.setAttribute("aria-expanded", "true");
+      }
+      return el.append(m);
+    }
+    if (d.view && b.closest("#con") && !b.closest("#cOther")) {
+      if (d.view === "npcs") (section = "npcs"), (tokens = []), setView("rules"), showSteps(false), render();
+      else if (d.view === "rules") (section = section === "npcs" ? "tasks" : section), setView("rules"), render();
+      else setView(d.view);
+      return renderConsole();
+    }
     if (d.press) return $(d.press).click(), renderConsole();
     if (d.pool) return spendDlg(d.pool);
     if (d.trait) return traitDlg(d.trait);
@@ -241,6 +294,7 @@ function conStart() {
       focusId = con.look;
       return renderConsole();
     }
+    if (d.flat) return (state.flatNotes = !state.flatNotes), save(), renderConsole();
     if (d.start) return (cur().face = cHere().some(x => isShip(x) && x.side === "gm") ? "ships" : "fight"), save(), renderConsole();
     if (d.stn) return (con.stn = d.stn), renderConsole();
     if (d.fire) return fireDlg(cHere().find(x => isShip(x) && x.side !== "gm"));
@@ -255,6 +309,12 @@ function conStart() {
     }
     if (b.id === "cBack") return $("#dlgCancel").click();
     if (b.id === "cAlso") return cStep().also.click(), setTimeout(renderConsole, 60);
+    if (d.num) {
+      if (!$("#dlg").open && c) openRoll(c);
+      const s = ATTR.includes(d.num) ? $("#rAttr") || $("#cAttr") : $("#rDept") || $("#cDept");
+      if (s) (s.value = d.num), ["input", "change"].forEach(t => s.dispatchEvent(new Event(t, {bubbles: true})));
+      return setTimeout(renderConsole, 30);
+    }
     if (c && d.do) {
       const k = d.do;
       if (k === "ask") callRoll(c);

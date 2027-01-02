@@ -20,7 +20,7 @@ body.con #app{display:none}
 #cR1,#cR2{display:flex;align-items:center;gap:22px;min-width:0}
 .cPool{display:flex;align-items:center;gap:8px}#con .cPool>button:first-child{background:none;color:var(--tan);font-size:18px;letter-spacing:.03em;padding:0;min-height:44px}
 .cPool b{font:500 44px/44px var(--k-font-display);color:#F3EDE4;min-width:24px;text-align:center}.cPool.thr b{color:var(--org)}
-.cPool .stp{width:44px;height:38px;background:var(--lav);font-size:24px;line-height:1}.cPool .stp:first-of-type{border-radius:19px 0 0 19px}.cPool .stp:last-child{border-radius:0 19px 19px 0}
+#con .cPool .stp{width:44px;height:38px;background:var(--lav);font:700 24px/1 var(--k-font-body);display:grid;place-items:center;padding:0}.cPool .stp:first-of-type{border-radius:19px 0 0 19px}.cPool .stp:last-child{border-radius:0 19px 19px 0}
 .cPool .of{font:400 18px var(--k-font-display);color:var(--ink2);margin-left:-5px}
 #cTitle{margin-left:auto;min-width:0;text-align:right;font:500 33px/40px var(--k-font-display);text-transform:uppercase;color:var(--org);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cTraits{display:flex;gap:4px;flex:1;min-width:0;overflow:hidden}#cTraits button{height:36px;background:var(--lav);padding:0 12px;font-size:16px;white-space:nowrap}#cTraits button:last-child{border-radius:0 18px 18px 0;background:var(--brick)}#cTraits b{margin-left:8px}
@@ -35,7 +35,7 @@ body.con #app{display:none}
 #cUs .cHead{background:var(--org);border-radius:34px 0 0 0;text-align:right;align-items:flex-end}#cThem .cHead{background:var(--rose);border-radius:0 34px 0 0;align-items:flex-start}
 .cHead.up{background:var(--pale)!important}
 .cList{flex:0 1 auto;display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto;scrollbar-width:none}
-.cWho{display:grid;grid-template-columns:44px minmax(0,1fr) 12px;min-height:46px;background:none;gap:3px;padding:0;text-align:right;flex:none}
+.cWho{white-space:normal;display:grid;grid-template-columns:44px minmax(0,1fr) 12px;min-height:46px;background:none;gap:3px;padding:0;text-align:right;flex:none}
 #con .cWho>*{background:var(--c,var(--lav))}
 .cWho .n{display:flex;flex-direction:column;align-items:center;justify-content:center;font:500 22px/1 var(--k-font-display)}.cWho .n small{font-size:12px;line-height:1.1}
 .cWho .t{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:3px 8px 4px;min-width:0;font:500 18px/1.05 var(--k-font-display)}
@@ -63,18 +63,20 @@ body.con[data-face=talk] #cNow{color:var(--tan)}
 .cNotes textarea{flex:1;min-height:0;width:100%;resize:none;border:0;border-left:4px solid var(--brick);background:#14100D;color:#F3EDE4;padding:8px 12px;font:16px/1.5 var(--k-font-body);border-radius:0}
 #con .cNotes label button{background:none;color:var(--blue);font:15px var(--k-font-body)!important;text-transform:none!important;text-decoration:underline;min-height:24px;padding:0}
 .cCard>*{flex:none}.cCard .cActs{margin-top:auto}.cCard{flex:1.3;min-width:0;display:flex;flex-direction:column;gap:7px;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--brick) transparent}
+.cNotes.flat textarea{white-space:pre;overflow-x:auto;font:14px/19px var(--k-font-mono)}.cNotes label>span+span{display:flex;gap:14px;white-space:nowrap}
 .cCard.wide{flex:1}body.con[data-face=fight] .cNotes:has(+.cCard){flex:.52}
-.cName{display:flex;align-items:baseline;gap:12px;font:500 29px/1.05 var(--k-font-display);text-transform:uppercase;color:var(--pale)}.cSubL{display:flex;align-items:center;gap:6px 18px;font-size:15px;color:var(--ink2);margin-top:-3px;flex-wrap:wrap}.cSubL>span:first-child{margin-right:auto}.cName .r{margin-left:auto;display:flex;gap:4px;flex:none}
+.cName{display:flex;align-items:baseline;gap:12px;font:500 29px/1.05 var(--k-font-display);text-transform:uppercase;color:var(--pale)}.cSubL{display:flex;align-items:center;gap:4px 12px;font-size:15px;color:var(--ink2);margin-top:-3px;flex-wrap:wrap}.cSubL>span:first-child{margin-right:auto}.cName .r{margin-left:auto;display:flex;gap:4px;flex:none}
 .cNums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px 9px}.wide .cNums{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
 #con .cNums>button{display:flex;align-items:baseline;justify-content:space-between;background:none;padding:1px 0;min-height:30px;color:var(--tan);font-size:13px;border-bottom:2px solid #4A342B;gap:3px}.cNums b{font:500 21px/1 var(--k-font-display);color:#F3EDE4}
 #con .wide .cNums>button{flex-direction:column-reverse;align-items:flex-start;gap:1px;border:0;border-left:3px solid var(--brick);padding:0 0 0 6px;font-size:13px}.wide .cNums b{font-size:26px}
 #con .cNums>button.on{border-color:var(--org);color:var(--org)}.cNums>button.on b{color:var(--org)}
 .cNums>button:hover b{color:var(--lav)}
 .cFacts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0;font-size:15px;line-height:1.38}.cFacts dt{font:400 15px/1.45 var(--k-font-display);text-transform:uppercase;color:var(--tan)}.cFacts dd{margin:0}.cFacts dd.warn{color:#FFB3A6}
+.cNoPh{font:500 14px/1 var(--k-font-display);text-transform:uppercase;color:#000;background:var(--tan);padding:4px 8px 5px;border-radius:10px;align-self:center}
 .cTrack{display:flex;align-items:center;gap:8px;font:400 16px var(--k-font-display);text-transform:uppercase;color:var(--tan)}.cTrack b{font-size:24px;font-weight:500;color:#F3EDE4}.cTrack .seg{display:flex;gap:2px;flex:1;max-width:150px}.cTrack .seg i{flex:1;height:10px;background:#4A342B}.cTrack .seg i.on{background:var(--org)}
-.cTrack button{width:36px;height:30px;background:var(--lav);font-size:19px;line-height:1}.cTrack button:last-child{border-radius:0 15px 15px 0}
+.cTrack button{width:36px;height:30px;background:var(--lav);font:700 19px/1 var(--k-font-body)!important;display:grid;place-items:center;padding:0}.cTrack button:last-child{border-radius:0 15px 15px 0}
 .cRow{display:flex;gap:20px;flex-wrap:wrap}
-.cActs{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}.cActs button,.cName .r button{min-height:44px;padding:0 13px 6px;background:var(--lav);font-size:17px;line-height:1.05;display:flex;align-items:flex-end}.cActs button:last-child{border-radius:0 22px 22px 0}.cActs button.give{background:var(--tan)}.cActs button.read{background:var(--blue)}.cActs button.phone::before{content:"";width:9px;height:16px;border:2px solid #000;border-radius:3px;margin-right:7px;align-self:flex-end;margin-bottom:1px}
+.cActs{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}.cActs button,.cName .r button{min-height:44px;padding:0 9px 6px;background:var(--lav);font-size:17px;line-height:1.05;display:flex;align-items:flex-end}.cActs button:last-child{border-radius:0 22px 22px 0}.cActs button.give{background:var(--tan)}.cActs button.read{background:var(--blue)}.cActs button.phone::before{content:"";width:9px;height:16px;border:2px solid #000;border-radius:3px;margin-right:7px;align-self:flex-end;margin-bottom:1px}
 .cName .r button{min-height:38px;font-size:15px}
 /* ---- two ships */
 .cShips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;flex:none}
@@ -104,9 +106,21 @@ body.con #dlg.docked .rBar{border-top:0!important;margin-top:4px!important;paddi
 body.con #dlg .k-cap{background:var(--brick)!important}
 body.con #detail{top:138px;bottom:184px;left:216px;right:216px;width:auto;z-index:31;border-left:8px solid var(--blue)!important;border-radius:0!important;padding-left:0!important}
 body.con #dhead h2{color:var(--blue)}
+/* a picked list of weapons: short and side by side */
+body.con #dlg .k-choice[data-tiles-for=kW],body.con #dlg .k-choice[data-tiles-for=fW]{--k-cols:3!important}
+body.con #dlg .k-tile{min-height:44px;padding-top:2px;padding-bottom:4px}body.con #dlg .k-tile b{font-size:17px;line-height:1.05}
 /* in an attack the two sides are the lists: who attacks is the card above, and a name on the edge is the target */
-body.con #dlg .k-row:has(#kA),body.con #dlg .k-row:has(#kT){display:none}
-#cTable,#cScene{position:absolute;z-index:40;background:#000;border:3px solid var(--pale);padding:10px;display:flex;flex-direction:column;gap:4px;min-width:250px}#cTable button,#cScene button{min-height:44px;background:var(--lav);padding:0 12px 6px;font-size:17px;display:flex;align-items:flex-end;justify-content:flex-end}#cTable{left:212px;bottom:60px}#cScene{left:212px;top:60px}
+body.con #dlg .k-row:has(#kA),body.con #dlg .k-row:has(#kT),body.con #dlg .k-row:has(#rWho),body.con #dlg #rPick,body.con #dlg .rTgtRow>span:not(.rTgtL):empty{display:none}
+.cHint{font:400 16px/1.2 var(--k-font-display);text-transform:uppercase;color:var(--org);margin-left:auto}.cHint b{font-size:28px;font-weight:500;color:#F3EDE4;margin-left:6px}
+#cOther{flex:1;min-height:0;overflow:auto;padding:14px 14px 2px;scrollbar-width:thin;scrollbar-color:var(--brick) transparent;display:flex;flex-direction:column}
+body.con #cOther>*{min-height:0;height:100%;display:flex;flex-direction:column}
+body.con #cOther>[hidden]{display:none!important}
+#con #cOther button{color:var(--k-ink)}#con #cOther :is(.btn,.chip,.nav):not(.colSeg *){color:#000;background:var(--lav)}#con #cOther .btn.pri{background:var(--org)}#con #cOther [aria-selected=true],#con #cOther [aria-pressed=true]{background:var(--pale);color:#000}
+body.con #cOther .row,body.con #cOther .thead{text-transform:none!important;font-family:var(--k-font-body)!important}
+body.con #cOther .row:nth-child(even),body.con #cOther tbody tr:nth-child(even):not(:last-child) td{background:#221B17!important}
+body.con #cOther h2.strip{color:var(--org)}
+.cMenu{position:absolute;z-index:40;background:#000;border:3px solid var(--pale);padding:10px;display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:4px}.cMenu button{min-height:44px;background:var(--lav);padding:0 12px 6px;font-size:17px;display:flex;align-items:flex-end;justify-content:flex-end;text-align:right}.cMenu button.end{background:var(--org)}.cMenu h4{grid-column:1/-1;margin:4px 0 2px;font:500 18px/1.1 var(--k-font-display);text-transform:uppercase;color:var(--org)}
+#cTable{left:212px;bottom:60px}#cScene{left:212px;top:58px}
 /* red alert: the whole frame */
 body.con[data-alert=red]{--brick:#D22F27;--pch:#F0645A;--org2:#FF9E3D}body.con[data-alert=red] #cUs .cHead:not(.up),body.con[data-alert=red] #cBand i,body.con[data-alert=red] #cBars i{background:#D22F27}body.con[data-alert=red] #cBars i:nth-child(even){background:#F0645A}
 #cAlert{display:none}body.con[data-alert=red] #cAlert{display:block;color:#FF6B57;letter-spacing:.06em}

@@ -343,6 +343,11 @@ History is in CHANGELOG.md. This list holds only what is open.
    Main points: give the middle a face for talking (notes, traits, cast) and one for a fight; looking at someone must not give them the turn; one tray for everything
    from phones; numbers on the card; attacks inside the card; send to phone from Stations; the creator's look, three columns. The GM called unwrapped notes a fault, but
    she asked for that on 12-15 (ASCII tables): ask her. The phones come after; leave room for what they will send.
+   **01-01, the mockup of the new GM screen: branch gm-look** (worktree /home/claude/gm-look; src/console.js and console.css lay a new page over the old one, which
+   still does the work underneath). She said the character creator's layout shouldn't hold it back, so: the crew down the left edge, the other side down the right, what the
+   GM is doing between them, in three faces (talking, a fight, two ships); one tray for what phones send; numbers on the card are the picks for a roll; the foot's
+   orange block is the one next step. Not real yet: sending a station roll to a phone, who sits where, who has a phone, the last result (sample data), search
+   beside a window, Undo's label, tracks, narrow screens. gm_checklist_test.py hasn't been run on it. She has seen pictures; nothing is agreed yet.
    Next (her yes 01-01; she doesn't mind relearning the layout): a mockup of the new look on the real GM screen, on its own branch: Scene page, a character's card,
    the roll window, an attack. Then build, a robot, the text, fresh reviews, then the phones the same way.
    Left: the small looks items, and her choices, one at a time: more actions on phones in a fight; which template next (weapons
