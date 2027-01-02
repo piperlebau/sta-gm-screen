@@ -86,7 +86,7 @@ cd /home/claude/sta-gm-screen
 python3 build.py data             # dist/index.html, dist/builder.html, dist/reference.html, local/public/*.html
 node tools/rules_test.js          # rules maths, no browser; must print RULES OK
 python3 tools/run.py quick --build   # after every change: rules, join address, smoke, privacy, design
-python3 tools/robot_test.py --n 250 --from N   # after a builder change: a robot makes 250 characters it hasn't made before (pick a new N); tools/legal_char.py, written from the book and not from the code, checks each one. The quick suite runs 40
+python3 tools/robot_test.py --n 250 --from N   # branches builder-look and gm-look only, after a builder change: a robot makes 250 characters it hasn't made before (pick a new N); tools/legal_char.py, written from the book and not from the code, checks each one. The quick suite runs 40
 python3 tools/run.py full --build    # before you publish or zip: quick, then builder, gm, phone; must print ALL OK
 python3 tools/gm_test.py <part>      # one part (also phone_test.py, builder_test.py, design_test.py)
 ```
