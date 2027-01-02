@@ -59,8 +59,13 @@ async def main():
         for sec in ("tasks", "conflict", "starships", "species", "talents", "gm"):
             await pg.evaluate("s => { closeDetail(); setView('rules'); showSteps(false); section = s; tokens = []; render(); }", sec); await pg.wait_for_timeout(250)
             for i in range(await pg.evaluate("document.querySelectorAll('#colPos [data-seg]').length")):
-                await pg.evaluate("$('#cols').scrollLeft = 0"); await pg.click('#colPos [data-seg="%d"]' % i); await pg.wait_for_timeout(60); n += 1
-                got = await pg.evaluate("i => { const c = $('#cols').getBoundingClientRect(), p = [...document.querySelectorAll('#cols > .panel')].filter(y => y.getClientRects().length)[i], r = p.getBoundingClientRect(); return [p.querySelector('h2').textContent === document.querySelectorAll('#colPos [data-seg]')[i].textContent, r.left >= c.left - 2 && r.right <= c.right + 2]; }", i)
+                await pg.evaluate("$('#cols').scrollLeft = 0"); await pg.click('#colPos [data-seg="%d"]' % i); n += 1
+                was = -1
+                for _ in range(40):  # it glides there
+                    now = await pg.evaluate("$('#cols').scrollLeft"); await pg.wait_for_timeout(50)
+                    if now == was: break
+                    was = now
+                got = await pg.evaluate("i => { const c = $('#cols').getBoundingClientRect(), p = [...document.querySelectorAll('#cols > .panel')].filter(y => y.getClientRects().length)[i], r = p.getBoundingClientRect(); return [p.querySelector('h2').textContent === document.querySelectorAll('#colPos [data-seg]')[i].getAttribute('aria-label').replace(/^Topic [0-9]+: /, ''), r.left >= c.left - 2 && r.right <= c.right + 2]; }", i)
                 if not all(got): bad.append("%s %d" % (sec, i + 1))
         print("  %d topic buttons" % n); check("every topic button shows its own column, whole", not bad, bad)
         # every rule and NPC from a book says which book and which page
@@ -90,6 +95,25 @@ async def main():
                 await pg.evaluate(G.BACK); await pg.evaluate(RESET); await pg.evaluate("() => { setView('scene'); " + setup + " }"); await pg.evaluate("() => { " + (js or "0") + "; renderConsole(); " + (more or "0") + "; renderConsole(); }"); await pg.wait_for_timeout(80)
                 r = await pg.evaluate(CUT); n += 1; words += r[0]; bad += [name + how + ": " + x for x in r[1]]
         print("  Scene page: %d states, %d pieces of text" % (n, words)); [print("    " + x) for x in bad]; check("no words are cut off on the Scene page", words > 500 and not bad, len(bad))
+        # Piper's picks from the mockup board, in the new look (docs/plan/gm-look.md)
+        await pg.evaluate(G.BACK); await pg.evaluate(RESET); await pg.evaluate("() => { " + FIGHT + "; setView('rules'); section = 'starships'; tokens = []; showSteps(false); render(); renderConsole(); }"); await pg.wait_for_timeout(250)
+        seg = await pg.evaluate("(() => { const b = $('#colPos').getBoundingClientRect(), s = [...document.querySelectorAll('#colPos .colSeg i')], f = $('#cFoot').getBoundingClientRect(); return [s.length, s.every(x => x.getBoundingClientRect().height === 12 && x.getBoundingClientRect().bottom <= f.top), s.some(x => x.textContent)]; })()")
+        check("the topics are one thin bar, whole, with no words on it", seg[0] > 5 and seg[1] and not seg[2], seg)
+        await pg.hover('#colPos [data-seg="4"]'); await pg.wait_for_timeout(100); check("pointing at a topic shows its name", await pg.is_visible("#colPos .colTip"), await pg.inner_text("#colPos .colTip"))
+        await pg.mouse.move(5, 5); await pg.click('#cUs [data-look="p2"]'); await pg.wait_for_timeout(100)
+        pop = await pg.evaluate("(() => { const p = $('#cPop'), b = [...p.querySelectorAll('.btn')].map(x => x.getBoundingClientRect()); return [view, !p.hidden, b.length, new Set(b.map(x => Math.round(x.top))).size, Math.max(...b.map(x => x.right)) < innerWidth]; })()")
+        check("a name on Rules opens a small card, its buttons in one row", pop[0] == "rules" and pop[1] and pop[2] >= 6 and pop[3] == 1 and pop[4], pop)
+        await pg.keyboard.press("Escape"); check("Escape closes it", await pg.evaluate("$('#cPop').hidden && !con.look"))
+        for name, js in (("a minor NPC", "wa"), ("the one whose turn it is", "kv")):
+            await pg.evaluate("id => { con.look = id; renderConsole(); }", js); check("the small card works for " + name, await pg.evaluate("!$('#cPop').hidden && $('#cPop').getBoundingClientRect().right <= innerWidth && $('#cPop').getBoundingClientRect().bottom <= innerHeight - 50"))
+        await pg.evaluate("con.look = ''; setView('scene'); renderConsole()")
+        check("Attack is red", await pg.evaluate("getComputedStyle($('#cSR [data-do=attack]')).backgroundColor") == "rgb(242, 106, 85)")
+        check("notes keep their lines, in one width", await pg.evaluate("(() => { const s = getComputedStyle($('#cNote')); return s.whiteSpace === 'pre' && /mono/i.test(s.fontFamily); })()"))
+        await pg.evaluate(RESET); await pg.evaluate(G.BACK); await pg.evaluate("() => { " + TALK + "; cur().tracks = [{id: 'tk', name: 'Open the sealed container', kind: 'x', size: 12, done: 5, res: 1, diff: 2, bt: true}]; tracks = cur().tracks; renderConsole(); }")
+        see = (await pg.inner_text("#cMid") + await pg.inner_text("#cTray")).upper(); check("tracks, rolls and Directives are in sight", all(x in see for x in ("OPEN THE SEALED CONTAINER", "ILEN TORRAK ROLLED", "THE PRIME DIRECTIVE")), see[-300:])
+        # the last result is the last roll that was made
+        await pg.evaluate("() => { openRoll(charById('p3')); for (const k of ['reason', 'science']) document.querySelector('[data-num=' + k + ']').click(); }"); await pg.wait_for_timeout(100); await pg.click("#cNext"); await pg.wait_for_timeout(200)
+        last = await pg.evaluate("[state.conLast.dice.map(x => x[0]).join(), roll.dice.join(), state.conLast.ok === roll.ok, state.conLast.mom === roll.mom]"); check("the last result is the real last roll", last[0] == last[1] and last[2] and last[3], last)
         check("no page errors", not errs, errs[:3]); await b.close()
     finish("GMFIT")
 if __name__ == "__main__": asyncio.run(main())

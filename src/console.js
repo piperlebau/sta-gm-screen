@@ -44,15 +44,19 @@ function cGroups(arr) {
 const cPicks = () => ($("#dlg").open ? [$("#rAttr") || $("#cAttr"), $("#rDept") || $("#cDept")] : []).map(x => x && x.value).filter(Boolean);
 const cNum = (o, keys, c) => keys.map(k => html`<button type="button" data-num="${k}" class="${cPicks().includes(k) ? "on" : ""}" aria-label="${cap(k)} ${(o || {})[k] || 0}"><span>${cap(k)}</span><b>${String((o || {})[k] || 0)}</b></button>`);
 const cWeapons = c => list(c.attacks).map(w => html`<div class="cWp"><b>${w.name}</b> ${[w.type, (w.injury || "") + " " + (w.severity || ""), w.qualities].map(x => String(x || "").trim()).filter(Boolean).join(", ")}</div>`);
+function cSub(c) {
+  const ph = isCrew(c) && list(state.conPhones).includes(c.id),
+    tracks = html`${usesStress(c) ? html`<div class="cTrack">Stress <b>${String(c.stress)}</b><button type="button" data-do="s-" aria-label="Less Stress">−</button><button type="button" data-do="s+" aria-label="More Stress">+</button></div>` : ""}${isCrew(c) && holdsDet(c) ? html`<div class="cTrack">Determination <b>${String(c.det)}</b></div>` : ""}${!isCrew(c) && c.pthreatMax ? html`<div class="cTrack">Personal Threat <b>${String(c.pthreat)}</b></div>` : ""}`;
+  return html`<div class="cSubL"><span>${[isCrew(c) ? [speciesName(c), c.role].filter(Boolean).join(", ") : cState(c)[1], c.protection ? "Protection " + c.protection : "", c.kind === "minor" ? "Any Injury defeats them" : ""].filter(Boolean).join(". ")}</span>${isCrew(c) && !ph ? html`<span class="cNoPh">No phone</span>` : ""}${tracks}</div>`;
+}
 function cCard(c, wide, slim, notes) {
   const fight = cFace(cur()) !== "talk",
-    ph = isCrew(c) && list(state.conPhones).includes(c.id),
-    tracks = html`${usesStress(c) ? html`<div class="cTrack">Stress <b>${String(c.stress)}</b><button type="button" data-do="s-" aria-label="Less Stress">−</button><button type="button" data-do="s+" aria-label="More Stress">+</button></div>` : ""}${isCrew(c) && holdsDet(c) ? html`<div class="cTrack">Determination <b>${String(c.det)}</b></div>` : ""}${!isCrew(c) && c.pthreatMax ? html`<div class="cTrack">Personal Threat <b>${String(c.pthreat)}</b></div>` : ""}`;
+    ph = isCrew(c) && list(state.conPhones).includes(c.id);
   return html`<section class="cCard${wide ? " wide" : ""}" aria-label="${c.name}">
     ${
       slim
         ? html`<div class="cName"><span>${c.name}</span><span class="r">${$("#rAttr") || $("#cAttr") ? html`<span class="cHint">${cPicks().length > 1 ? html`Target <b>${String((c.attributes[cPicks()[0]] || 0) + (c.departments[cPicks()[1]] || 0))}</b>` : "Tap an attribute and a department"}</span>` : ""}</span></div>`
-        : html`<div class="cSubL"><span>${[isCrew(c) ? [speciesName(c), c.role].filter(Boolean).join(", ") : cState(c)[1], c.protection ? "Protection " + c.protection : "", c.kind === "minor" ? "Any Injury defeats them" : ""].filter(Boolean).join(". ")}</span>${isCrew(c) && !ph ? html`<span class="cNoPh">No phone</span>` : ""}${tracks}</div>`
+        : cSub(c)
     }
     <div class="cNums">${cNum(c.attributes, ATTR)}${cNum(c.departments, DEPT)}</div>
     ${
@@ -87,26 +91,41 @@ function cShipFace(us, them) {
 }
 // ---- the scene's frame, the same one the other pages have: the title is who you are looking at, the side is what they can do (in a ship battle, the
 // five stations), and its color says which side they are on
+const cB = (d, v, t, cls, sub) => html`<button type="button" class="btn ${cls || ""}" data-${raw(d)}="${v}">${t}${sub ? html`<small>${sub}</small>` : ""}</button>`;
+function cDo(c, fight) {
+  const turn = fight && canAct(c) ? (cur().acting === c.id ? cB("do", "done", "Turn done", "go") : cB("do", "give", "Give the turn", "tn")) : "";
+  return html`${turn}${isCrew(c) ? html`${cB("do", "ask", "Ask to roll", "phone")}${cB("do", "attack", "Attack", "atk")}${cB("do", "request", "Request")}${cB("do", "hit", "Take a hit")}${cB("do", "value", "Value")}` : html`${cB("do", "attack", "Attack", "atk")}${cB("do", "roll", "Roll")}${cB("do", "request", "Request")}${cB("do", "hit", "Take a hit")}${cB("do", "veil", c.hidden ? "Show to players" : "Hide")}`}${cB("full", c.id, "More")}`;
+}
+// a name tapped on Rules, NPCs or Notes: a small card beside the list, its buttons in one row, the page still in sight (the owner, 12-15, board row P)
+function cPop() {
+  const c = view !== "scene" && !$("#dlg").open && $("#cFull").hidden ? charById(con.look) : null,
+    el = $("#cPop"),
+    row = c && document.querySelector('#con [data-look="' + c.id + '"], #con .cWho.look');
+  el.hidden = !row || isShip(c);
+  if (el.hidden) return;
+  el.className = cOurs(c) ? "" : "foe";
+  el.innerHTML = html`<h4 class="cBarH"><span>${c.name}</span><i></i></h4>${cSub(c)}<div>${cDo(c, cFace(cur()) !== "talk")}</div>`;
+  const t = row.getBoundingClientRect();
+  el.style.top = Math.max(124, Math.min(t.top, innerHeight - 60 - el.offsetHeight)) + "px";
+}
 function cSceneFrame(c, ship, fight) {
   const on = view === "scene" && !$("#dlg").open,
     k = $("#con").classList,
-    ours = c && cOurs(c),
-    B = (d, v, t, cls, sub) => html`<button type="button" class="btn ${cls || ""}" data-${raw(d)}="${v}">${t}${sub ? html`<small>${sub}</small>` : ""}</button>`;
+    ours = c && cOurs(c);
   k.toggle("scn", on);
   k.toggle("foe", !!(on && c && !ours));
   k.toggle("ours", !!(on && (ours || ship)));
   if (!on) return $("#cBand").append($("#cNow"));
   $("#cSB").insertBefore($("#cNow"), $("#cSB .cBar2"));
   $("#cSB b.cTt").textContent = ship ? "Starship combat" : c ? c.name : fight ? (turnOf(cur()) === "gm" ? "Your turn" : "Crew's turn") : "Scene";
-  const turn = c && fight && canAct(c) ? (cur().acting === c.id ? B("do", "done", "Turn done", "go") : B("do", "give", "Give the turn", "tn")) : "";
   $("#cSR").innerHTML = ship
     ? html`${C_STN.map(x => {
         const p = charById((ship.seats || {})[x]);
         return html`<button type="button" class="btn${p && p.acted ? " was" : ""}" data-stn="${x}" aria-current="${String(x === cStnNow())}">${x}<small>${p ? cShort(p) : "Nobody"}${p && p.acted ? html`<span class="ac">, acted</span>` : ""}</small></button>`;
       })}`
     : c
-      ? html`${turn}${ours && isCrew(c) ? html`${B("do", "ask", "Ask to roll", "phone")}${B("do", "attack", "Attack")}${B("do", "request", "Request")}${B("do", "hit", "Take a hit")}${B("do", "value", "Value")}` : html`${B("do", "attack", "Attack")}${B("do", "roll", "Roll")}${B("do", "request", "Request")}${B("do", "hit", "Take a hit")}${B("do", "veil", c.hidden ? "Show to players" : "Hide")}`}${B("full", c.id, "More")}`
-      : html`${B("pane", "dirs", "Directives")}${B("pane", "tracks", "Tracks")}${B("flat", "1", state.flatNotes ? "Wrap lines" : "Line up tables")}${B("view", "notes", "All notes")}`;
+      ? cDo(c, fight)
+      : html`${cB("pane", "dirs", "Directives")}${cB("pane", "tracks", "Tracks")}${cB("flat", "1", cFlat() ? "Wrap lines" : "Line up tables")}${cB("view", "notes", "All notes")}`;
 }
 // ---- the guide (guidecard.js draws it): which one, which step, and who it is about. It follows the window that is open, whose turn it is and
 // who is dying. While people talk nothing shows which step it is, so the GM moves it on; the scene keeps its place.
@@ -134,8 +153,10 @@ function cGuideNow() {
   const dy = here.find(c => cOurs(c) && isDying(c));
   if (dy && (f === "talk" || turnOf(sc) !== "gm")) return at("hit", 7, dy.name + " is dying.");
   if (f === "talk") {
-    const w = walkSteps().findIndex(x => !x.done);
-    return w >= 0 && !(state.guideDone || {}).hidden ? {id: "first", i: w} : {id: "scene-flow", i: sc.gstep || 0};
+    const W = walkSteps(),
+      w = W.findIndex(x => !x.done);
+    // its last step is End the scene: after the first roll that is not what to do now
+    return w >= 0 && w < W.length - 1 && !(state.guideDone || {}).hidden ? {id: "first", i: w} : {id: "scene-flow", i: sc.gstep || 0};
   }
   const left = here.filter(c => canAct(c) && !c.acted),
     a = charById(sc.acting),
@@ -155,6 +176,21 @@ function cGuide() {
   return {g, i, o: {live: !own && now.live && $("#dlg").open, who: !own && i === now.i ? now.who : "", free: !$("#dlg").open, back: !!own, also: g.id === "ship" && i === 1 ? [C_RULE[con.stn] || C_RULE.Sensors] : []}};
 }
 // everything about one person or ship, in the same place as the reading pane: their whole card, with every button it has
+// what stays in sight on Scene (the owner, 12-15, board row N): the tracks that run, the last rolls, the Directives. A card from a phone takes the room of the last two
+const cRolls = () => {
+  const L = state.conLast,
+    a = list(state.log).filter(x => x.sceneId === cur().id && !(L && x.id === L.id)).slice(-3).reverse();
+  return html`<section class="cKeep"><button type="button" class="cBarH" data-log="1"><span>Rolls</span><i></i></button>${a.length ? a.map(x => html`<p>${x.gm ? "GM only. " : ""}${x.text.replace(/ \([^()]*target \d+\)/, "")}</p>`) : html`<p>No rolls yet in this scene.</p>`}</section>`;
+};
+const cDirs = () => html`<section class="cKeep"><button type="button" class="cBarH" data-pane="dirs"><span>Directives</span><i></i></button>${list(state.directives).length ? state.directives.map(x => html`<p>${x}</p>`) : html`<p>None set.</p>`}</section>`;
+function cAside() {
+  const t = cTracks(),
+    wait = incomingItems().some(x => x.need) || cHere().some(x => cOurs(x) && isDying(x));
+  return t.length || wait
+    ? html`<aside class="cAside">${t.map(x => html`<section class="cKeep"><button type="button" class="cBarH" data-pane="tracks"><span>${x.name}</span>${x.size ? html`<em><small>${"Of " + x.size}</small>${String(x.done || 0)}</em>` : ""}<i></i></button>${x.size ? cSeg(x.done || 0, x.size, 20) : ""}</section>`)}${wait ? cDirs() : ""}</aside>`
+    : "";
+}
+const cFlat = () => state.flatNotes !== false; // notes hold ASCII tables: one width for every letter, no wrapping (the owner, 12-15)
 const cTracks = () => list(cur().tracks);
 function cPane(k) {
   const p = $("#cFull"),
@@ -227,14 +263,14 @@ function renderConsole() {
     inDlg = d && charById(($("#rWho") || $("#kA") || {}).value), // the card is whoever rolls or attacks
     actor = inDlg || (fight ? look || charById(sc.acting) : look),
     picks = $("#rAttr") || $("#cAttr"),
-    notes = html`${here.length ? "" : html`<p class="cEmpty">Add your crew, then the NPCs for this scene.</p>`}<div class="cNotes${state.flatNotes ? " flat" : ""}"><h4 class="cBarH nt"><span>Notes</span><i></i></h4><label class="sr" for="cNote">Notes for this scene</label><textarea id="cNote" placeholder="Clues, names, what happened here">${sc.notes || ""}</textarea></div>`,
+    notes = html`${here.length ? "" : html`<p class="cEmpty">Add your crew, then the NPCs for this scene.</p>`}<div class="cNotes${cFlat() ? " flat" : ""}"><h4 class="cBarH nt"><span>Notes</span><i></i></h4><label class="sr" for="cNote">Notes for this scene</label><textarea id="cNote" placeholder="Clues, names, what happened here">${sc.notes || ""}</textarea></div>`,
     keep = document.activeElement && document.activeElement.id === "cNote";
   if (!keep)
     $("#cStage").innerHTML = d
       ? html`<div class="cCol">${actor && !isShip(actor) && picks ? cCard(actor, true, true) : ""}</div>`
       : face === "ships" && ship && (!look || isShip(look))
         ? cShipFace(ship, foe)
-        : actor && !isShip(actor) ? cCard(actor, false, false, notes) : notes;
+        : actor && !isShip(actor) ? cCard(actor, false, false, notes) : html`${notes}${cAside()}`;
   const inShips = face === "ships" && ship && (!look || isShip(look));
   cSceneFrame(inShips ? null : actor && !isShip(actor) ? actor : null, inShips ? ship : null, fight);
   if ($("#cFull").dataset.pane === "tracks") $("#tracksBlock").hidden = false;
@@ -246,9 +282,9 @@ function renderConsole() {
     ? html`${cards.slice(0, 2).map(
         x => html`<article class="cItem${x.dy ? " dying" : ""}"><h4>${x.title}</h4><p>${x.text || ""}</p><div>${x.dy ? html`<button type="button" data-dy="${x.dy}">First Aid</button>` : x.btns.map(([l, k, v, id]) => html`<button type="button" data-${raw(k)}="${v}" data-id="${id}">${l}</button>`)}</div></article>`
       )}${cards.length > 2 ? html`<button type="button" class="cMore" data-more="1"><b>+${String(cards.length - 2)}</b>more</button>` : ""}`
-    : html`<h4 class="cBarH none"><span>Nothing waiting for you</span><i></i></h4>`;
-  $("#cThin").innerHTML = html`<b>${state.conLast ? (state.conLast.ok ? "Success" + (state.conLast.mom ? " +" + state.conLast.mom : "") : "Failure") : "No rolls yet"}</b>${cards.map(x => (x.dy ? html`<button type="button" class="dying" data-dy="${x.dy}">${x.title}: First Aid</button>` : html`<button type="button" data-tray="1">${x.title}</button>`))}${cards.length ? "" : html`<span>Nothing waiting for you</span>`}`;
-  const L = state.conLast;
+    : html`${cRolls()}${cDirs()}`;
+  const L = state.conLast && state.conLast.sceneId === cur().id ? state.conLast : null;
+  $("#cThin").innerHTML = html`<b>${L ? (L.ok ? "Success" + (L.mom ? " +" + L.mom : "") : "Failure") : "No rolls yet"}</b>${cards.map(x => (x.dy ? html`<button type="button" class="dying" data-dy="${x.dy}">${x.title}: First Aid</button>` : html`<button type="button" data-tray="1">${x.title}</button>`))}${cards.length ? "" : html`<span>Nothing waiting for you</span>`}`;
   $("#cLast").innerHTML = L
     ? html`<h4 class="cBarH${L.ok ? "" : " no"}"><span>${L.ok ? "Success" : "Failure"}</span>${L.mom ? html`<em><small>Momentum</small>+${String(L.mom)}</em>` : ""}<i></i></h4><p>${L.text}</p><div class="dice">${list(L.dice).map(x => html`<i class="${x[1] ? "ok" : ""}">${String(x[0])}</i>`)}</div>`
     : html`<h4 class="cBarH none"><span>No rolls yet</span><i></i></h4>`;
@@ -259,7 +295,6 @@ function renderConsole() {
   $("#cWait").hidden = !(page && cards.length);
   $("#cWait").innerHTML = page ? html`${cards.map(x => (x.dy ? html`<button type="button" class="dying" data-dy="${x.dy}">${x.title}: First Aid</button>` : html`<button type="button" data-towait="1">${x.title}</button>`))}` : "";
   $("#cSay").hidden = page && cards.length > 0;
-  cTopics();
   // the guide: its line in the foot, and the band above it when it is open
   const G = gmHelp ? cGuide() : null;
   $("#cSay").innerHTML = G ? guideLine(G.g, G.i, state.conGuide && !page) : "";
@@ -290,6 +325,7 @@ function renderConsole() {
   const foeUp = charById(sc.acting) && !cOurs(charById(sc.acting)) && !isShip(charById(sc.acting));
   nx.disabled = !(s.main && !s.main.disabled) && !(!d && (waiting || !fight || foeUp));
   nx.textContent = d ? (s.main ? s.main.textContent : "Choose above") : waiting ? "Start round " + ((sc.round || 1) + 1) : !fight ? "Ask for a roll" : t === "crew" && !sc.acting ? "The crew choose who goes" : foeUp ? "Attack" : sc.acting ? "Waiting for " + (charById(sc.acting) || {}).name : "Choose who goes: tap a name";
+  cPop();
   document.querySelectorAll("#cFoot .nav2[data-view]").forEach(b => b.setAttribute("aria-current", (view === "rules" && section === "npcs" ? "npcs" : view) === b.dataset.view ? "page" : "false"));
   con.busy = false;
 }
@@ -308,15 +344,6 @@ function cFit() {
   }
 }
 // a window sits in the stage, under the person's numbers
-// the bar under the rules columns jumps to a topic: it says each topic's name when there is room
-function cTopics() {
-  const b = [...document.querySelectorAll("#colPos .colSeg button")];
-  b.forEach(x => {
-    const n = x.getAttribute("aria-label").replace(/^Topic \d+: /, "");
-    if (x.title !== n) x.title = n;
-    if (x.firstChild.textContent !== n) x.firstChild.textContent = n;
-  });
-}
 // the frame of a page to read: an elbow whose side is the page's controls, and a large title. Rules' side is its sections, NPCs' its groups, Notes' which notes
 function cFrame(page) {
   const k = !page ? "" : view === "notes" ? "notep" : view !== "rules" ? "" : section === "npcs" && !tokens.length ? "npcp" : "rules",
@@ -331,7 +358,7 @@ function cFrame(page) {
   rail.hidden = k === "rules";
   if (k === "notep") {
     const w = con.notes || "";
-    c.toggle("flat", !!state.flatNotes);
+    c.toggle("flat", cFlat());
     rail.setAttribute("aria-label", "Which notes");
     rail.innerHTML = html`${[["", "Both"], ["scene", "This scene"], ["all", "Campaign"]].map(([v, t]) => html`<button type="button" class="btn" data-nview="${v}" aria-current="${String(w === v)}">${t}</button>`)}<button type="button" class="btn lv" data-flat="1" aria-pressed="${String(!!state.flatNotes)}">Line up tables</button>`;
     const cols = host.querySelectorAll(".notesCol");
@@ -445,7 +472,7 @@ function conStart() {
     <main id="cMid"><div id="cBand"><i></i><i></i><div id="cNow"></div></div><div class="cPB" id="cSB"><i></i><span class="cBar2"></span><b class="cTt"></b></div><nav class="cRail" id="cSR" aria-label="What you can do"></nav><div id="cInit"></div><div id="cStage"></div><div id="cOther" hidden></div></main>
     <nav class="cSide" id="cThem" aria-label="Everyone else"><div class="cHead"></div><div class="cList"></div><div class="cFill"><button type="button" data-add="1">Add an NPC</button></div></nav>
     <section id="cTray" aria-label="What came in"><div id="cThin"></div><div id="cLast"></div><div id="cIn"></div></section>
-    <div id="cGuide" hidden></div><aside id="cFull" aria-label="Everything about them" hidden><button type="button" data-fullx="1">Close</button></aside>
+    <div id="cPop" hidden></div><div id="cGuide" hidden></div><aside id="cFull" aria-label="Everything about them" hidden><button type="button" data-fullx="1">Close</button></aside>
     <footer id="cFoot"><button type="button" class="nav2" data-view="scene">Scene</button><button type="button" class="nav2" data-view="rules">Rules</button><button type="button" class="nav2" data-view="npcs">NPCs</button><button type="button" class="nav2" data-view="notes">Notes</button><button type="button" class="nav2 tb" id="cTbl">Table</button>
     <button type="button" id="cSay" aria-expanded="false"></button><div id="cWait" aria-label="Waiting for you" hidden></div><button type="button" id="cBack" hidden></button><button type="button" id="cAlso" hidden></button><button type="button" id="cNext"></button></footer>`;
   document.body.prepend(el);
@@ -476,6 +503,11 @@ function conStart() {
   renderIncoming = again("renderIncoming");
   pools = again("pools");
   showSteps = again("showSteps");
+  const al = addLog;
+  addLog = (text, sceneId, id, opts) => {
+    al(text, sceneId, id, opts);
+    if (roll && id && id === roll.logId && roll.dice) (state.conLast = {id, sceneId: sceneId || cur().id, ok: !!roll.ok, mom: roll.mom || 0, text: String(text).slice(0, 300), dice: roll.dice.map(v => [v, v <= (roll.setup || {}).target])}), save(), renderConsole();
+  };
   const od = openDlg,
     cd = closeDlg,
     redock = () => {
@@ -501,21 +533,9 @@ function conStart() {
     if (ev.target.id === "cNoteOn" && charById(con.look)) (charById(con.look).notes = ev.target.value), save();
   });
   el.addEventListener("click", conClick);
-  // the topic bar can take two rows, so a topic jumps by its own button, not by how far along the bar the tap was (that is the old one-row bar's drag)
-  ["pointerdown", "pointermove", "pointerup", "click"].forEach(t =>
-    $("#colPos").addEventListener(
-      t,
-      ev => {
-        ev.stopPropagation();
-        const x = t === "click" && ev.target.closest("[data-seg]"),
-          col = x && [...document.querySelectorAll("#cols > .panel")].filter(y => y.getClientRects().length)[+x.dataset.seg];
-        if (col) $("#cols").scrollTo({left: $("#cols").scrollLeft + col.getBoundingClientRect().left - $("#cols").getBoundingClientRect().left - 16, behavior: "instant"});
-      },
-      true
-    )
-  );
+  // Escape folds the small card first; only then does it leave the page
+  window.addEventListener("keydown", ev => ev.key === "Escape" && !$("#cPop").hidden && (ev.stopPropagation(), (con.look = ""), (focusId = ""), renderConsole()), true);
   $("#cols").addEventListener("scroll", () => $("#con").classList.contains("npcp") && cSpy());
-  new MutationObserver(cTopics).observe($("#colPos .colSeg"), {childList: true});
   // the reading pane: a guide's buttons work there too, and the middle makes room for it
   $("#detail").addEventListener("click", ev => ev.target.closest("[data-gid],[data-gact],[data-grule],[data-gn]") && conClick(ev));
   new MutationObserver(() => (cRules(), renderConsole())).observe($("#cols"), {childList: true});
@@ -591,6 +611,7 @@ function conClick(ev) {
     else setView(d.view);
     return renderConsole();
   }
+  if (d.log) return logDrawer();
   if (d.pane) return cPane(d.pane);
   if (d.full) return cFull($("#cFull").hidden || focusId !== d.full ? d.full : "");
   if (d.fullx) return cFull("");
@@ -606,7 +627,7 @@ function conClick(ev) {
     }
     con.look = con.look === d.look ? "" : d.look;
     focusId = con.look;
-    if (!$("#cFull").hidden || view !== "scene") return cFull(con.look);
+    if (!$("#cFull").hidden) return cFull(con.look);
     if (con.look && isShip(charById(con.look))) return cFull(con.look); // a ship's card is its whole card
     return renderConsole();
   }
@@ -632,7 +653,7 @@ function conClick(ev) {
     return cRedock();
   }
   if (d.gact != null) return ((b.closest("#detail") && con.read ? guideOf(con.read) : cGuide().g).steps[+d.gact].act[1]()), cRedock();
-  if (d.flat) return (state.flatNotes = !state.flatNotes), save(), renderConsole();
+  if (d.flat) return (state.flatNotes = !cFlat()), save(), renderConsole();
   if (d.start) return (cur().face = cHere().some(x => isShip(x) && x.side === "gm") ? "ships" : "fight"), save(), renderConsole();
   if (d.stn) return (con.stn = d.stn), renderConsole();
   if (d.fire) return fireDlg(cHere().find(x => isShip(x) && x.side !== "gm"));

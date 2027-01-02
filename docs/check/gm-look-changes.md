@@ -30,4 +30,4 @@ fail, and they come down to the 34 names, which fall under the changes below. Re
 - One guide template for 31 guides (96 steps), which follows the screen; rules and whole cards open beside the work, not over it.
 
 **Not real yet**
-- Station rolls sent to a phone, who sits where, who has a phone, the last result (sample), search beside a window, Undo's label, narrow screens.
+- Station rolls sent to a phone, who sits where, who has a phone, search beside a window, Undo's label, narrow screens.

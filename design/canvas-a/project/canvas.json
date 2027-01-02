@@ -568,6 +568,90 @@
    "w": 1280,
    "x": 4080,
    "y": 24018
+  },
+  "V1a-topics.dc.html": {
+   "h": 670,
+   "title": "V1a Rules: finding a topic: thin bar",
+   "w": 1280,
+   "x": 0,
+   "y": 25260
+  },
+  "V1b-topics.dc.html": {
+   "h": 670,
+   "title": "V1b Rules: finding a topic: topic buttons",
+   "w": 1280,
+   "x": 1360,
+   "y": 25260
+  },
+  "V2a-notes.dc.html": {
+   "h": 670,
+   "title": "V2a Notes: long lines: lined up",
+   "w": 1280,
+   "x": 0,
+   "y": 26060
+  },
+  "V2b-notes.dc.html": {
+   "h": 670,
+   "title": "V2b Notes: long lines: wrapped",
+   "w": 1280,
+   "x": 1360,
+   "y": 26060
+  },
+  "V3a-scene.dc.html": {
+   "h": 670,
+   "title": "V3a Scene: what stays in sight: in sight",
+   "w": 1280,
+   "x": 0,
+   "y": 26860
+  },
+  "V3b-scene.dc.html": {
+   "h": 670,
+   "title": "V3b Scene: what stays in sight: last roll only",
+   "w": 1280,
+   "x": 1360,
+   "y": 26860
+  },
+  "V4a-attack.dc.html": {
+   "h": 670,
+   "title": "V4a Attack: its color: red",
+   "w": 1280,
+   "x": 0,
+   "y": 27660
+  },
+  "V4b-attack.dc.html": {
+   "h": 670,
+   "title": "V4b Attack: its color: purple",
+   "w": 1280,
+   "x": 1360,
+   "y": 27660
+  },
+  "V5a-name.dc.html": {
+   "h": 670,
+   "title": "V5a A name tapped while you read the rules: small card",
+   "w": 1280,
+   "x": 0,
+   "y": 28460
+  },
+  "V5b-name.dc.html": {
+   "h": 670,
+   "title": "V5b A name tapped while you read the rules: whole card",
+   "w": 1280,
+   "x": 1360,
+   "y": 28460
+  },
+  "V6a-target.dc.html": {
+   "h": 670,
+   "title": "V6a Attack: choosing the target: row of targets",
+   "w": 1280,
+   "x": 0,
+   "y": 29260
+  },
+  "V6b-target.dc.html": {
+   "h": 670,
+   "title": "V6b Attack: choosing the target: names at the sides",
+   "w": 1280,
+   "x": 1360,
+   "y": 29260
   }
  },
  "createdOnFiles": {
@@ -748,6 +832,61 @@
    "x": 1900,
    "y": 23064,
    "text": "How it runs:\n1. At the start of a scene, a player opens Supporting cast on their phone, reads a sheet and asks to play someone.\n2. The GM approves or declines. Approving uses Crew Support, unless they are already on this mission.\n3. Someone back from an earlier mission gets one improvement. Their player picks it.\n4. When someone dies, they leave the players' list. The GM still sees them.\n5. Tap Keep on an NPC's card to add them to Recurring NPCs. The app fills in their missions; the GM writes the rest.\n\nNot decided yet: both lists open from NPCs, and the GM can write notes on supporting characters too."
+  },
+  "rowV": {
+   "kind": "title1",
+   "maxW": 4200,
+   "text": "V: the GM screen's new look (01-02). Six picks: a or b?",
+   "x": 0,
+   "y": 24960
+  },
+  "cueV1": {
+   "fill": "purple",
+   "size": "m",
+   "w": 460,
+   "x": 2720,
+   "y": 25260,
+   "text": "1. Rules: finding a topic\n\na: one thin bar under the columns. Point at a part, or press it, and the topic's name shows.\nb: a row of buttons above the columns. Long sections take up to four rows.\n\nYour December pick: a. My pick: a."
+  },
+  "cueV2": {
+   "fill": "purple",
+   "size": "m",
+   "w": 460,
+   "x": 2720,
+   "y": 26060,
+   "text": "2. Notes: long lines\n\na: every letter is the same width, and long lines run off the side. Tables line up.\nb: lines wrap. Tables fall apart.\n\nYour December pick: a. My pick: both. Notes with a table act like a, all other notes act like b."
+  },
+  "cueV3": {
+   "fill": "purple",
+   "size": "m",
+   "w": 460,
+   "x": 2720,
+   "y": 26860,
+   "text": "3. Scene: what stays in sight\n\na: the last roll, the rolls before it, the Directives, and any track that is running. When a phone sends something, it takes the room of the rolls and the Directives.\nb: only the last roll. The track is also at the top in both.\n\nYour December pick: a. My pick: a."
+  },
+  "cueV4": {
+   "fill": "purple",
+   "size": "m",
+   "w": 460,
+   "x": 2720,
+   "y": 27660,
+   "text": "4. Attack: its color\n\na: red.\nb: purple, like the other actions.\n\nYour December pick: a. My pick: a."
+  },
+  "cueV5": {
+   "fill": "purple",
+   "size": "m",
+   "w": 460,
+   "x": 2720,
+   "y": 28460,
+   "text": "5. A name tapped while you read the rules\n\na: a small card beside the name, with every button in one row. More opens the whole card.\nb: the whole card at the right. The rules shrink to make room.\n\nYour December pick: a. My pick: a."
+  },
+  "cueV6": {
+   "fill": "purple",
+   "size": "m",
+   "w": 460,
+   "x": 2720,
+   "y": 29260,
+   "text": "6. Attack: choosing the target\n\na: a row of targets in the window. You scroll to reach the rest.\nb: tap a name at the side. An orange ring shows the target, and the window is shorter.\n\nYour December pick: a. My pick: b."
   }
  },
  "order": [
@@ -831,7 +970,19 @@
   "U5-cast-incoming.dc.html",
   "U6-cast-gm.dc.html",
   "U7-recurring-npcs.dc.html",
-  "U8-keep-npc.dc.html"
+  "U8-keep-npc.dc.html",
+  "V1a-topics.dc.html",
+  "V1b-topics.dc.html",
+  "V2a-notes.dc.html",
+  "V2b-notes.dc.html",
+  "V3a-scene.dc.html",
+  "V3b-scene.dc.html",
+  "V4a-attack.dc.html",
+  "V4b-attack.dc.html",
+  "V5a-name.dc.html",
+  "V5b-name.dc.html",
+  "V6a-target.dc.html",
+  "V6b-target.dc.html"
  ],
  "pages": [],
  "title": "STA GM screen: LCARS pop-ups (option a)"
