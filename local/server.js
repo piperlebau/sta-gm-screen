@@ -64,6 +64,8 @@ const addrs = () => rankAddrs(os.networkInterfaces(), routeIp, seenIp, JOIN).map
 // in no scene (a cast list, src/cast.js), or dead: not on the phones
 const offStage = c => !!(c && (c.sceneId === "off" || c.dead));
 const crew = c => c && (c.kind === "pc" || c.kind === "support");
+// the players' ship with Extensive Automation takes a turn of its own (Core p. 223; src/rules.js autoShip)
+const autoShip = c => !!c && c.kind === "ship" && c.side !== "gm" && (c.special || []).some(x => /^extensive automation\b/i.test(String((x && x.name) || "")));
 
 // What a player is allowed to see: pools, their own character, and their scene's name, traits and turn order.
 // The players' own ship, preferring one in the player's scene. NPC ships are never included.
@@ -148,13 +150,13 @@ function publicView(charId) {
     // an unnamed scene is "Scene 2" on the GM screen (sceneLabel in state.js), so the same here
     scene: sc ? {name: sc.name || "Scene " + (scenes.indexOf(sc) + 1), round: sc.round || 1, next: (t => (t === "crew" ? "crew" : t === "gm" ? "npc" : ""))(sc.turn != null ? sc.turn : sc.init && sc.init.side ? (sc.init.side === "crew" ? "gm" : "crew") : ""),
       // who the GM has picked to act (board.js focusOn); a hidden NPC is left out, so the phone says the NPCs go next
-      acting: (a => (a && !a.defeated && !a.acted && !veiled(a) && !cloakHid(a, all) ? {id: a.id, name: a.name, crew: crew(a)} : null))(chars.find(c => c.id === sc.acting && c.sceneId === sc.id)), strafe: !!(sc.strafeRe && sc.strafeRe.round === sc.round),
+      acting: (a => (a && !a.defeated && !a.acted && !veiled(a) && !cloakHid(a, all) ? {id: a.id, name: a.name, crew: crew(a) || autoShip(a)} : null))(chars.find(c => c.id === sc.acting && c.sceneId === sc.id)), strafe: !!(sc.strafeRe && sc.strafeRe.round === sc.round),
       // someone not of the crew is here to talk with: the phone offers "Is someone lying?" (Core p. 282), and says when
       // the GM made each check cost 1 Threat
       talk: chars.some(c => c.sceneId === sc.id && !c.defeated && !crew(c) && c.kind !== "ship" && !veiled(c) && !cloakHid(c, all)), lieCost: !!sc.lieCost, lead: String(sc.leadId || ""), traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
       // crewmates who are Defeated here, and whether they're Dying (rules.js isDying): the phones say so
       down: chars.filter(c => c.sceneId === sc.id && c.defeated && crew(c) && c.kind !== "ship" && !veiled(c)).map(c => ({id: c.id, name: c.name, species: String(c.species || ""), traits: (c.traits || []).slice(0, 6), special: (c.special || []).map(x => ({name: String((x && x.name) || "")})), dying: (c.injuries || []).some(j => j && j.type === "Deadly" && !j.treated && (j.taken || !(c.kind === "support" && !c.stressMax)))})),
-      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !cloakHid(c, all) && !(c.kind === "ship" && c.side !== "gm")).map(c => Object.assign({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}, crew(c) && c.stress > 0 ? {hurt: true} : {}, c.kind === "ship" ? {ship: true} : {}, c.ally && !crew(c) ? {ally: true} : {}, c.unctl && (c.kind === "support" || c.ally) ? {noTurn: true} : {}, c.stance && c.stance.prone ? {prone: true} : {}, c.stance && c.stance.guard ? {guard: true} : {}, (c.special || []).some(x => /^hyper-?agile\b/i.test(String((x && x.name) || ""))) ? {hard: 1} : {}))} : null
+      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !cloakHid(c, all) && !(c.kind === "ship" && c.side !== "gm" && !autoShip(c))).map(c => Object.assign({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c) || autoShip(c)}, crew(c) && c.stress > 0 ? {hurt: true} : {}, c.kind === "ship" ? {ship: true} : {}, c.ally && !crew(c) ? {ally: true} : {}, c.unctl && (c.kind === "support" || c.ally) ? {noTurn: true} : {}, c.stance && c.stance.prone ? {prone: true} : {}, c.stance && c.stance.guard ? {guard: true} : {}, (c.special || []).some(x => /^hyper-?agile\b/i.test(String((x && x.name) || ""))) ? {hard: 1} : {}))} : null
   };
 }
 

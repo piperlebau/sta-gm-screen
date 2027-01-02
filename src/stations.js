@@ -111,7 +111,7 @@ function condsTurnStart(who) {
   state.chars.forEach(s => {
     if (!isShip(s) || s.sceneId !== who.sceneId) return;
     if (isShip(who) && s !== who) return;
-    const gone = condsEnding(s, isShip(who) ? "" : who.id, (state.scenes.find(x => x.id === s.sceneId) || cur()).round || 1);
+    const gone = condsEnding(s, isShip(who) && who.side === "gm" ? "" : who.id, (state.scenes.find(x => x.id === s.sceneId) || cur()).round || 1);
     if (!gone.length) return;
     s.conds = s.conds.filter(k => !gone.includes(k));
     addLog(s.name + ": " + gone.map(k => STATION_ACTS.find(a => a.cond === k).n).join(" and ") + " ended (" + who.name + "'s next turn).", s.sceneId);
@@ -177,7 +177,8 @@ function stationsDlg(c) {
   dlg.stShip = c.id;
   const foes = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated),
     crew = c.side === "gm" ? [] : stationCrew(c),
-    by = crew.find(x => x.id === dlg.stBy) || crew[0];
+    who = crew.concat(autoShip(c) ? c : []), // Extensive Automation: the ship by itself
+    by = who.find(x => x.id === dlg.stBy) || who[0];
   openDlg(
     "Station actions: " + c.name,
     html`<p class="sub">To attack, use Fire on the ship's card. Core pp. 300 to 305.</p>${
@@ -185,7 +186,7 @@ function stationsDlg(c) {
         ? html`<p class="hint">Advanced Transporters (Core p. 219): with power rerouted to Sensors, a transporter task ignores one trait that makes it harder; one that makes it impossible adds 1 Difficulty instead.</p>`
         : ""
     }
-      ${crew.length ? html`<label for="stBy">Who takes the action</label><select id="stBy">${crew.map(x => html`<option value="${x.id}"${x === by ? " selected" : ""}>${x.name}</option>`)}</select>` : ""}
+      ${who.length ? html`<label for="stBy">Who takes the action</label><select id="stBy">${who.map(x => html`<option value="${x.id}"${x === by ? " selected" : ""}>${x === c ? "The ship, by itself (1 Threat a task)" : x.name}</option>`)}</select>` : ""}
       <label for="stRange">Sensor range</label><select id="stRange">${SENSOR_RANGES.map((r, i) => html`<option value="${String(i)}"${i === (dlg.stRange || 0) ? " selected" : ""}>${r}${i ? ": +" + i + " Difficulty" : ""}</option>`)}</select>
       ${foes.length ? html`<label for="stT">Target, for actions that need one</label><select id="stT">${foes.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>` : ""}
       ${(() => {
@@ -198,7 +199,7 @@ function stationsDlg(c) {
             off = protoWarp || (a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0) || (isSmallCraft(c) && SC_POWER[a.k] ? scPowerOff(c, a) : stPowerOff(c, a)),
             upOff = a.k === "shields" && c.cloaked && c.shieldsDown, // down while cloaked (p. 220)
             need = (a.target && !foes.length) || (a.noStruct && sepBlocked(c));
-          return html`<div class="stAct"><p><b>${rare ? a.st + ": " + a.n : a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}${scPowerNote(c, a)}</p><div class="cardBtns">${
+          return html`<div class="stAct"><p><b>${rare ? a.st + ": " + a.n : a.n}</b> ${a.roll ? html`<span class="sub">${by === c ? (a.assist ? cap(a.assist[0]) + " + " + cap(a.assist[1]) : "A system + " + cap(a.roll[1])) : cap(a.roll[0]) + " + " + cap(a.roll[1])}, Difficulty ${a.diff(c)}${by !== c && a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}${scPowerNote(c, a)}</p><div class="cardBtns">${
             a.go
               ? html`${
                   a.k === "found" && !list(c.foundBy).includes("*")
@@ -210,7 +211,7 @@ function stationsDlg(c) {
               : a.roll
               ? html`<button type="button" class="btn" data-sta="${a.k}"${off || need ? " disabled" : ""}>Roll</button>${
                   a.k === "regen" || a.k === "regain" || a.target ? html`<button type="button" class="btn" data-sta="${a.k}" data-ok="1"${need ? " disabled" : ""}>It worked</button>` : ""
-                }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
+                }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", by === c ? (c.departments || {}).engineering || 0 : 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
               : a.sys
                 ? html`<label class="sr" for="stSys">System</label><select id="stSys">${rerouteSys(c).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>${isSmallCraft(c) ? html`<p class="hint">A small craft reroutes power only to enable Warp (Engines) or Regenerate Shields (Structure), with no other benefit (p. 232).</p>` : ""}<button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew, c)}${
                     hasTalent(c, "Secondary Reactors") && !c.secUsed
@@ -263,6 +264,17 @@ onDlg("tostn", b => {
   stationsDlg(c);
   stJump("Tactical");
 });
+// the ship by itself rolls other numbers than its crew: the list is redrawn for who is picked, keeping the range and target
+$("#dlgBody").addEventListener("change", ev => {
+  const c = ev.target.id === "stBy" && charById(dlg.stShip);
+  if (!c || !autoShip(c)) return;
+  const t = $("#stT") && $("#stT").value;
+  dlg.stBy = ev.target.value;
+  dlg.stRange = +$("#stRange").value || 0;
+  stationsDlg(c);
+  if (t) $("#stT").value = t;
+  $("#stBy").focus();
+});
 onDlg("sta", b => {
   const c = charById(dlg.stShip),
     a = STATION_ACTS.find(x => x.k === b.dataset.sta);
@@ -289,7 +301,7 @@ onDlg("sta", b => {
       c.abandon = c.abandon ? null : {round: sc.round || 1};
       addLog(
         c.abandon
-          ? (by ? by.name : "The commanding officer") + " orders all hands to abandon " + c.name + ": at least half the crew off by the end of round " + c.abandon.round + ", everyone by the end of round " + (c.abandon.round + 1) + " (Core p. 311)."
+          ? (by && by !== c ? by.name : "The commanding officer") + " orders all hands to abandon " + c.name + ": at least half the crew off by the end of round " + c.abandon.round + ", everyone by the end of round " + (c.abandon.round + 1) + " (Core p. 311)."
           : c.name + ": the order to abandon ship is canceled.",
         c.sceneId
       );
@@ -318,7 +330,7 @@ onDlg("sta", b => {
     const p = sepParts(c),
       after = a.k === "join" && p ? p.s : c, // the saucer's card is the whole ship again
       msg = a.k === "join" ? saucerJoin(c) : saucerSplit(c);
-    if (msg) addLog(msg + (by ? " (" + by.name + ")" : ""), after.sceneId);
+    if (msg) addLog(msg + (by ? byWord(c, by) : ""), after.sceneId);
     save();
     pools();
     renderRoster();
@@ -336,7 +348,7 @@ onDlg("sta", b => {
   // Reroute Power and Prepare (Core pp. 185, 303 and 305): no roll
   if (a.sys || a.minor) {
     condsTurnStart(by || (c.side === "gm" ? c : null));
-    const who = by ? " (" + by.name + ")" : "";
+    const who = by ? byWord(c, by) : "";
     if (a.k === "reroute") {
       if (!powerLeft(c)) return;
       if (!rerouteSys(c).includes($("#stSys").value)) return;
@@ -408,7 +420,7 @@ onDlg("sta", b => {
     c.conds = on ? list(c.conds).concat(a.cond) : list(c.conds).filter(k => k !== a.cond);
     c.condBy = Object.assign({}, c.condBy, {[a.cond]: on && by ? by.id : ""}); // who flew or fired it: their talents apply (Fire)
     c.condRound = Object.assign({}, c.condRound, {[a.cond]: (state.scenes.find(x => x.id === c.sceneId) || cur()).round || 1});
-    addLog(c.name + (on ? ": " + a.n + (by ? " (" + by.name + ")" : "") + (a.cond === "dfire" ? ", with " + c.dfW : "") + "." : ": " + a.n + " ended."), c.sceneId);
+    addLog(c.name + (on ? ": " + a.n + (by ? byWord(c, by) : "") + (a.cond === "dfire" ? ", with " + c.dfW : "") + "." : ": " + a.n + " ended."), c.sceneId);
     if (on) helmTalents(c, a.cond, by);
     if (on) actDone(by);
     save();
@@ -427,12 +439,15 @@ onDlg("sta", b => {
       c.regainTries = (c.regainTries || 0) + 1;
       c.conds = list(c.conds).filter(k => k !== "regain");
     }
+    if (by === c && autoShip(c)) autoThreat(c);
     shipActApply(act, a.k === "regen" ? num("stEng", 2) : 0, a.k === "regen" ? num("stM", 0) : 0);
     actDone(by);
     return stationsDlg(c);
   }
   shipActRoll(c, a, act);
 });
+// who did it, for the log: a name, or the ship acting by itself
+const byWord = (c, by) => (by === c ? " by itself" : " (" + by.name + ")");
 // open the roll set up for a station action (or a repair), assisted by the ship where the action says so
 function shipActRoll(c, a, act) {
   if (a.reserve && c.side !== "gm" && isSmallCraft(c) && SC_POWER[a.k]) {
@@ -471,12 +486,15 @@ function shipActRoll(c, a, act) {
   closeDlg();
   openRoll(by && by.sceneId === cur().id ? by : undefined);
   roll.shipAct = act;
-  if (c.side !== "gm") {
+  const own = by === c && autoShip(c);
+  // by itself, the ship rolls the system and department it would have assisted with; an action with no assist leaves the system to the GM
+  if (own) setAuto(a.assist ? a.assist[0] : "", a.assist ? a.assist[1] : a.roll[1]);
+  else if (c.side !== "gm") {
     $("#rAttr").value = a.roll[0];
     $("#rDept").value = a.roll[1];
   }
   $("#rDiff").value = d;
-  if (a.assist && $("#rShip")) {
+  if (a.assist && $("#rShip") && !own) {
     $("#rShip").value = c.id;
     rollFill();
     $("#rSys").value = a.assist[0];

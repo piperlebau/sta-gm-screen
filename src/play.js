@@ -868,8 +868,8 @@ const SOKATH = "Sokath, His Eyes Uncovered";
 const sideOf = c => ((isShip(c) ? c.side !== "gm" : crewSide(c)) ? "crew" : "gm");
 // whose turn it is: "crew", "gm" or "" (anyone). A campaign saved before 12-16 has only the offer: the other side's.
 const turnOf = sc => (sc.turn != null ? sc.turn : sc.init && sc.init.side ? (sc.init.side === "crew" ? "gm" : "crew") : "");
-// who can still take a turn: not an uncontrolled character (rules.js noTurn). Players' ships don't take turns (their crew do); NPC ships take as many as their Scale (pp. 296 and 348; p. 298 lets the GM take fewer for very large ships)
-const takesTurns = x => !(isShip(x) && x.side !== "gm") && !noTurn(x) && !(x.kind === "pc" && state.chars.some(s => s.playedBy === x.id && s.sceneId === x.sceneId)); // nor a main character whose player is playing someone else here (Core p. 144)
+// who can still take a turn: not an uncontrolled character (rules.js noTurn). Players' ships don't take turns (their crew do), unless one acts by itself (rules.js autoShip); NPC ships take as many as their Scale (pp. 296 and 348; p. 298 lets the GM take fewer for very large ships)
+const takesTurns = x => !(isShip(x) && x.side !== "gm" && !autoShip(x)) && !noTurn(x) && !(x.kind === "pc" && state.chars.some(s => s.playedBy === x.id && s.sceneId === x.sceneId)); // nor a main character whose player is playing someone else here (Core p. 144)
 const left = (sc, side) => state.chars.some(x => x.sceneId === sc.id && !x.defeated && !x.acted && takesTurns(x) && sideOf(x) === side);
 function turnDone(c) {
   // a revived character's Stun Injury goes at the end of their next turn (Core p. 292)

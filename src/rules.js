@@ -239,6 +239,11 @@ function talentWithChoice(name, v) {
 
 // ---- starships (pp. 185, 226 to 229 and 306 to 310)
 const isShip = c => c.kind === "ship";
+// Extensive Automation (Core p. 223): the players' ship may attempt tasks by itself, and take a turn of its own in a combat round. Its
+// roll is a system + a department of its own, which always counts as having a focus (p. 178), and adds 1 Threat first
+const autoShip = c => !!c && isShip(c) && c.side !== "gm" && hasTalent(c, "Extensive Automation");
+// the turns a ship takes in a round: an NPC ship's Scale (p. 296), or one for a ship acting by itself (p. 223: "a turn")
+const shipTurns = c => (c.side === "gm" ? c.scale : 1);
 const structBonus = v => (v >= 13 ? 4 : v >= 11 ? 3 : v >= 9 ? 2 : v >= 7 ? 1 : 0); // also the Weapons damage bonus
 // small craft have 0 Resistance unless a talent says otherwise (Core p. 232)
 const shipResistance = s => (isSmallCraft(s) ? 0 : Math.ceil((s.scale || 1) / 2) + structBonus((s.systems || {}).structure || 0));

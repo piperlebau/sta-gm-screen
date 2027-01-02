@@ -12,14 +12,14 @@ const nvCost = c => npcValueCost(c, !!($("#rLat") && $("#rLat").checked && !$("#
 const extraOf = (c, attr) => (c && !isCrew(c) && !isShip(c) ? npcRules(c).extra[attr] || 0 : 0);
 function rollSide() {
   const c = rollWho();
-  return c ? (crewSide(c) ? "crew" : "gm") : $("#rWho").value === "other-gm" ? "gm" : "crew";
+  return c ? (crewSide(c) || autoShip(c) ? "crew" : "gm") : $("#rWho").value === "other-gm" ? "gm" : "crew";
 }
 const rrTals = () => ((roll && roll.setup && roll.setup.tm && roll.setup.tm.re) || []).filter(x => !(roll.talUsed || []).includes(x.name));
 const rrTal = () => (/^tal\d+$/.test((roll && roll.rrWhy) || "") ? rrTals()[+roll.rrWhy.slice(3)] : null);
 function openRoll(c) {
   drawBack();
   roll = {applied: false, dice: [], assist: null, picked: [], tal: {}};
-  const here = state.chars.filter(x => x.sceneId === cur().id && !x.defeated && !(isShip(x) && x.side !== "gm"));
+  const here = state.chars.filter(x => x.sceneId === cur().id && !x.defeated && !(isShip(x) && x.side !== "gm" && !autoShip(x)));
   const ships = state.chars.filter(x => x.sceneId === cur().id && isShip(x) && !x.defeated),
     // a ship in another scene can still help, such as sensors or communications from orbit (the GM decides if it fits)
     away = state.chars.filter(x => x.sceneId !== cur().id && isShip(x) && !x.defeated),
@@ -42,7 +42,8 @@ function openRoll(c) {
           <option value="other-crew">Someone on the players' side, not in the roster</option>
           <option value="other-gm">An NPC not in the roster</option></select>`
     }<div class="two pickPair" id="rPick"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
-      <span>${pickGrid("rDept", DEPT, "Department")}</span></div><div class="two" id="rManT"><span>${field("rTarget", "Target number", 10, 1, 20)}</span>
+      <span>${pickGrid("rDept", DEPT, "Department")}</span></div><div class="two pickPair" id="rAutoP" hidden><span>${pickGrid("rAuS", SYS, "System")}</span>
+      <span>${pickGrid("rAuD", DEPT, "Department")}</span></div><div class="two" id="rManT"><span>${field("rTarget", "Target number", 10, 1, 20)}</span>
       <span>${field("rDeptV", "Department rating", 2, 0, 5)}</span></div>
       <div class="rMain"><div class="rL">
 <div id="rFocusW" hidden><label for="rFocusSel">Focus</label><select id="rFocusSel" data-tile-max="9"></select></div>
@@ -108,8 +109,25 @@ const rollDirector = () => {
   const d = $("#rDir") ? charById($("#rDir").value) : null;
   return d && d !== rollWho() ? d : null;
 };
+// a players' ship rolling by itself (Core p. 223): its own system + department
+function setAuto(sys, dept) {
+  if (!$("#rAuS")) return;
+  $("#rAuS").value = sys;
+  $("#rAuD").value = dept;
+  rollFill();
+}
 function rollFill() {
-  const c = rollWho();
+  const c = rollWho(),
+    auto = autoShip(c);
+  $("#rAutoP").hidden = !auto;
+  // it can't assist itself
+  if ($("#rShip")) {
+    for (const o of $("#rShip").options) o.disabled = !!o.value && auto && o.value === c.id;
+    if (auto && $("#rShip").value === c.id) {
+      $("#rShip").value = "";
+      $("#rAT").value = $("#rAD").value = 0;
+    }
+  }
   $("#rPick").hidden = !c || isShip(c);
   $("#rSqW").hidden = !(c && c.squad); // an assistant needn't use the leader's ratings (Core p. 256)
   $("#rCrewOnly").hidden = rollSide() !== "crew";
@@ -168,18 +186,26 @@ function rollFill() {
   if (!as) roll.asId = "";
   // breaches on the assisting system are traits (Core p. 310): shown like a scene trait, set to harder to start with
   const sys = sh ? $("#rSys").value : "",
-    key = sh ? sh.id + ":" + sys : "";
+    bsh = auto ? c : sh, // its own system's breaches, when it rolls by itself
+    bsys = auto ? $("#rAuS").value : sys,
+    key = bsh ? bsh.id + ":" + bsys : "";
   if ($("#rSuiteW")) $("#rSuiteW").hidden = !sensorSuites(sh, sys);
   if ($("#rBreach") && roll.brKey !== key) {
     roll.brKey = key;
-    const d = sysDamage(sh, sys, shotIgnore(sh, sys));
+    const d = sysDamage(bsh, bsys, shotIgnore(bsh, bsys));
     $("#rBreach").innerHTML =
       d.n && !d.destroyed && !d.critical
-        ? html`<div class="rtRow"><label for="rBr">${cap(sys)} ${d.n === 1 ? "breach" : d.n + " breaches"} on ${sh.name}</label><select id="rBr" data-pot="${d.n}"><option value="1">+${d.n} Difficulty</option><option value="0">No effect</option></select></div>
+        ? html`<div class="rtRow"><label for="rBr">${cap(bsys)} ${d.n === 1 ? "breach" : d.n + " breaches"} on ${bsh.name}</label><select id="rBr" data-pot="${d.n}"><option value="1">+${d.n} Difficulty</option><option value="0">No effect</option></select></div>
           <p class="hint">A breach is a trait. It usually makes a task that uses the system harder: 1 Difficulty for each breach.</p>`
         : "";
   }
-  if (c && isShip(c)) {
+  if (auto) {
+    const a = $("#rAuS").value,
+      d = $("#rAuD").value;
+    $("#rTarget").value = a && d ? ((c.systems || {})[a] || 0) + ((c.departments || {})[d] || 0) : "";
+    $("#rDeptV").value = d ? (c.departments || {})[d] || 0 : "";
+    $("#rFocus").checked = true; // a ship always counts as having one (p. 178)
+  } else if (c && isShip(c)) {
     $("#rTarget").value = (c.crewAttribute || 9) + (c.crewDepartment || 2);
     $("#rDeptV").value = c.crewDepartment || 2;
     $("#rFocus").checked = true;
@@ -285,8 +311,9 @@ function shipOpts(here, away) {
 const shotIgnore = (sh, sys) => (roll && roll.ship && roll.ship.iwp && sh && roll.ship.shipId === sh.id && sys === "weapons" ? 1 : 0);
 // a ship that can't help: critical damage, or the chosen system destroyed (Core p. 311). The task can't be rolled.
 function shipBlock() {
-  const sh = $("#rShip") ? charById($("#rShip").value) : null,
-    sys = sh ? $("#rSys").value : "";
+  const own = autoShip(rollWho()) ? rollWho() : null,
+    sh = own || ($("#rShip") ? charById($("#rShip").value) : null),
+    sys = own ? $("#rAuS").value : sh ? $("#rSys").value : "";
   if (!sh) return null;
   const d = sysDamage(sh, sys, shotIgnore(sh, sys));
   if (d.critical)
@@ -559,18 +586,22 @@ function rollInput(ev) {
     roll.focusSet = true;
     $("#rFocus").checked = !!roll.focusName;
   }
-  if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept", "rAsst", "rAsA", "rAsD", "rDir", "rRep", "rLat"].includes(id)) rollFill();
+  if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept", "rAsst", "rAsA", "rAsD", "rDir", "rRep", "rLat", "rAuS", "rAuD"].includes(id)) rollFill();
   oppInput(id); // an opposed task: the resister's successes set the Difficulty (opposed.js)
   oldAsDirtSync(id);
   palmSync();
   const s = rollSetup(),
     c = rollWho(),
-    need = c && !isShip(c) && (!$("#rAttr").value || (!$("#rDept").value && !repOn())),
+    need = autoShip(c) ? !$("#rAuS").value || !$("#rAuD").value : c && !isShip(c) && (!$("#rAttr").value || (!$("#rDept").value && !repOn())),
     gn = groupNote(c);
   talentSync(need ? [] : s.rows, roll.tal);
   pickSync("rWho");
   pickSync("rAttr", c && c.attributes && Object.assign({}, c.attributes, Object.fromEntries(shutAttrs(c).map(a => [a, "off"]))));
   pickSync("rDept", c && c.departments);
+  if (autoShip(c)) {
+    pickSync("rAuS", c.systems);
+    pickSync("rAuD", c.departments);
+  }
   $("#rGroup").textContent = gn;
   $("#rGroup").hidden = !gn;
   $("#rManual").hidden = !s.manual;
@@ -596,11 +627,12 @@ function rollInput(ev) {
   $("#rGo").disabled = need || s.fat.fails || (s.manual && miss.lead > 0) || poNeed;
   $("#rTgt").textContent = need ? "–" : s.target;
   // the summary names what is rolled: "Reason + Science, target 15"
-  const sa = $("#rAttr").value,
-    sd = repOn() ? "Reputation" : $("#rDept").value;
+  const au = autoShip(c),
+    sa = au ? $("#rAuS").value : $("#rAttr").value,
+    sd = au ? $("#rAuD").value : repOn() ? "Reputation" : $("#rDept").value;
   // the summary is a console readout (mockup J1): TARGET 15, then the attribute and department
   $(".rTgtL").textContent = "Target";
-  const roOn = !!(c && !isShip(c) && sa && sd);
+  const roOn = !!(c && (au || !isShip(c)) && sa && sd);
   $("#rRoA").hidden = $("#rRoD").hidden = !roOn;
   $("#rRoA").textContent = roOn ? cap(sa) : "";
   $("#rRoD").textContent = roOn ? cap(sd) : "";
@@ -649,7 +681,7 @@ function rollInput(ev) {
   $("#rRR").disabled = !roll.picked.length || valNeed || typedNeed;
   if (rrOn) $("#rAgain").hidden = $("#rEdit").hidden = $("#rNewG").hidden = true;
   if (need) {
-    $("#rCost").textContent = "Choose an attribute and a department for " + c.name + " to roll.";
+    $("#rCost").textContent = "Choose " + (au ? "a system" : "an attribute") + " and a department for " + c.name + " to roll.";
     return;
   }
   // Creation in Play (Core p. 143): an open department is set the first time a task uses it. The book says the player
@@ -863,7 +895,7 @@ function rollShow() {
     const who = rollWho(),
       name = who ? who.name : s.side === "gm" ? "NPC" : "Crew member",
       aname =
-        $("#rAttr") && !$("#rPick").hidden ? cap($("#rAttr").value) + " + " + (repOn() ? "Reputation" : cap($("#rDept").value)) + ", " : "";
+        autoShip(who) ? cap($("#rAuS").value) + " + " + cap($("#rAuD").value) + ", " : $("#rAttr") && !$("#rPick").hidden ? cap($("#rAttr").value) + " + " + (repOn() ? "Reputation" : cap($("#rDept").value)) + ", " : "";
     roll.logText =
       name +
       " rolled " +

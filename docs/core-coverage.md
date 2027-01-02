@@ -790,7 +790,7 @@ Each ship talent (all 53 are in DT with requirement and page). "Applied" means t
 | Expanded Emergency Medical Facilities | 222 | Reference | DT text | |
 | Expanded Munitions | 222 | Reminder | frameShip warning "add its extra weapon in Edit" | |
 | Expansive Department | 222 | Automated, see notes | SHIP_TALENT_CHOICE choice and requirement check (a department at 5) | The complication-ignore spend is text only. |
-| Extensive Automation | 222 | Automated, see notes | frameShip halves Crew Support (round up) | Ship acting alone is not handled. |
+| Extensive Automation | 222 | Automated, see notes | frameShip halves Crew Support (round up); autoShip (rules.js): the ship rolls, fires, defends and takes station actions by itself, one turn a round, 1 Threat a task | A roll sent to a phone is always a person's. |
 | Extensive Medical Laboratories | 222 | Reference | DT text | |
 | Extensive Shuttlebays | 223 | Automated, see notes | frameShip smallCraftReady doubles | Two Scale 2 craft capacity not tracked. |
 | Fast Targeting Systems | 223 | Reminder | SFIRE f.fts note (Targeting Solution gives both benefits) | |

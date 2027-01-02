@@ -3063,6 +3063,90 @@ async def ptspend1225(b):
     check("no page errors (ptspend1225)", not errs, errs[:2])
 
 
+async def autoship0102(b):
+    """2027-01-02, Extensive Automation: the players' ship rolls, acts and takes one turn a round by itself, for 1 Threat a task (Core p. 223)."""
+    pg, errs = await fresh(b, 1280, 900)
+    wait = lambda n=120: pg.wait_for_timeout(n)
+    await pg.evaluate("""() => { window.STA_OPEN_ALL = true; state.threat = 4; state.momentum = 2;
+      const S = {scale: 4, systems: {communications: 9, computers: 10, engines: 10, sensors: 11, structure: 9, weapons: 10}, departments: {command: 3, conn: 2, engineering: 3, medicine: 1, science: 3, security: 4}, weapons: [{name: 'Phaser banks', range: 'Medium', damage: 5}]};
+      const a = fromShip(Object.assign({id: 'x'}, S), 'USS Solo', 'crew'), p = fromShip(Object.assign({id: 'y'}, S), 'USS Plain', 'crew'), g = fromShip(Object.assign({id: 'z'}, S), 'Raider', 'gm');
+      a.id = 'au'; p.id = 'pl'; g.id = 'gm1'; g.hidden = false; a.special = [{name: 'Extensive Automation', text: 'x'}]; [a, p, g].forEach(c => (c.sceneId = cur().id)); state.chars.push(a, p, g); save(); renderRoster(); renderScene(); pools(); }""")
+    thr = lambda: pg.evaluate("state.threat")
+    sets = lambda s, v: pg.evaluate("([s, v]) => { $(s).value = v; $(s).dispatchEvent(new Event('input', {bubbles: true})); $(s).dispatchEvent(new Event('change', {bubbles: true})); }", [s, v])
+    fix = lambda *d: pg.evaluate("v => { const q = v.slice(), g = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => (a instanceof Uint32Array && q.length ? ((a[0] = q.shift() - 1), a) : g(a)); window.unfix = () => { crypto.getRandomValues = g; }; }", list(d))
+    unfix = lambda: pg.evaluate("window.unfix()")
+    # who it is for
+    check("only the players' ship with the talent", await pg.evaluate("['au','pl','gm1'].map(i => autoShip(charById(i))).join()") == "true,false,false")
+    check("one turn a round for it, Scale for a GM ship", await pg.evaluate("[shipTurns(charById('au')), shipTurns(charById('gm1')), takesTurns(charById('au')), takesTurns(charById('pl'))].join()") == "1,4,true,false")
+    # the roller
+    await pg.evaluate("openRoll(charById('au'))"); await wait()
+    check("it can roll, and opens as itself", await pg.input_value("#rWho") == "au")
+    check("a ship without the talent isn't offered", await pg.locator('#rWho option[value="pl"]').count() == 0 and await pg.locator('#rShip option[value="pl"]').count() == 1)
+    check("system and department to choose, and no attribute", await pg.is_visible("#rAutoP") and not await pg.is_visible("#rPick"))
+    check("nothing to roll until both are chosen", await pg.is_disabled("#rGo") and "Choose a system and a department for USS Solo" in await pg.inner_text("#rCost"), await pg.inner_text("#rCost"))
+    await sets("#rAuS", "sensors"); await sets("#rAuD", "science"); await wait()
+    check("its own system + department, with a focus", await pg.evaluate("[$('#rTarget').value, $('#rDeptV').value, $('#rFocus').checked].join()") == "14,3,true")
+    check("it can't assist itself", await pg.evaluate("[...$('#rShip').options].find(o => o.value === 'au').disabled"))
+    check("the cost is said first", "adds 1 Threat" in await pg.inner_text("#rCost"), await pg.inner_text("#rCost"))
+    t = await thr(); m = await pg.evaluate("state.momentum"); await fix(3, 14); await pg.click("#rGo"); await wait(); await unfix()
+    check("the roll adds 1 Threat; 3 in focus counts 2 and 14 counts 1", await thr() == t + 1 and await pg.evaluate("roll.ok") and await pg.evaluate("roll.succ") in (3, None), [t, await thr(), await pg.evaluate("roll.succ")])
+    check("the log names what it rolled", "Sensors + Science" in await pg.evaluate("roll.logText || ''"), await pg.evaluate("roll.logText"))
+    check("its Momentum goes to the crew", await pg.evaluate("rollSide()") == "crew")
+    await pg.evaluate("closeDlg()"); await wait()
+    check("that roll was its turn", await pg.evaluate("[charById('au').turns, charById('au').acted].join()") == "1,true")
+    await pg.evaluate("openRoll(charById('au'))"); await wait(); check("a second major action can be paid for", await pg.evaluate("shipSecondOk(charById('au'))"))
+    # a breach on its own system
+    await pg.evaluate("charById('au').breaches = {sensors: 1}"); await sets("#rAuS", "sensors"); await sets("#rAuD", "science"); await wait(); check("a breach on the system it rolls with counts", "sensors breach on uss solo" in (await pg.inner_text("#rBreach")).lower(), await pg.inner_text("#rBreach"))
+    await sets("#rAuS", "engines"); await wait(); check("not one on another system", await pg.inner_text("#rBreach") == ""); await pg.evaluate("closeDlg(); charById('au').breaches = {}")
+    # other rollers look the same as before
+    await pg.evaluate(PC, {"id": "hk", "name": "Kim", "stress": 0, "stressMax": 9}); await pg.evaluate("openRoll(charById('hk'))"); await wait()
+    check("a character's roller has no system pick", not await pg.is_visible("#rAutoP") and await pg.is_visible("#rPick")); t = await thr()
+    await sets("#rWho", "au"); await wait(); check("changing to the ship swaps the picks", await pg.is_visible("#rAutoP") and not await pg.is_visible("#rPick"))
+    await sets("#rWho", "hk"); await wait(); check("and back", not await pg.is_visible("#rAutoP") and not await pg.evaluate("[...$('#rShip').options].some(o => o.value && o.disabled)")); await pg.evaluate("closeDlg(); state.chars = state.chars.filter(c => c.id !== 'hk'); save(); renderRoster()")
+    # a new round
+    await pg.evaluate("charById('au').turns = 0; charById('au').acted = false; save(); renderRoster(); renderScene()")
+    # firing
+    await pg.evaluate("fireDlg(charById('au'))"); await wait()
+    check("firing: the ship by itself is offered", await pg.locator('#fBy option[value="au"]').count() == 1, await pg.inner_html("#fBy") if await pg.locator("#fBy").count() else "")
+    await sets("#fBy", "au"); await wait(); t0 = await pg.inner_text("#dlg"); check("firing: Weapons + Security, nobody assisting", "USS Solo by itself: Weapons + Security" in t0, t0[-500:]); check("firing by itself isn't sent to a phone", not await pg.is_visible("#fPhone"))
+    await pg.evaluate("closeDlg(); fireDlg(charById('pl'))"); await wait(); check("a ship without the talent needs a person", await pg.locator('#fBy option[value="pl"]').count() == 0); await pg.evaluate("closeDlg()")
+    # somebody fires on it: it defends by itself
+    await pg.evaluate("state.threat = 4; save(); pools(); fireDlg(charById('gm1'))"); await wait(); await sets("#fT", "au"); await pg.check("#fOpp")
+    await pg.evaluate("$('#fOK').value = 'evasive'; $('#fOK').dispatchEvent(new Event('input', {bubbles: true})); $('#fOK').dispatchEvent(new Event('change', {bubbles: true}))"); await wait()
+    check("defending: a button for the ship by itself", await pg.is_visible("#fDefRoll") and "by itself (adds 1 threat)" in (await pg.inner_text("#fDefRoll")).lower(), await pg.inner_text("#fDefRoll"))
+    await fix(2, 11); await pg.click("#fDefRoll"); await wait(); await unfix(); t = await pg.inner_text("#fOR")
+    check("defending: Structure + Conn 11, no ship's die, 1 Threat", await pg.input_value("#fOS") == "3" and "against 11:" in t and "ship's die" not in t and await thr() == 5, [t, await pg.input_value("#fOS"), await thr()])
+    await sets("#fT", "pl"); await wait(); check("a ship without the talent has no such button", not await pg.is_visible("#fDefRoll")); await pg.evaluate("closeDlg()")
+    # station actions, with no crew aboard
+    await pg.evaluate("charById('au').shields = 2; stationsDlg(charById('au'))"); await wait()
+    check("stations: the ship acts when there is nobody else", await pg.input_value("#stBy") == "au"); t = await pg.inner_text("#dlgBody")
+    check("stations: its own numbers, no assist", "Structure + Engineering, Difficulty" in t and not re.search(r"Difficulty \d+, assisted", t), t[:600])
+    await pg.evaluate("charById('au').turns = 0; charById('au').acted = false; charById('au').reserve = true; stationsDlg(charById('au'))"); await wait()
+    t = await thr(); sh = await pg.evaluate("charById('au').shieldsDown || false"); await pg.click('[data-sta="shields"]'); await wait(); check("raising shields takes no roll and no Threat", await thr() == t and await pg.evaluate("!!charById('au').shieldsDown") != sh and await pg.evaluate("charById('au').turns") == 0)
+    await pg.evaluate("if (charById('au').shieldsDown) shieldsToggle(charById('au')); charById('au').shields = 2; stationsDlg(charById('au'))"); await wait(); await pg.click('[data-sta="regen"]:not([data-ok])'); await wait()
+    check("regenerate shields: Structure + Engineering 12, set up", await pg.evaluate("[$('#rWho').value, $('#rAuS').value, $('#rAuD').value, $('#rTarget').value, $('#rShip').value].join()") == "au,structure,engineering,12,", await pg.evaluate("[$('#rWho').value, $('#rAuS').value, $('#rAuD').value, $('#rTarget').value, $('#rShip').value].join()"))
+    await fix(2, 2); await pg.click("#rGo"); await wait(); await unfix(); check("and 1 Threat", await thr() == t + 1); await pg.click('[data-sact="apply"]'); await wait()
+    check("shields go up by its own Engineering", await pg.evaluate("charById('au').shields === Math.min(charById('au').shieldsMax, 2 + regenAmount(charById('au'), 3, 0))"), await pg.evaluate("charById('au').shields"))
+    check("and that was its turn", await pg.evaluate("charById('au').acted")); await pg.evaluate("closeDlg()")
+    await pg.evaluate("charById('au').reserve = false; stationsDlg(charById('au'))"); await wait(); await pg.click('[data-sta="regain"]:not([data-ok])'); await wait()
+    check("no assist in the book: the GM picks the system", await pg.evaluate("[$('#rAuS').value, $('#rAuD').value].join()") == ",engineering" and await pg.is_disabled("#rGo")); await pg.evaluate("closeDlg()")
+    # evasive action ends at the start of the ship's next turn
+    await pg.evaluate("charById('au').turns = 0; charById('au').acted = false; charById('au').conds = []; stationsDlg(charById('au'))"); await wait(); await pg.click('[data-sta="evasive"]'); await wait(); await pg.evaluate("closeDlg()")
+    check("evasive action: its turn, and on until its next", await pg.evaluate("[charById('au').conds.includes('evasive'), charById('au').condBy.evasive, charById('au').acted].join()") == "true,au,true", await pg.evaluate("JSON.stringify([charById('au').conds, charById('au').condBy, charById('au').acted])"))
+    await pg.evaluate("cur().round = (cur().round || 1) + 1; charById('au').turns = 0; charById('au').acted = false; condsTurnStart(charById('au'))"); check("it ends at its next turn", not await pg.evaluate("list(charById('au').conds).includes('evasive')"))
+    # with crew aboard, the crew come first, and picking the ship changes the numbers shown
+    await pg.evaluate(PC, {"id": "hk", "name": "Kim", "stress": 0, "stressMax": 9}); await pg.evaluate("dlg.stBy = ''; stationsDlg(charById('au'))"); await wait(); t = await pg.inner_text("#dlgBody")
+    check("with crew aboard, a person is picked first", await pg.input_value("#stBy") == "hk" and "assisted by Structure + Engineering" in t, t[:400])
+    await pg.select_option("#stRange", "1"); await pg.select_option("#stBy", "au"); await wait(); t = await pg.inner_text("#dlgBody"); check("picking the ship shows its numbers and keeps the range", not re.search(r"Difficulty \d+, assisted", t) and await pg.input_value("#stRange") == "1" and await pg.input_value("#stBy") == "au"); await pg.evaluate("closeDlg()")
+    # the roster: Ready and Acted, and the Roll button
+    await pg.evaluate("charById('au').turns = 0; charById('au').acted = false; save(); renderRoster(); renderScene()")
+    check("its card has a Roll button, the other ship's doesn't", await pg.evaluate("[charById('au'), charById('pl')].map(c => { const d = document.createElement('div'); d.innerHTML = shipCardHtml(c); return !!d.querySelector('[data-c=roll]'); }).join()") == "true,false")
+    w = await pg.evaluate("state.chars.filter(takesTurns).map(c => c.id).join()"); check("the turn list has it, not the other ship", "au" in w.split(",") and "pl" not in w.split(","), w)
+    L = await pg.evaluate("[...document.querySelectorAll('#roster .whoLine')].filter(l => l.closest('.who').querySelector('.turn')).map(l => { const t = l.lastElementChild, a = t.getBoundingClientRect(); return Math.round(l.closest('.who').querySelector('.turn').getBoundingClientRect().left - a.left - Math.max(a.width, t.scrollWidth)); })"); check("a ship's shields line never runs under its Ready button", len(L) >= 2 and min(L) >= 0, L)
+    check("the next-round check waits for it", await pg.evaluate("shipTurns(charById('au')) - (charById('au').turns || 0)") == 1)
+    check("no page errors (autoship0102)", not errs, errs[:3])
+
+
 async def awards0101(b):
     """2027-01-01, Starfleet awards offered when they can be used, once a mission (Core pp. 173 to 175; awards.js)."""
     pg, errs = await fresh(b, 1280, 900)

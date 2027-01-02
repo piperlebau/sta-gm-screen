@@ -850,7 +850,7 @@ body:not(.player) #initBar>span{flex:1 1 100%}
 .whoName{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:44px;justify-content:center;border:0;background:none;padding:2px 0;text-align:left;min-width:0}
 .whoName b{font:600 18px/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--lilac);overflow-wrap:anywhere}
 .who.npc .whoName b{color:var(--coral)}.who.ship .whoName b{color:var(--sky)}
-.whoLine{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}.whoLine>span:last-child{min-width:0}
+.whoLine{display:flex;align-items:center;gap:8px;max-width:100%;font-size:12px;color:var(--dim)}.whoLine>span:last-child{min-width:0}
 .whoBar{flex:none;width:80px;height:6px;background:var(--k-band);overflow:hidden}.whoBar i{display:block;height:100%;background:var(--sky)}
 #alertBtn{border:2px solid var(--k-alert);background:none;color:var(--k-alert)}
 /* Battle stations is an action, not a call-out: an outline like Stand down (the board review, 12-15) */
@@ -863,9 +863,11 @@ body:not(.player) #initBar>span{flex:1 1 100%}
 #roster .who[data-mark=target] .whoName b::after{content:"Target";color:var(--k-part-combat)}
 #roster .who[data-mark=rolling] .whoName b::after{content:"Rolling";color:var(--sky)}
 #roster .who[data-mark=phone] .whoName b::after{margin-left:8px;padding:1px 6px;border:1px solid currentColor;border-radius:4px;font:600 12px/1.2 var(--k-font-display);letter-spacing:.06em;vertical-align:2px;content:"On phone";color:var(--sky)}
-.whoSeg{flex:none;display:inline-flex;gap:2px;align-items:center}.whoSeg+span{white-space:nowrap}
+.whoSeg{flex:0 1 auto;min-width:52px;overflow:hidden;display:inline-flex;gap:2px;align-items:center}
+/* the bar gives way first, then the words wrap: they never run under the Ready button (2027-01-02) */
+.whoSeg+span{flex:none;max-width:calc(100% - 60px)}
 /* a narrow list (1024 px): smaller cells, so "Stress 0 of 9" stays on one line (review 12-16) */
-@media (max-width:1100px){.whoSeg i{width:4px}}.whoSeg i{display:block;width:7px;height:8px;background:#2A3150}.whoSeg i.on{background:var(--k-frame)}
+@media (max-width:1100px){.whoSeg i{width:4px}}.whoSeg i{display:block;flex:0 1 auto;min-width:1px;width:7px;height:8px;background:#2A3150}.whoSeg i.on{background:var(--k-frame)}
 /* Red or Yellow Alert colours the frame's bars (the party's ship in this scene, owner 12-11); the rail's head keeps its own */
 body[data-alert=red] #frameTop i:not(:nth-child(2)),body[data-alert=red] #frameBot i{background:var(--k-alert)}
 body[data-alert=red] #frameTop i:nth-child(2){background:var(--k-alert);color:var(--k-on-color)}

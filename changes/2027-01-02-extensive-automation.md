@@ -1,0 +1,5 @@
+- A players' ship with Extensive Automation (Core p. 223) can act by itself on the GM screen. Its card has a Roll button, and it takes one turn a round in combat.
+- It rolls one of its own systems plus one of its own departments, always with a focus, and nothing assists it. Each task adds 1 Threat, and the roller says so first.
+- Fire and Station actions list the ship beside its crew. With nobody aboard, it is picked already. It can also defend itself when it is fired on.
+- The phones' turn list shows the ship. Ships without the talent work as before.
+- In the roster, a ship's shields line no longer runs under its Ready button.

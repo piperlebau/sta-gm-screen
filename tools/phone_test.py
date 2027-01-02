@@ -1248,6 +1248,20 @@ async def direct1231(b):
         check("no page errors (direct1231)", not errs, errs[:3])
 
 
+async def autoship0102(b):
+    """2027-01-02, the players' ship with Extensive Automation (Core p. 223) is in the phones' turn list; any other ship of theirs isn't."""
+    with Server(8879 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        t = lambda: pl.evaluate("($('#pTurns') || {}).textContent || ''")
+        check("phone: a ship without the talent takes no turns", "Calloway" not in await t(), await t())
+        await gm.evaluate("() => { const c = state.chars.find(x => x.name === 'USS Calloway'); c.special = [{name: 'Extensive Automation', text: 'x'}]; c.sceneId = cur().id; save(); renderRoster(); }"); await settle(900)
+        check("phone: with it, the ship is ready in the crew's turns", re.search(r"Turns: [^.]*USS Calloway: ready", await t()), await t())
+        await gm.evaluate("() => { const c = state.chars.find(x => x.name === 'USS Calloway'); c.turns = 1; c.acted = true; save(); renderRoster(); }"); await settle(900)
+        check("phone: and acted after its turn", "USS Calloway: acted" in await t(), await t())
+        check("phone: nobody can direct the ship", not await pl.evaluate("pDirWho().some(x => x.ship)"))
+        check("no page errors (phone autoship0102)", not errs, errs[:3])
+
+
 async def awards0101(b):
     """2027-01-01, Starfleet awards on a phone (Core pp. 173 to 175; awards.js): offered when they can be used, and the GM screen keeps count."""
     with Server(8877 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:

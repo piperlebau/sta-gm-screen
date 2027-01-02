@@ -49,7 +49,7 @@ function shipCardHtml(c) {
       ${c.side === "gm" && used.length ? html`<span class="chip">Used this round: ${used.map(cap).join(", ")}</span>` : ""}
     </div>
     <div class="cardBtns"><button class="btn" data-c="fire">Fire</button><button class="btn" data-c="dmg">Take damage</button><button class="btn" data-c="stations">Stations</button>
-    ${c.side === "gm" ? html`<button class="btn" data-c="roll">Roll</button>` : html`<button class="btn" data-c="shipcode">For players</button>`}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
+    ${c.side === "gm" ? html`<button class="btn" data-c="roll">Roll</button>` : html`${autoShip(c) ? html`<button class="btn" data-c="roll">Roll</button>` : ""}<button class="btn" data-c="shipcode">For players</button>`}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn" data-c="sheet">Sheet</button>${veilBtn(c, c.hidden)}</div>
   </div>`;
 }
