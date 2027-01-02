@@ -15,6 +15,9 @@ is a pair on the board, row V: a = her December pick, b = how the new look had i
 5. A name tapped on a page to read: a small card (a) or the whole card (b). In the code: a. A ship still opens its whole card.
 6. The attack window: a row of targets (a) or the names at the sides (b). In the code: b.
 
+**Also different from the December screen,** seen side by side on 2027-01-02, not decided: an NPC's talents and special rules, Position, Use a value and Adversary are behind More; there is no Roll button that is
+always in sight; Help, Real dice and the session clock moved under Table; Stress is a number with no bar; Momentum is a number with no blocks; buttons no longer have colors of their own.
+
 Compared with the new look: the notes on every row, pictures of 18 of the 81 frames (rows E, G, J, K, N, P, Q, R, S), and the CHANGELOG entries for rows C, E, H, J, K and N to P. Not compared: the phones (F, T, U).
 
 **The batches.** Finish one before the next. Each ends with tests, one set of pictures, and a list of what was removed or moved.
