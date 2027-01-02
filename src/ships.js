@@ -178,6 +178,7 @@ function precShipDone(sh, o) {
   if (k) {
     const paid = immPay(2, karaMom);
     k.karagite = state.missionNo || 1;
+    if (karaMom < 2) citeDue(k); // paid with Threat (awards.js)
     compDue(k, "They used the Karagite Order of Heroism to ignore a breach.");
     addLog(k.name + "'s Karagite Order of Heroism: a breach on " + sh.name + " is ignored for " + paid + ", and a complication; used for this mission (Core p. 173).", sh.sceneId);
     pools();

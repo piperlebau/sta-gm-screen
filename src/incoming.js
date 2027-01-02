@@ -77,6 +77,7 @@ function incomingItems() {
       btns: [["Add to this scene", "rq", "ok", r.id, 1], ["Look first", "rq", "look", r.id], ["Decline", "rq", "no", r.id]]
     });
   out.push(...oppWinItems()); // a resister who won against a phone roll (opposed.js)
+  out.push(...citeItems()); // the Citation for Conspicuous Gallantry (play.js)
   out.push(...directItems()); // a leader's order from a phone (direct.js)
   out.push(...lieCheckItems()); // "Is someone lying?" from a phone (social.js)
   out.push(...socReqItems()); // a request made from a phone (social.js)
@@ -157,6 +158,7 @@ $("#inList").addEventListener("click", ev => {
   if (d.rq) return reqAct(d.id, d.rq);
   if (d.spu) return spendAct(d.spu);
   if (d.ow) return oppWinAct(d.id, d.ow);
+  if (d.cite) return citeAct(d.id, d.cite);
   if (d.dr) return directAct(d.id, d.dr);
   if (d.lc) return lieCheckAct(d.id, d.lc);
   if (d.srq) return socReqAct(d.id, d.srq);

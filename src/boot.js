@@ -83,6 +83,8 @@ function applyAction(a) {
         addLog(c.name + ": The Spice of Life, 1 Momentum into the pool before rolling (now " + state.momentum + ").", c.sceneId);
       }
     }
+    // the awards ticked before the roll (awards.js)
+    list(a.aw).map(String).forEach(n => c && awLeft(c, n) && awMark(c, n, 1));
     if (a.po && c && c.det > 0) {
       c.det -= 1;
       // spent on a task roll: the phone sends its Difficulty (Cold-Blooded Supremacy); what follows (play.js detChanged)
@@ -173,6 +175,9 @@ function applyAction(a) {
     return;
   } else if (a.t === "detgive") {
     playerDetGive(a, c); // the Commanding Officer's gift from a phone (play.js)
+    return;
+  } else if (a.t === "award") {
+    playerAward(a, c); // a Starfleet award used on a phone (play.js)
     return;
   } else if (a.t === "detroll") {
     playerDetRoll(a, c); // Unyielding Resolve, Deep Determination after a phone roll (play.js)

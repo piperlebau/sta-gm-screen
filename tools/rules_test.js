@@ -16,7 +16,7 @@ vm.createContext(ctx);
 // every top-level name in the sources is exposed to the tests (no hand-kept list: it conflicted in every merge, 12-25).
 // A second name in one const statement (const A = 1,\n  B = 2) isn't seen by the pattern: list it in EXTRA
 const ABIL = JSON.parse(require("child_process").execFileSync("python3", [path.join(root, "tools/abil.py")], {encoding: "utf8", maxBuffer: 1 << 26})); // every ability, filled in
-const SRC = ["common.js", "rules.js", "abilities.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js"],
+const SRC = ["common.js", "rules.js", "abilities.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js", "awards.js"],
   code = SRC.map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n"),
   EXTRA = ["DEPT", "SCAR_KINDS", "TRAUMA_COMPLY"],
   names = [...new Set([...code.matchAll(/^(?:async )?function\s+([A-Za-z0-9_$]+)|^(?:const|let|class)\s+([A-Za-z0-9_$]+)/gm)].map(m => m[1] || m[2]).concat(EXTRA))];
@@ -1538,6 +1538,29 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Intense Defiance: 1 Threat for 1 less Stress, a Kellerun's choice (Species p. 60)", [R.stressTaken(kel, 3, {species: "Kellerun"}), R.stressTaken(kel, 3, {species: "Kellerun", defy: true}), R.stressTaken(kel, 3, {species: "Human", defy: true}).n], [{n: 3, fws: false, canDefy: true, defy: false, threat: 0}, {n: 2, fws: false, canDefy: true, defy: true, threat: 1}, 3]);
   eq("Intense Defiance: once a mission, only while Fatigued", [R.defyRecoverOk(Object.assign({}, kel, {stress: 10}), "Kellerun", 1), R.defyRecoverOk(Object.assign({}, kel, {stress: 10, defyM: 1}), "Kellerun", 1), R.defyRecoverOk(Object.assign({}, kel, {stress: 10, defyM: 1}), "Kellerun", 2), R.defyRecoverOk(kel, "Kellerun", 1), R.defyRecoverOk(Object.assign({}, kel, {stress: 10}), "Human", 1)], [true, false, true, false, false]);
   eq("Perfect Soldier: Jem'Hadar take no Stun Injuries (Species p. 58)", [R.stunImmune("Jem'Hadar"), R.stunImmune("Jem’Hadar"), R.stunImmune("Vorta")], [true, true, false]);
+  {
+    // Starfleet awards in play (Core pp. 173 to 175; awards.js)
+    const A = R.AW, pc = (aw, x) => Object.assign({kind: "pc", awards: aw, attributes: {daring: 9}}, x), cx = o => Object.assign({crew: true, attr: "reason", dept: "science", focus: false, diff: 3}, o),
+      names = (c, o) => R.talentRows(c, cx(o)).map(r => r.name),
+      after = (c, o) => R.awardAfter(c, Object.assign({ok: true, comps: 0, mom: true}, o)).map(x => x.k).join();
+    eq("every award in play is one of the book's 11", Object.values(A).filter(n => !R.AWARDS.some(a => a.n === n)), []);
+    eq("all 11 awards are offered somewhere", R.AWARDS.map(a => a.n).filter(n => !Object.values(A).includes(n) && n !== R.KARAGITE && n !== "Cochrane Medal of Excellence"), []);
+    eq("Star Cross: only when a focus applies", [names(pc([A.cross]), {}), names(pc([A.cross]), {focus: true})], [[], [A.cross]]);
+    eq("Surgeons' Decoration: only on Medicine", [names(pc([A.surgeon]), {}), names(pc([A.surgeon]), {dept: "medicine"})], [[], [A.surgeon]]);
+    eq("an award isn't offered to a supporting character, or unticked", [names(pc([A.cross], {kind: "support"}), {focus: true}), R.talentMods(R.talentRows(pc([A.cross]), cx({focus: true})), {}, 3).crit], [[], false]);
+    const sm = (d, on) => R.talentMods(R.talentRows(pc([A.surgeon]), cx({dept: "medicine", diff: d})), {[R.talentRows(pc([A.surgeon]), cx({dept: "medicine"}))[0].key]: {on}}, d);
+    eq("Surgeons' Decoration: 2 easier, to a minimum of 1, and a 0 stays 0", [sm(4, true).diff, sm(2, true).diff, sm(1, true).diff, sm(0, true).diff, sm(4, true).aw], [2, 1, 1, 0, [A.surgeon]]);
+    const u = pc([A.cross, A.honor, A.honor]); R.awMark(u, A.cross, 1); R.awMark(u, A.honor, 1);
+    eq("used: gone for the mission; each Medal of Honor has its own use", [names(u, {focus: true}), R.awLeft(u, A.honor)], [[], 1]);
+    R.awMark(u, A.honor, 1); R.awMark(u, A.honor, 1); eq("no more uses than medals held", [R.awLeft(u, A.honor), R.awUsed(u, A.honor)], [0, 2]);
+    R.awMark(u, A.cross, -1); eq("taken back, it can be used", names(u, {focus: true}), [A.cross]);
+    eq("after a success: 2 bonus Momentum from either; a complication to ignore only when there is one", [after(pc([A.legion, A.honor])), after(pc([A.legion]), {comps: 1}), after(pc([A.legion, A.honor]), {ok: false}), after(pc([A.legion]), {ok: false, comps: 1})], ["honor,legion", "legion,legcomp", "", "legcomp"]);
+    eq("the Medal of Honor is once for a task, whatever is held", after(pc([A.honor, A.honor]), {honored: true}), "");
+    eq("the Citation: only when Threat paid", [after(pc([A.cite])), after(pc([A.cite]), {threat: true})], ["", "cite"]);
+    eq("the Pike Medal: the director's die, unless it is a 1", [after(pc([]), {pike: true, dirDie: 14}), after(pc([]), {pike: true, dirDie: 1}), after(pc([]), {dirDie: 14})], ["pike", "", ""]);
+    eq("the Palm Leaf: on social tasks", [R.palmOk(pc([A.palm]), "presence", "security"), R.palmOk(pc([A.palm]), "reason", "command"), R.palmOk(pc([A.palm]), "reason", "science"), R.palmOk(pc([]), "presence", "command")], [true, true, false, false]);
+    const tm = R.talentMods([], {}, 2); R.awBonus(tm, A.legion); eq("an award's bonus Momentum: 2 on a success, none on a failure, and it can be taken off", [R.bonusMom(tm, true, 2, 0), R.bonusMom(tm, false, 2, 0), (R.awUnbonus(tm), R.bonusMom(tm, true, 2, 0))], [2, 0, 0]);
+  }
   eq("Karagite Order of Heroism: once a mission (Core p. 173)", [R.karagiteOk({awards: [R.KARAGITE]}, 3), R.karagiteOk({awards: [R.KARAGITE], karagite: 3}, 3), R.karagiteOk({awards: [R.KARAGITE], karagite: 2}, 3), R.karagiteOk({awards: []}, 3)], [true, false, true, false]);
   eq("uncontrolled: supporting characters only (Core p. 145)", [R.uncontrolled({kind: "support", unctl: true}), R.uncontrolled({kind: "pc", unctl: true}), R.uncontrolled({kind: "support"})], [true, false, false]);
   eq("Personal Force Field is Xirel's NPC rule, not the forcefield gear (A&A p. 75)", [R.npcRules({special: [{name: "Personal Force Field"}]}).pff, R.npcRules({ff: "on"}).pff], [true, false]);

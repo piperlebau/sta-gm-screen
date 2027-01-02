@@ -326,7 +326,9 @@ function talentRows(c, ctx, role) {
         .filter(e => sp && e.sp && e.sp.toLowerCase() === sp.toLowerCase() && !listed.has(e.n) && !seen.has(e.n) && (!e.t || e.t(ctx, e.xOf ? e.xOf(c) : "")) && seen.add(e.n))
         .map(e => talRow(c, ctx, role, e, e.n, e.xOf ? e.xOf(c) : "")),
       // a role's benefit (job): the holder's role, not a talent on the sheet
-      TALENT_FX.filter(e => !role && e.job && c && String(c.role || "").trim().toLowerCase() === e.job.toLowerCase() && (!e.t || e.t(ctx, ""))).map(e => talRow(c, ctx, role, e, e.n, ""))
+      TALENT_FX.filter(e => !role && e.job && c && String(c.role || "").trim().toLowerCase() === e.job.toLowerCase() && (!e.t || e.t(ctx, ""))).map(e => talRow(c, ctx, role, e, e.n, "")),
+      // Starfleet awards not used yet this mission (awards.js)
+      (role || typeof awardRows !== "function" ? [] : awardRows(c, ctx)).map(e => talRow(c, ctx, role, e, e.n, ""))
     )
     .filter(Boolean);
 }
@@ -356,7 +358,7 @@ function talRow(c, ctx, role, e, name, x) {
 }
 // what the ticked rows change. st = {key: {on, pick}}; base = the Difficulty before talents (traits and Fatigued included)
 function talentMods(rows, st, base) {
-  const m = {pre: 0, gain: 0, free: 0, colony: 0, freeAssist: false, refund: false, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, ownT: 0, atkT: 0, sev: 0, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
+  const m = {pre: 0, gain: 0, free: 0, colony: 0, freeAssist: false, refund: false, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, ownT: 0, atkT: 0, sev: 0, bonus: 0, stress: 0, diff: base, used: [], aw: [], after: [], re: []};
   // increases first, so a floor applies to the final Difficulty
   const up = r => (r.e.fx && r.e.fx.diff > 0 ? 1 : 0);
   rows.slice().sort((a, b) => up(b) - up(a)).forEach(r => {
@@ -371,7 +373,8 @@ function talentMods(rows, st, base) {
     if (!on) return;
     const p = clamp(+o.pick || 1, 1, f.pick || 1),
       v = k => (f[k] === "pick" ? p : f[k] === "nT" || f[k] === "nM" ? r[f[k]] : f[k] || 0);
-    m.used.push(r.label);
+    if (r.e.aw) m.aw.push(r.e.aw);
+    else m.used.push(r.label);
     if (r.e.re) m.re.push({name: r.label, n: r.e.re}); // a re-roll that comes with the numbers (Open and Insightful)
     m.gain += v("gain"); // Momentum into the pool before the dice (The Spice of Life)
     m.free = Math.min(1, m.free + v("free")); // every such talent frees the same first bought die
@@ -413,7 +416,7 @@ function talentMods(rows, st, base) {
 // the panel's markup: checkboxes for talents that change numbers, plain lines for reminders
 function talentPanel(rows, st) {
   if (!rows.length) return "";
-  return html`<div class="talBox"><p class="sub">Talents that may apply.${rows.some(r => r.e.fx) ? " Tick one to use it: the numbers update." : ""}</p>${rows.map(r => {
+  return html`<div class="talBox"><p class="sub">${rows.some(r => r.e.aw) ? (rows.every(r => r.e.aw) ? "Awards" : "Talents and awards") : "Talents"} that may apply.${rows.some(r => r.e.fx) ? " Tick one to use it: the numbers update." : ""}</p>${rows.map(r => {
     const f = r.e.fx,
       o = st[r.key] || {},
       lead = html`<b>${r.name}</b>${r.who ? html` <span class="talW">(${r.who})</span>` : ""} ${r.w ? html`<span class="talW">${r.w}:</span> ` : ""}${r.s || r.e.s}`;

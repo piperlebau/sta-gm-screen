@@ -99,6 +99,7 @@ function psPay(f) {
     t = 2 - m;
   state.momentum -= m;
   state.threat += t;
+  if (t) citeDue(charById(f.psBy.id)); // awards.js
   addLog(f.psBy.name + "'s Piercing Salvo: the torpedo gains Piercing (" + [m ? m + " Momentum" : "", t ? t + " Threat added" : ""].filter(Boolean).join(", ") + ").", f.c.sceneId);
   save();
   pools();
@@ -647,7 +648,7 @@ function shipTurnUsed(c, second) {
 function shipSpendCalc() {
   const f = dlg.shot.f,
     mom = dlg.shot.mom || 0,
-    v = versOf(f.qs),
+    v = versOf(f.qs) + (f.aw || 0), // f.aw: an award's bonus Momentum (awards.js)
     cost = dmgCost(f.qs, f.cto),
     devCost = devCostOf(f.qs);
   const add = $("#xAdd") ? +$("#xAdd").value : 0,
@@ -693,7 +694,7 @@ function shipHitBox(ok, mom, fail, comps) {
     }
     return html`<div class="atkBox"><p class="alert">${t}</p>${btn}</div>`;
   }
-  const v = versOf(f.qs),
+  const v = versOf(f.qs) + (f.aw || 0),
     cost = dmgCost(f.qs, f.cto),
     devCost = hasQ(f.qs, "Spread") ? 1 : 2,
     avail = mom + v;
@@ -738,7 +739,7 @@ function shipHitBox(ok, mom, fail, comps) {
     i => "−" + i + " damage"
   );
   return html`<div class="atkBox shipBox">
-    <p><b>Hit.</b> Damage ${f.dmg} before Momentum. ${f.side === "gm" ? "The attacker has " : "You have "}${mom} Momentum${v ? " and " + v + " bonus from Versatile, which cannot be saved" : ""}.</p>
+    <p><b>Hit.</b> Damage ${f.dmg} before Momentum. ${f.side === "gm" ? "The attacker has " : "You have "}${mom} Momentum${v ? " and " + v + " bonus from " + [versOf(f.qs) ? "Versatile" : "", f.aw ? "an award" : ""].filter(Boolean).join(" and ") + ", which cannot be saved" : ""}.</p>
     ${avail ? spends : ""}
     ${compSel}
     ${measuredBy(f) ? html`<label class="chk"><input id="xMeas" type="checkbox"> Measured Strike: 2 less damage, and a complication on its ${cap(f.sys)}</label>` : ""}
